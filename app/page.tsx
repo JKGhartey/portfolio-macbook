@@ -1,19 +1,21 @@
-import { Button } from "@/components/ui/button"
+import { Suspense } from "react"
+
+import { ClockWidget } from "@/components/macos/clock-widget"
+import { Dock } from "@/components/macos/dock"
+import { WeatherWidget } from "@/components/macos/weather-widget"
 
 export default function Page() {
   return (
-    <div className="flex min-h-svh p-6">
-      <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
-        <div>
-          <h1 className="font-medium">Project ready!</h1>
-          <p>You may now add components and start building.</p>
-          <p>We&apos;ve already added the button component for you.</p>
-          <Button className="mt-2">Button</Button>
-        </div>
-        <div className="font-mono text-xs text-muted-foreground">
-          (Press <kbd>d</kbd> to toggle dark mode)
-        </div>
+    <main className="wallpaper min-h-svh">
+      {/* Desktop widgets stack down the left, like macOS */}
+      <div className="fixed top-12 left-6 hidden flex-col gap-4 macos:flex">
+        {/* Streams in after the forecast loads, so the desktop never waits on the weather API */}
+        <Suspense fallback={null}>
+          <WeatherWidget />
+        </Suspense>
+        <ClockWidget />
       </div>
-    </div>
+      <Dock />
+    </main>
   )
 }

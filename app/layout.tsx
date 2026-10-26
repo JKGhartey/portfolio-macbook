@@ -24,7 +24,8 @@ export default function RootLayout({
       suppressHydrationWarning
       className={cn("antialiased", fontMono.variable, "font-sans", inter.variable, nunitoSansHeading.variable)}
     >
-      <body>
+      {/* Extensions (e.g. ColorZilla's cz-shortcut-listen) add attributes to body before hydration */}
+      <body suppressHydrationWarning>
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

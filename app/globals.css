@@ -3,6 +3,8 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* DESIGN.md §2: macOS shell for precise pointers on wide screens, iOS shell otherwise */
+@custom-variant macos (@media (pointer: fine) and (min-width: 1024px));
 
 :root {
     --background: oklch(1 0 0);
@@ -37,6 +39,11 @@
     --sidebar-accent-foreground: oklch(0.205 0 0);
     --sidebar-border: oklch(0.922 0 0);
     --sidebar-ring: oklch(0.708 0 0);
+    --material-dock: rgb(255 255 255 / 0.3);
+    --material-dock-edge: rgb(255 255 255 / 0.45);
+    --material-popover: rgb(250 250 250 / 0.8);
+    --material-tooltip: rgb(246 246 246 / 0.85);
+    --material-tooltip-edge: rgb(0 0 0 / 0.12);
 }
 
 .dark {
@@ -71,6 +78,11 @@
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.556 0 0);
+    --material-dock: rgb(22 22 24 / 0.72);
+    --material-dock-edge: rgb(255 255 255 / 0.2);
+    --material-popover: rgb(44 44 44 / 0.8);
+    --material-tooltip: rgb(28 28 30 / 0.94);
+    --material-tooltip-edge: rgb(255 255 255 / 0.22);
 }
 
 @theme inline {
@@ -126,4 +138,81 @@
   html {
     @apply font-sans;
     }
+}
+@layer components {
+  /* Gradient base: shows while the image loads and on the iOS shell (which needs its own portrait crop) */
+  .wallpaper {
+    background:
+      radial-gradient(at 15% 20%, oklch(0.82 0.11 235) 0, transparent 55%),
+      radial-gradient(at 85% 25%, oklch(0.8 0.12 300) 0, transparent 50%),
+      radial-gradient(at 50% 95%, oklch(0.85 0.1 195) 0, transparent 55%),
+      oklch(0.92 0.04 250);
+  }
+  .dark .wallpaper {
+    background:
+      radial-gradient(at 15% 20%, oklch(0.4 0.12 250) 0, transparent 55%),
+      radial-gradient(at 85% 25%, oklch(0.35 0.12 300) 0, transparent 50%),
+      radial-gradient(at 50% 95%, oklch(0.38 0.09 200) 0, transparent 55%),
+      oklch(0.2 0.03 260);
+  }
+
+  /* macOS Sonoma, light and dark frames from the system HEIC (DESIGN.md §10). Only the macOS shell loads it */
+  @media (pointer: fine) and (min-width: 1024px) {
+    .wallpaper {
+      background: url("/wallpapers/sonoma-light.webp") center / cover no-repeat, oklch(0.75 0.12 140);
+    }
+    .dark .wallpaper {
+      background: url("/wallpapers/sonoma-dark.webp") center / cover no-repeat, oklch(0.35 0.08 150);
+    }
+  }
+
+  .material-dock {
+    background: var(--material-dock);
+    backdrop-filter: blur(24px) saturate(180%);
+    /* light edge inside = glass catching light, dark hairline outside = separation from wallpaper */
+    box-shadow:
+      inset 0 0 0 1px var(--material-dock-edge),
+      0 0 0 0.5px rgb(0 0 0 / 0.3),
+      0 10px 30px rgb(0 0 0 / 0.2);
+  }
+  .material-popover {
+    background: var(--material-popover);
+    backdrop-filter: blur(20px) saturate(180%);
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 0.15),
+      0 10px 30px rgb(0 0 0 / 0.25);
+  }
+
+  /* Dock label: pill + caret share one material; the caret is a rotated square clipped to its lower half */
+  .material-tooltip {
+    background: var(--material-tooltip);
+    backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid var(--material-tooltip-edge);
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.25);
+  }
+  .material-tooltip-caret {
+    background: var(--material-tooltip);
+    backdrop-filter: blur(20px) saturate(180%);
+    border: solid var(--material-tooltip-edge);
+    border-width: 0 1px 1px 0;
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .material-tooltip,
+    .material-tooltip-caret,
+    .material-dock,
+    .material-popover {
+      background: var(--card);
+      backdrop-filter: none;
+    }
+  }
+  @media (prefers-contrast: more) {
+    .material-tooltip,
+    .material-dock,
+    .material-popover {
+      background: var(--card);
+      border: 1px solid color-mix(in oklab, var(--foreground) 30%, transparent);
+    }
+  }
 }
