@@ -1,6 +1,14 @@
 # DESIGN.md — portfolio-macbook
 
-A personal portfolio that **is an operating system**: a macOS-style desktop on laptops/desktops, an iOS-style home screen on phones. Every portfolio section is an "app". The goal is not a screenshot-perfect clone. It should feel fluid and physical the way Apple's software does: instant response, interruptible springs, translucent materials, symmetric motion.
+A personal portfolio that **is an operating system**: a macOS-style desktop on laptops/desktops, an iPadOS home screen on tablets, and an iOS home screen on phones. Every portfolio section is an "app". The goal is not a screenshot-perfect clone. It should feel fluid and physical the way Apple's software does: instant response, interruptible springs, translucent materials, symmetric motion.
+
+**Visual style: macOS 26 Tahoe** (and its iOS 26 counterpart on phones), Apple's "Liquid Glass" generation. When a detail is unspecified here, match how Tahoe does it, not older macOS versions:
+- Rounder window corners (16px).
+- Full-height translucent sidebars with pill-shaped selection.
+- Toolbars that float over content, made of grouped capsule buttons, with large bold titles.
+- Content that scrolls under a soft blurred edge instead of a hairline divider.
+
+The Sonoma wallpaper is a deliberate exception, chosen by the owner (§10).
 
 Source of truth for motion and material rules: the `apple-design` skill (`~/.claude/skills/apple-design/SKILL.md`). This doc applies those rules to this project.
 
@@ -18,15 +26,15 @@ Source of truth for motion and material rules: the `apple-design` skill (`~/.cla
 
 ## 2. Shell selection — which OS renders
 
-One route (`/`), two shells. Pick the shell by **input capability**, not just width:
+One route (`/`), three shells. Pick the shell by **input capability**, not just width (`deviceFor` in `lib/ios.ts`):
 
 | Condition | Shell |
 | --- | --- |
 | `(pointer: fine) and (min-width: 1024px)` | **macOS** (desktop, windows, dock) |
-| everything else | **iOS** (home screen, full-screen apps, sheets) |
+| otherwise, shorter screen side ≥ 600px | **iPadOS** (`components/ios/`, widget column + 6-column grid, split-view apps) |
+| everything else | **iOS** (`components/ios/`, 4-column grid, pushed screens) |
 
-- Decide in CSS first (`@media`). Use JS (`matchMedia`) only where behavior differs, e.g. drag vs swipe.
-- Tablets (≥ 768px, coarse pointer) get the iOS shell with a larger icon grid (iPadOS feel). No third shell.
+- macOS is decided in CSS (`macos:` variant). iPhone vs iPad is decided in JS after hydration (`HomeScreen` renders nothing on the server); "shorter side" keeps each device on its shell when rotated.
 - Both shells read the **same app registry** (`lib/apps.ts`): id, title, icon, accent color, content component. Content components don't know which shell is rendering them.
 
 Deep links: `/?app=projects` (or `/projects` later if SEO needs it) opens that app on load in either shell.
@@ -38,7 +46,7 @@ Deep links: `/?app=projects` (or `/projects` later if SEO needs it) opens that a
 | App | Portfolio content | macOS presentation | iOS presentation |
 | --- | --- | --- | --- |
 | **About** | Bio, photo, short intro | "About This Mac"-style compact window, opens on first load | First app on the home screen |
-| **Projects** | Case studies grid → detail | Finder-style window: sidebar (categories) + grid | Full-screen app with large-title nav, push to detail |
+| **Projects** | Case-study folders (Read Me, Screenshots/, Team/, site link) and side projects | Finder-style window: sidebar + icons / list / gallery; files open in their own windows, sites as tabs in one browser window | Files app: folders push, files open full screen |
 | **Résumé** | Experience, PDF download | Preview-style document window | Full-screen scroll view + share/download button |
 | **Contact** | Email, socials, form | Mail-style compose window | Messages-style thread / sheet |
 | **Terminal** | Skills/stack as CLI output (easter egg) | Terminal window, typeable (`help`, `skills`, `whoami`) | Hidden from the Dock; shown on the 2nd home page |
@@ -69,7 +77,7 @@ Use Apple's system palette (light / dark). Accent defaults to blue.
 | system green / orange / purple / pink / teal | `#34C759` `#FF9500` `#AF52DE` `#FF2D55` `#30B0C7` | dark variants +~8% lightness | App icon accents, tags |
 
 - Dark mode follows the system (`next-themes`, `attribute="class"`). The menu bar / Control Center also has a manual toggle. **Ease the theme change** (≈300ms cross-fade on `background-color`/`color`), never an instant flash.
-- The wallpaper has a light and a dark variant: macOS Sonoma (see §10), loaded only by the macOS shell. A gradient base shows while it loads and on the iOS shell, which needs its own portrait crop.
+- The wallpaper has a light and a dark variant: macOS Sonoma (see §10), on every shell (phones get the centre crop). A gradient base shows while it loads, and as Settings ▸ Wallpaper ▸ Gradient.
 
 ### 4.2 Materials (translucency)
 
@@ -109,7 +117,7 @@ Tracking is negative for large text and slightly positive for tiny text. Never a
 
 ### 4.4 Radius, spacing, shadow
 
-- **Radius:** window `12px`, popover/menu `10px`, Dock `22px`, iOS app icon `22.37%` (squircle approximation: use `border-radius` + `corner-shape: squircle` where supported), iOS sheet top `16px`, buttons `6px` (macOS) / `12px` (iOS) / pill for capsule buttons.
+- **Radius:** window `16px` (Tahoe), toolbar buttons are full capsules, popover/menu `10px`, Dock `22px`, iOS app icon `22.37%` (squircle approximation: use `border-radius` + `corner-shape: squircle` where supported), iOS sheet top `16px`, buttons `6px` (macOS) / `12px` (iOS) / pill for capsule buttons.
 - **Spacing:** 4px base grid (`0.25rem`). macOS window padding 20px. iOS horizontal margin 16px (20px on ≥ 390px wide).
 - **Shadows** (bigger surface = thicker):
   - Window (focused): `0 22px 70px 4px rgba(0,0,0,.56), 0 0 0 0.5px rgba(0,0,0,.3)` (dark) / softer in light mode.
@@ -162,7 +170,7 @@ Bounce appears **only** when the user's gesture carried momentum. Something that
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ ◆  Portfolio  File  View  Window  Help        ⌕  ◐  Mon 9:41  │ ← menu bar 28px, --material-bar
+│ jg Projects File Edit View Go Window Help  wifi ⌕ ⊜ Mon 9:41 │ ← menu bar 34px, transparent
 │                                                              │
 │      ┌● ● ●──────── Projects ───────────────┐                │
 │      │ Sidebar │  ▢  ▢  ▢                  │   ▤ Résumé.pdf │ ← desktop icons (right column)
@@ -176,15 +184,24 @@ Bounce appears **only** when the user's gesture carried momentum. Something that
 ```
 
 ### Menu bar
-- 28px tall, full width, `--material-bar`. Left: an original logo glyph (not the Apple logo) → "About this portfolio" menu, then the active app's name in bold and its menus. Right: Spotlight (⌕), theme toggle (◐), live clock.
-- Menus open on pointer-down. Once one menu is open, hovering the others switches menus instantly (real macOS behavior).
-- Menu items: 22px rows, 6px inset highlight in `--primary` with white text.
+Implemented in `components/macos/menu-bar.tsx` (design: `docs/superpowers/specs/2026-10-26-menu-bar-design.md`). Real macOS is the spec.
+- **Look (owner's decision, 2026-10-26, from a Tahoe screenshot):** 34px tall, full width, **transparent** (no material). White 13px system text with a soft shadow, the same in both themes because the wallpaper behind it is the same. macOS shell only.
+- **Left:** the owner's **j g monogram** (`jg-mark.tsx`, never the Apple logo), then the active app's name in bold, then its menus. The j g menu has About This Portfolio (a draggable "About This Mac"-style panel: name, role, built-with), Sleep (black until a click or key), Restart… (mark, then reload) and Shut Down… (black with a dim mark; a click or key starts it up with no reload). A waking press never clicks what's underneath.
+- **The bar follows the active app.** Menus are data (`lib/menus.ts`). Projects' menus (`projects-menus.ts`) are laid out like Finder's but say **Projects** (§10). Items with a real action work and stay in sync with the window's toolbar through `useFinder()`. Items macOS has that mean nothing here are greyed. Only Projects opens windows today, so it's always the active app.
+- **Help** is a search over the active app's menus, as on macOS (typing filters items; picking runs one), then Contact (opens the Contact app via the Dock).
+- **Menus** open on pointer-down. Once one is open, hovering the others switches instantly. Arrows, Return and Esc work (Base UI `Menubar`). The open title gets a translucent pill. Rows look like the Finder toolbar menus: 24px, `#0a63d6` highlight, greyed at 40%, a check column where items are checkable, shortcuts dimmed on the right.
+- **Shortcuts:** shown on every item, but only ⌘F (Projects search, while its window is open) and ⌘K (Spotlight) are bound, never while typing. ⌘[ / ⌘] stay browser Back/Forward, and ⌘W/⌘N/⌘M/⌘1–9 belong to the browser.
+- **Right:** Battery (the visitor's real level where the browser shares it, else full), Wi‑Fi (static), Control Center, Siri (opens Spotlight; there is no separate ⌕), and the clock. The clock is in the visitor's own locale (`lib/menu-clock.ts`: "Mon Oct 26  3:13 PM" / "Mon 26 Oct  15:13"), rendered client-only and updated on the minute.
+- **Control Center** for now holds only Appearance (Light / Dark / Auto). **Spotlight** for now finds apps only, and opening one is exactly a Dock click. Both full versions are follow-ups.
 
-### Windows
-- Title bar 28px (52px "unified" when the window has a toolbar). Traffic lights at 12px diameter, 8px gap, 20px from the left edge, vertically centered. Glyphs (×, −, ⤢) appear on hover of the **group**.
-- **Close** = close window (app stays in the Dock with an indicator dot until "quit"). **Minimize** = scale/translate into the Dock icon (no genie distortion; plain scale is fine). **Zoom** = fill the area between menu bar and Dock with `spring.move`.
+### Windows (Tahoe style)
+- Implemented in `components/macos/window.tsx` (frame, traffic lights, drag, animations). `components/macos/desktop.tsx` owns the window list (back-to-front z-order, each Projects window with its own Finder state from `use-finder.ts`), feeds the Dock's `running` dots and menus, and points the menu bar at the front window. Any number of Projects windows; new ones cascade 22px down-right.
+- 16px radius. No title bar strip: the traffic lights (12px, 8px gap, 20px from the top-left) sit over the app's sidebar, and the app's floating toolbar is the drag region (`data-window-drag`). Glyphs (×, −, ⤢) appear on hover of the **group**. The window paints no background, so a translucent sidebar shows the desktop through it.
+- **Open:** grows out of the app's Dock icon (`[data-dock-id]`) with `spring.default`. **Minimize:** macOS's Genie (`lib/genie.ts`): the window is frozen into 24 cloned strips, each projected (`matrix3d`) onto a trapezoid that follows two S-curves into the Dock icon. Restore plays it backwards, and a Dock click mid-minimize reverses it. Shift-click minimize is slow motion (5s). **Close:** quick shrink to 0.96 and fade, in place (~180ms). Reduced motion: 150ms fades. **Green light, like macOS:** a click (or ⌃⌘F) enters **Full Screen**: the window springs (`spring.move`) to fill the whole screen with square corners, Minimize greys out, and `<html data-fullscreen>` tucks the menu bar and Dock past their screen edges. Pointing at the top or bottom edge slides them back (the menu bar frosted, so it reads over the window). Click again, or ⌃⌘F, to go back to where the window was. **Option-click** (or double-clicking the toolbar) **zooms**: fills the space between the 34px menu bar and the Dock; dragging or resizing a zoomed window makes it an ordinary window again.
+- The Dock only bounces an icon on launch, not when its app is already running (a click then just restores or raises it), as on macOS.
 - Drag by the title bar with 1:1 tracking. Rubber-band against the menu bar. Windows can partially leave the viewport but must keep ≥ 40px of title bar visible.
-- Resizable from edges/corners (min 400×300). Focus raises the window (z-order stack in state), and unfocused windows dim their traffic lights to gray.
+- Resizable from edges/corners (min 640×300, so Finder's toolbar still fits); the top edge stops at the menu bar. Any click raises the window, and unfocused windows grey their traffic lights until hovered.
+- **Hide** (Dock menu, ⌘H item) hides an app's windows instantly; a Dock click brings them back. **Show All Windows** (App Exposé, `lib/expose.ts`) dims the desktop, tiles the app's open windows and lines its minimized ones up above the Dock; click one (or Enter) to pick it, Esc or the backdrop to leave.
 - Double-click the title bar = zoom.
 - On first load, open **About** centered and slightly above middle so the visitor isn't greeted by an empty desktop.
 
@@ -195,6 +212,8 @@ Bounce appears **only** when the user's gesture carried momentum. Something that
 - **Magnification:** icons near the cursor scale up to 1.6× using a cosine falloff over ~3 icons. Size runs through a very fast critically damped spring (`visualDuration: 0.12`), so it tracks the pointer with no visible lag and settles smoothly when the cursor leaves. Off under reduced motion. Icons animate `width`/`height`, not `scale`, so neighbours get pushed apart. This is the one deliberate exception to the transform-only rule.
 - Click: icon bounces once (`spring.momentum`, the only "unprompted" bounce, because it signals launch) and the window opens from the icon.
 - Tooltip label above the hovered icon, `--material-popover`.
+- **Rearranging:** drag an app icon to reorder (motion `Reorder`; neighbours slide aside with `spring.move`, instantly under reduced motion). A drag never launches the app. Résumé and Trash stay fixed after the divider. ⌥← / ⌥→ moves the focused app, announced via a live region. The order is saved in the visitor's own browser (`lib/dock-order.ts`, localStorage), never sent anywhere. Right-click empty Dock space → **Reset Dock** restores the default apps and order (disabled while already default).
+- **App menus:** right-click (or the context-menu key on) an icon opens its menu above it, like macOS: the app's windows (✓ front, ◆ minimized), then for Projects: New Finder Window, Find…, recent folders (alphabetical) and the greyed New Smart Folder / Go to Folder… / Connect to Server…; then Options ▸ (Remove from Dock, or ✓ Keep in Dock while running; Finder and Trash are permanent), then Show All Windows / Hide (/ Quit for apps other than Finder) or Open. Removed apps are remembered in the browser (`dock-removed`) and leave with a puff; `launchFromDock` still opens them. The server renders the default order, so a saved order replaces it on hydration without animating.
 
 ### Widgets
 - **Weather** (`components/macos/weather-widget.tsx`): macOS medium widget (364×170, 22px radius), fixed top-left. Left side: the visitor's city and current temperature. Right side: condition icon, condition and H/L. Bottom row: "Now" (the current reading) plus the next 5 hours, in the location's own timezone.
@@ -203,46 +222,72 @@ Bounce appears **only** when the user's gesture carried momentum. Something that
 - Background follows conditions: blue for clear or partly cloudy days, grey for overcast, rain, fog or snow, navy at night. It doesn't change with the site theme, matching Apple.
 - The widget streams in behind `<Suspense>`, and if the fetch fails it simply doesn't appear. Desktop shell only for now.
 
-- **Clock + availability** (`components/macos/clock-widget.tsx`): medium widget below Weather, in the macOS World Clock style. Two analog faces, "Accra" (`Africa/Accra`) and "Local" (the visitor's browser timezone), each dark between 6pm and 6am, with an orange second hand (hidden under reduced motion). Right side: "Available", the `AVAILABILITY` text ("Full-time & freelance"), and the time difference via `describeOffset` in `lib/time.ts` (tests: `pnpm test`). Renders in the browser only, using `useSyncExternalStore` with a null server snapshot. Follows the site theme.
-- **Featured projects** (`components/macos/featured-widget.tsx`, data in `lib/featured.ts`): large widget (364×382) in the Photos-widget style, below Clock. It falls back to medium height (170) when the window is under 880px tall, so the column clears the Dock. It rotates through the three case studies from portfolio-3 (Papermap, Renmo, BeyondH1B) every 7s with a 700ms crossfade.
-  - Pauses on hover, on focus and in hidden tabs, and never auto-rotates under reduced motion. The dots are buttons and act as the manual control.
-  - Images are full portfolio-3 screenshots at 1400px wide (WebP, 33–45KB) in `public/projects/`, cropped by `object-cover` and served via `sizes` at their rendered width (~634px in the large widget).
-  - Clicking opens the case study at `jeromeghartey.vercel.app/work/<slug>` in a new tab until the Projects app exists.
-- Widgets live in one fixed column (`top-12 left-6`, 16px gap) in `app/page.tsx`. Planned next: Spotify Now Playing.
+- **World clock** (`components/macos/clock-widget.tsx`): medium widget below Weather, in the macOS World Clock style. Four analog faces in a row: "Accra" (`Africa/Accra`, the owner), "Local" (the visitor's browser timezone), "Berlin" (EU) and "New York" (US), each with its digital time underneath.
+  - Each face is dark between 6pm and 6am, with an orange second hand (hidden under reduced motion).
+  - Wall-clock math is `clockIn` in `lib/time.ts` (tests: `pnpm test`).
+  - Renders in the browser only, using `useSyncExternalStore` with a null server snapshot. Follows the site theme.
+- **Spotify Now Playing** (`components/macos/spotify-widget.tsx`): medium widget below the clock. The album art sits on the left with the title and artist on the right, over a blurred copy of the art. A green "Now Playing" label with bouncing bars (still under reduced motion) shows while a track plays, and the whole card links to the track on Spotify.
+  - Fetched on the server, so credentials never reach the browser. The access token is minted from a refresh token and cached per server instance. The track is cached for 30s with a 3s timeout.
+  - When something isn't playing (paused, a podcast, an ad, no credentials, or the API fails), it shows a neutral "Not Playing" card instead of disappearing.
+  - Album art comes from `i.scdn.co`, which is allowed in `next.config.ts`.
+  - **Setup (one time):**
+    1. Create an app at developer.spotify.com/dashboard. Add `http://127.0.0.1:3000/callback` as a redirect URI (nothing needs to serve it).
+    2. Open `https://accounts.spotify.com/authorize?client_id=<ID>&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A3000%2Fcallback&scope=user-read-currently-playing` and approve. Copy the `code` from the URL you land on.
+    3. Exchange the code for a refresh token: `curl -u <ID>:<SECRET> -d grant_type=authorization_code -d code=<CODE> -d redirect_uri=http://127.0.0.1:3000/callback https://accounts.spotify.com/api/token`.
+    4. Put `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` and `SPOTIFY_REFRESH_TOKEN` in `.env.local`, and add them on Vercel.
+- Widgets live in one fixed column (`top-12 left-6`, 16px gap) in `app/page.tsx`.
 
-### Spotlight (⌘K / ⌘Space / click ⌕)
-- 680px wide centered pill, `--material-popover`, 22px large input. Fuzzy-searches apps and project titles. Enter opens. Esc or a click outside closes. This is the keyboard user's fastest path to everything.
+### Finder (the Projects app; mock, `components/macos/finder.tsx`)
+- 880×520, modelled on Tahoe Finder.
+- **Sidebar** (200px, `--material-sidebar`):
+  - "Recents" at the top.
+  - **Favourites:** Case Studies, Side Projects, Résumé.
+  - **Locations:** Jerome's MacBook, Bin.
+  - **Tags:** exactly as Finder shows them. Color names in Finder's order (Red, Orange, Yellow, Green, Blue, Purple, Grey), then "All Tags…" with Finder's glyph: two heavily overlapping rings, the left one in front, with the back ring masked so only its right arc shows. Dark dot colors were sampled from a Tahoe screenshot; light mode uses Apple's system colors.
+    - Each color quietly maps to one of the owner's tech tags, shown as a hover hint and to screen readers: Red Next.js, Orange E-commerce, Yellow Landing Page, Green B2B SaaS, Blue React, Purple TypeScript, Grey FinTech. Clicking a tag filters to those projects.
+    - Tags are not drawn on the folders themselves.
+  - Locations and "All Tags…" icons are grey; Favourites and Recents are accent blue.
+  - Above the sidebar items, a blurred, masked scroll edge lets items fade out under the traffic lights.
+- **Toolbar** floating over the content: a back/forward capsule, then the place name as a 17px bold title, then capsules on the right. Content scrolls under a blurred, masked edge. Every control works:
+  - **‹ ›:** browser-style history of visited places; each button is disabled at the end of the stack.
+  - **View** (icon reflects the current view): menu with as Icons / as List. List view has Finder's striped rows, blue selection, and sticky Name/Kind column headers.
+  - **Group by:** menu with None (one flat group), Name (first-letter groups, A–Z), Kind (Case Studies / Side Projects with Show All, the default) or Tags (each project under its first tag in Finder's color order; group headers show the color dot). Date isn't offered because only the case studies have years.
+  - **Share:** menu headed by what's being shared (the selected project, or "This Portfolio"). Copy Link writes to the clipboard and flashes a "Link Copied" HUD (a `role="status"` region); Email Link is a `mailto:`.
+  - **Tags:** menu of the seven color tags plus All Tags…, which jumps to that tag. Visitors can't tag files, so this navigates instead.
+  - **More (…):** Open (disabled without a selection) and Copy Link.
+  - **Search:** expands into a field that filters the current place by project name or tech tag, shows "No results for “…”" when nothing matches, and Esc clears and collapses it.
+  - Menus are Base UI `Menu`, styled as macOS menus: frosted popover, 24px rows, blue highlight, scaling from the trigger. A `Menu.GroupLabel` must sit inside `Menu.Group` or `Menu.RadioGroup`, or Base UI throws.
+- **Content:** grouped sections with "Show All (n)", like Finder's "Folders / Documents" groups.
+  - Every project, case study or side project, is a folder (`/icons/Folder.png`).
+  - Click selects (grey icon plate plus a blue label pill). Double-click opens the live project or case study in a new tab.
+- Data is copied from `~/Projects/portfolio-3` for the mock.
+- Next steps: real data, per-project windows, a list view, search and resizing.
+
+### Spotlight (⌘K / click Siri)
+- Built so far (`spotlight.tsx`): Tahoe's layout, a glass capsule with Applications, Files, Actions and Clipboard beside it (⌘1–⌘4) and results in a panel below. It finds apps by name; the Applications scope lists every app as tiles. Return or click opens one the way a Dock click does. Files, Actions and Clipboard show No Results until there is something to search. Project titles are the follow-up. ⌘Space belongs to the OS.
+- Target: 680px wide centered pill, `--material-popover`, 22px large input. Fuzzy-searches apps and project titles. Enter opens. Esc or a click outside closes. This is the keyboard user's fastest path to everything.
 
 ### Desktop icons
 - Right-aligned column: Résumé.pdf, Projects folder. Single click selects (rounded highlight). Double click or Enter opens.
 
 ---
 
-## 7. iOS shell
+## 7. iOS and iPadOS shells (`components/ios/`)
 
-```
-┌─────────────────────┐
-│ 9:41        ▂▄▆ ▮▮▮ │ ← status bar 47px (decorative; clock is live)
-│                     │
-│  ◉    ◉    ◉    ◉   │ ← 4-col grid, 60px icons, caption labels
-│ About Proj Résumé Mail│
-│  ◉    ◉             │
-│                     │
-│        • ○          │ ← page dots
-│ ╭─────────────────╮ │
-│ │  ◉   ◉   ◉   ◉  │ │ ← dock, --material-dock, 4 icons
-│ ╰─────────────────╯ │
-│        ────         │ ← home indicator 134×5px
-└─────────────────────┘
-```
-
-- Fill the real viewport (`100dvh`). Don't draw a fake phone frame on real phones. Respect `env(safe-area-inset-*)`. The status bar is decorative except for the clock. Don't fake battery or signal readings as if they were real data. Use static glyphs.
-- **Home screen:** 4-column grid, 60px icons (squircle), caption labels below. Horizontal page swipe with momentum projection + rubber-band at the ends. Page 2 holds Terminal and fun extras.
-- **App launch:** the app zooms from the icon's rect to full screen (`spring.default`), with icon→app crossfade in the first 30%. While the app is open, the home screen behind it scales to 0.94 and dims.
-- **Inside an app:** large-title nav bar that collapses to an inline 17px title on scroll, with a scroll-edge blur under the nav instead of a hairline. Back button top-left ("‹ Projects"). Push navigation slides from the right and returns to the right, and an edge-swipe from the left goes back (1:1, velocity-decided).
-- **Go home:** swipe up from the home indicator. The app shrinks 1:1 with the finger toward its icon. Release with upward velocity or > 30% travel → returns to the icon (`spring.momentum`). Otherwise it springs back open. A tap on the home indicator also goes home (discoverability).
-- **Sheets** (Contact form, project quick-look): detents at medium (50%) and large (92%), grabber pill, drag to dismiss with projection. Medium detent has no scrim (parallel task). Large detent dims and pushes back the parent (scale 0.94, 10px top radius).
-- **Haptics:** `navigator.vibrate(10)` on detent snap and app launch only, where supported. Nothing else.
+- Fill the real viewport. No fake phone frame. The status bar is decorative except for the clock (follows Language & Region and Date & Time); its glyphs open Control Center. Static glyphs, never fake readings.
+- **Home screen** (`home-screen.tsx`): the same icons as the Mac (`lib/apps.ts`), iOS names where they differ (Projects → **Files**, System Settings → **Settings**). Icons are 60px (iPhone) / 68px (iPad) squircles; pressing dims and shrinks them.
+  - iPhone: 4 columns. Weather, Clock and Spotify widgets are tiles two rows tall (`paginate` in `lib/ios.ts`). Dock: Contact, Links, Ask Me, Settings. Terminal, Cursor and Trash are left off.
+  - iPad: widget column on the left, up to 6 columns of icons. Dock: Files, Contact, Links, Ask Me, Settings | Résumé (recent).
+  - Rows fit the measured area, so pages split on any screen. A widget that renders nothing (weather API failed) collapses and the icons close up.
+  - Sideways swipe flips pages 1:1 with rubber-banding and momentum (`snapPage`, one page per flick). iOS 26's **Search pill** sits above the Dock and turns into page dots while you swipe.
+  - Swipe down from the top-right corner → **Control Center** (`control-center.tsx`: Appearance for real, pretend connectivity toggles). Swipe down anywhere else, or tap the pill → **Search** (`search.tsx`: finds apps by name).
+  - Only Files and Settings open; every other icon only answers the press (owner's decision), as on the Mac.
+- **App launch** (`app-view.tsx`): one `progress` value (0 = on the icon, 1 = full screen) drives a non-uniform scale from the icon's rect, compensated corner radii and a fade over the icon. The home screen zooms to 1.06 behind it. Go home by swiping up on the home indicator (1:1, velocity first, then 25% travel) or tapping it; Esc too. Focus returns to the icon.
+- **Inside an app** (`nav.tsx`): large title that collapses into the bar on scroll; inset grouped lists. iPhone pushes the detail from the right (list slides 30% left under it); iPad shows list and detail side by side. No edge-swipe back: Safari owns that edge.
+  - **Files** (`files-app.tsx`): Finder's places (Recents, Favourites, Tags) and projects; a project opens live in a new tab. iPad shows projects as an icon grid.
+  - **Settings** (`settings-app.tsx`): Display & Brightness (iOS-style Light/Dark/Auto), Wallpaper, Language & Region, Date & Time. It reuses the Mac panes and the same stored settings. Accent colour and the Dock panes have no iOS equivalent.
+- The whole home layer is `touch-action: none`; scroll views inside apps are `touch-pan-y` + `overscroll-contain`, so nothing triggers pull-to-refresh.
+- Not built: Notification Center, lock screen, App Library, jiggle mode, multitasking, sheets, haptics, arrow-key roving focus on the grid.
 
 ---
 
@@ -281,6 +326,7 @@ Window/app state (open apps, z-order, focused id, minimized, positions) lives in
 ## 10. Legal / originality guardrails
 
 - **Dock icons (owner's decision, 2026-10-26):** real macOS app icons or community macOS-style icons may be used. They live in `public/icons/<App Name>.png` (144×188 Figma exports with the icon in the top 144px square) and are wired via `image` in `lib/apps.ts`. This is a known copyright/trademark risk: a DMCA notice could take the site down. To back out, delete the `image` fields and the gradient tiles return. Note: macosicons.com's terms (checked 2026-10-26) only allow use "on your own devices". Publishing one on this site needs the creator's permission, unless that icon carries its own license.
+- **Case-study file icons (owner's decision, 2026-10-26):** `public/icons/Document.png`, `Contact Card.png`, `Web Link.png` and `Preview.png` are the real Tahoe icons, exported on the owner's Mac with `NSWorkspace.icon(forFile:)` (1024px squares, not the 144×188 Dock exports). Same risk and back-out as the Dock icons.
 - **Wallpaper (owner's decision, 2026-10-26):** macOS Sonoma. The light and dark frames were taken from `/System/Library/Desktop Pictures/Sonoma.heic`, center-cropped to 16:10 and saved as `public/wallpapers/sonoma-{light,dark}.webp` (2880×1800). Same Apple-artwork risk as the icons.
 - Still no Apple logo and no SF Symbols assets copied as images.
 - Don't name UI after Apple products in visible copy ("Finder", "Safari" etc. are fine as internal component names; user-facing labels use our own names like "Projects" and "Links").

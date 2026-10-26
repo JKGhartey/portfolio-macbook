@@ -3,6 +3,8 @@
 import * as React from "react"
 import { motion, useReducedMotion } from "motion/react"
 
+import { useSettings } from "@/components/macos/settings"
+import { formatOptions } from "@/lib/settings"
 import { clockIn } from "@/lib/time"
 import { cn } from "@/lib/utils"
 
@@ -29,7 +31,10 @@ function ClockWidget() {
   const now = epochSecond === null ? null : new Date(epochSecond * 1000)
   const reduceMotion = useReducedMotion()
 
-  const localZone = now ? Intl.DateTimeFormat().resolvedOptions().timeZone : ""
+  // System Settings' time zone, language and 24-hour time apply here too, like macOS widgets
+  const settings = useSettings()
+  const { locale, hour12 } = formatOptions(settings)
+  const localZone = now ? settings.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone : ""
 
   return (
     <section
@@ -44,6 +49,8 @@ function ClockWidget() {
               label={city.label}
               timeZone={city.timeZone || localZone}
               now={now}
+              locale={locale}
+              hour12={hour12}
               showSeconds={!reduceMotion}
             />
           ))}
@@ -57,15 +64,19 @@ function City({
   label,
   timeZone,
   now,
+  locale,
+  hour12,
   showSeconds,
 }: {
   label: string
   timeZone: string
   now: Date
+  locale?: string
+  hour12?: boolean
   showSeconds: boolean
 }) {
   const { hour, minute, second } = clockIn(timeZone, now)
-  const time = new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "2-digit" }).format(now)
+  const time = new Intl.DateTimeFormat(locale, { timeZone, hour: "numeric", minute: "2-digit", hour12 }).format(now)
 
   return (
     <div className="flex shrink-0 flex-col items-center gap-1.5">

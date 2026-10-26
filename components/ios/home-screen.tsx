@@ -1,0 +1,337 @@
+"use client"
+
+import * as React from "react"
+import { animate, motion, useMotionValue, useTransform } from "motion/react"
+import { Search as SearchIcon } from "lucide-react"
+
+import { About } from "@/components/apps/about"
+import { AskMe } from "@/components/apps/ask-me"
+import { Calendar } from "@/components/apps/calendar"
+import { Contact } from "@/components/apps/contact"
+import { Contacts } from "@/components/apps/contacts"
+import { Cursor } from "@/components/apps/cursor"
+import { Notes } from "@/components/apps/notes"
+import { Resume } from "@/components/apps/resume"
+import { Terminal } from "@/components/apps/terminal"
+import { AppIcon, iosTitle, OPENS } from "@/components/ios/app-icon"
+import { AppView } from "@/components/ios/app-view"
+import { ControlCenter } from "@/components/ios/control-center"
+import { FilesApp } from "@/components/ios/files-app"
+import { Screen } from "@/components/ios/nav"
+import { Search } from "@/components/ios/search"
+import { SettingsApp } from "@/components/ios/settings-app"
+import { StatusBar } from "@/components/ios/status-bar"
+import { appById as findApp, openLink, type App } from "@/lib/apps"
+import { deviceFor, paginate, rubberband, snapPage, type Tile } from "@/lib/ios"
+import { spring } from "@/lib/springs"
+import { cn } from "@/lib/utils"
+
+type Widgets = { weather: React.ReactNode; clock: React.ReactNode; spotify: React.ReactNode }
+
+// What each device's home screen holds, in order. "widget:" tiles are the Mac's desktop widgets, two rows tall.
+// iPhone leaves the Mac-only tools (Terminal, Cursor) off; iPad keeps them and pins its widgets in a side column
+const LAYOUT = {
+  iphone: {
+    tiles: ["widget:weather", "about", "contacts", "projects", "resume", "notes", "calendar", "notion", "figma", "claude", "chatgpt", "widget:clock", "widget:spotify", "chrome", "dia", "spotify", "discord"],
+    dock: ["contact", "links", "assistant", "settings"],
+    recent: [],
+  },
+  ipad: {
+    tiles: ["about", "contacts", "resume", "notes", "calendar", "notion", "terminal", "cursor", "figma", "claude", "chatgpt", "chrome", "dia", "spotify", "discord"],
+    dock: ["projects", "contact", "links", "assistant", "settings"],
+    recent: ["resume"], // after the divider, like iPadOS's recent apps
+  },
+}
+// Apps neither device shows; Search leaves them out too
+const HIDDEN = {
+  iphone: ["terminal", "cursor", "trash"],
+  ipad: ["trash"],
+}
+
+const appById = (id: string) => findApp(id) as App
+
+// Which shell this screen gets (lib/ios.ts). The server can't know, so it renders nothing and the browser decides
+function subscribeToViewport(onChange: () => void) {
+  window.addEventListener("resize", onChange)
+  return () => window.removeEventListener("resize", onChange)
+}
+const useDevice = () =>
+  React.useSyncExternalStore(
+    subscribeToViewport,
+    () => deviceFor(window.innerWidth, window.innerHeight, matchMedia("(pointer: fine)").matches),
+    () => null
+  )
+
+// The phone and tablet shells (DESIGN.md §7). Renders nothing on the Mac, where Desktop takes over
+function HomeScreen({ widgets }: { widgets: Widgets }) {
+  const device = useDevice()
+  if (!device || device === "macos") {
+    return null
+  }
+  return <Home key={device} ipad={device === "ipad"} widgets={widgets} />
+}
+
+function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
+  const layout = LAYOUT[ipad ? "ipad" : "iphone"]
+  const iconSize = ipad ? 68 : 60
+
+  // The pages area decides how many icons fit, like iOS's grid filling the screen
+  const areaRef = React.useRef<HTMLDivElement>(null)
+  const [area, setArea] = React.useState<{ w: number; h: number } | null>(null)
+  React.useLayoutEffect(() => {
+    const el = areaRef.current!
+    const observer = new ResizeObserver(() => setArea({ w: el.clientWidth, h: el.clientHeight }))
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+  const cols = ipad ? Math.max(4, Math.min(6, Math.floor((area?.w ?? 0) / 120))) : 4
+  const rows = Math.max(2, Math.floor((area?.h ?? 0) / (ipad ? 116 : 96)))
+  const tiles: Tile[] = layout.tiles.map((id) => (id.startsWith("widget:") ? { id, rows: 2 } : { id }))
+  const pages = paginate(tiles, cols, rows)
+
+  const [page, setPage] = React.useState(0)
+  const current = Math.min(page, pages.length - 1)
+  const pageX = useMotionValue(0)
+  const [paging, setPaging] = React.useState(false) // the Search pill shows page dots while you swipe, like iOS 26
+  const pagingTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
+
+  const width = area?.w ?? 0
+  const goTo = React.useCallback(
+    (next: number, velocity = 0) => {
+      setPage(next)
+      setPaging(true)
+      clearTimeout(pagingTimer.current)
+      animate(pageX, -next * width, { ...spring.momentum, velocity }).then(() => {
+        pagingTimer.current = setTimeout(() => setPaging(false), 900)
+      })
+    },
+    [pageX, width]
+  )
+  // Rotating or resizing keeps you on the same page; a page that's mid-swipe is left to finish
+  const settled = -current * width
+  React.useEffect(() => {
+    if (!pageX.isAnimating()) {
+      pageX.set(settled)
+    }
+  }, [pageX, settled])
+
+  const [open, setOpen] = React.useState<{ id: string; rect: DOMRect } | null>(null)
+  const [controlCenter, setControlCenter] = React.useState(false)
+  const [search, setSearch] = React.useState(false)
+  const progress = useMotionValue(0) // the open app's, 0 (on its icon) → 1 (full screen)
+  // The home screen zooms in behind an opening app and settles back as it closes, like iOS
+  const homeScale = useTransform(progress, [0, 1], [1, 1.06])
+
+  function launch(id: string, rect: DOMRect) {
+    const url = findApp(id)?.url
+    if (url) {
+      openLink(url)
+    } else if (OPENS.has(id)) {
+      setOpen({ id, rect })
+    }
+  }
+  const closed = React.useCallback(() => {
+    const id = open?.id
+    setOpen(null)
+    // Focus goes back to the icon that launched it (DESIGN.md §8)
+    requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-ios-icon="${id}"]`)?.focus({ preventScroll: true }))
+  }, [open])
+
+  // One finger does three things here: sideways flips pages (1:1, rubber-banded at the ends), down from the
+  // top-right corner opens Control Center, and down anywhere else opens Search. The pointer is only captured once the
+  // direction is clear, so a plain tap still reaches the icon under it
+  const gesture = React.useRef<{ id: number; x0: number; y0: number; axis: "x" | "y" | null; base: number } | null>(null)
+  const handlers = {
+    onPointerDown(event: React.PointerEvent) {
+      if (event.button === 0 && !gesture.current) {
+        gesture.current = { id: event.pointerId, x0: event.clientX, y0: event.clientY, axis: null, base: 0 }
+      }
+    },
+    onPointerMove(event: React.PointerEvent<HTMLElement>) {
+      const g = gesture.current
+      if (!g || g.id !== event.pointerId) {
+        return
+      }
+      const dx = event.clientX - g.x0
+      if (!g.axis) {
+        const dy = event.clientY - g.y0
+        if (Math.hypot(dx, dy) < 10) {
+          return
+        }
+        g.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y"
+        event.currentTarget.setPointerCapture(event.pointerId)
+        if (g.axis === "x") {
+          // Catches a page that's still settling, from wherever it is (interruptible)
+          pageX.stop()
+          g.base = pageX.get() - dx
+          clearTimeout(pagingTimer.current)
+          setPaging(true)
+        }
+      }
+      if (g.axis === "x") {
+        const min = -(pages.length - 1) * width
+        const x = g.base + dx
+        pageX.set(x > 0 ? rubberband(x, width) : x < min ? min + rubberband(x - min, width) : x)
+      }
+    },
+    onPointerUp(event: React.PointerEvent<HTMLElement>) {
+      const g = gesture.current
+      if (!g || g.id !== event.pointerId) {
+        return
+      }
+      gesture.current = null
+      if (g.axis === "x") {
+        const velocity = pageX.getVelocity()
+        goTo(snapPage(pageX.get(), velocity, width, current, pages.length), velocity)
+      } else if (g.axis === "y" && event.clientY - g.y0 > 60) {
+        const box = event.currentTarget.getBoundingClientRect()
+        if (g.y0 - box.top < 60 && g.x0 > box.left + box.width * 0.6) {
+          setControlCenter(true)
+        } else {
+          setSearch(true)
+        }
+      }
+    },
+    onPointerCancel(event: React.PointerEvent) {
+      if (gesture.current?.id === event.pointerId) {
+        if (gesture.current.axis === "x") {
+          goTo(current)
+        }
+        gesture.current = null
+      }
+    },
+  }
+
+  const widgetNode = (id: string) => widgets[id.slice("widget:".length) as keyof Widgets]
+
+  return (
+    <>
+      <motion.div
+        {...handlers}
+        inert={!!open || controlCenter || search}
+        style={{ scale: homeScale }}
+        className="fixed inset-0 z-[5] flex touch-none flex-col pb-[env(safe-area-inset-bottom)] text-white select-none [-webkit-touch-callout:none]"
+      >
+        <StatusBar ipad={ipad} className="[text-shadow:0_0_6px_rgb(0_0_0/0.25)]" onControlCenter={() => setControlCenter(true)} />
+
+        <div className={cn("flex min-h-0 flex-1", ipad && "gap-6 px-8 pt-4")}>
+          {ipad && (
+            // iPadOS pins widgets in a column beside the grid
+            <div className="flex w-[364px] shrink-0 flex-col gap-4 overflow-hidden pb-4">
+              {Object.entries(widgets).map(([id, node]) => (
+                <div key={id} className="empty:hidden">
+                  {node}
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div ref={areaRef} role="region" aria-label="Home Screen" className="relative min-w-0 flex-1 overflow-hidden">
+            {area && (
+              <motion.div style={{ x: pageX }} className="flex h-full">
+                {pages.map((tiles, i) => (
+                  <div
+                    key={i}
+                    aria-label={`Page ${i + 1} of ${pages.length}`}
+                    role="group"
+                    // Tabbing onto an icon on another page brings that page over
+                    onFocus={() => i !== current && goTo(i)}
+                    style={{ width, gridTemplateColumns: `repeat(${cols}, 1fr)`, gridTemplateRows: `repeat(${rows}, 1fr)` }}
+                    className={cn("grid h-full shrink-0", !ipad && "px-4")}
+                  >
+                    {tiles.map((tile) =>
+                      tile.rows ? (
+                        // A widget's slot closes up if it renders nothing (the weather API failed)
+                        <div key={tile.id} className="col-span-full row-span-2 flex items-center empty:hidden *:w-full">
+                          {widgetNode(tile.id)}
+                        </div>
+                      ) : (
+                        <div key={tile.id} className="flex items-center justify-center">
+                          <AppIcon app={appById(tile.id)} size={iconSize} onOpen={launch} />
+                        </div>
+                      )
+                    )}
+                  </div>
+                ))}
+              </motion.div>
+            )}
+          </div>
+        </div>
+
+        {/* iOS 26's Search pill sits where the page dots were; it shows the dots while you swipe */}
+        <div className="flex h-12 shrink-0 items-center justify-center">
+          <button
+            type="button"
+            onClick={() => setSearch(true)}
+            aria-label="Search"
+            className="material-dock flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[0.8125rem] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-white"
+          >
+            {paging && pages.length > 1 ? (
+              <span className="flex gap-2 px-1">
+                {pages.map((_, i) => (
+                  <span key={i} className={cn("size-[7px] rounded-full", i === current ? "bg-white" : "bg-white/40")} />
+                ))}
+              </span>
+            ) : (
+              <>
+                <SearchIcon aria-hidden className="size-3.5" strokeWidth={2.75} />
+                Search
+              </>
+            )}
+          </button>
+        </div>
+
+        <nav
+          aria-label="Dock"
+          className={cn(
+            "material-dock mb-2 flex shrink-0 items-center",
+            ipad ? "mx-auto mb-4 gap-5 rounded-[32px] px-4 py-3.5" : "mx-3 justify-around rounded-[36px] py-4"
+          )}
+        >
+          {layout.dock.map((id) => (
+            <AppIcon key={id} app={appById(id)} size={iconSize} label={false} onOpen={launch} />
+          ))}
+          {layout.recent.length > 0 && <span aria-hidden className="h-12 w-px bg-white/40" />}
+          {layout.recent.map((id) => (
+            <AppIcon key={id} app={appById(id)} size={iconSize} label={false} onOpen={launch} />
+          ))}
+        </nav>
+      </motion.div>
+
+      {open && (
+        <AppView key={open.id} title={iosTitle(appById(open.id))} rect={open.rect} progress={progress} ipad={ipad} onClosed={closed}>
+          {open.id === "projects" ? (
+            <FilesApp split={ipad} />
+          ) : open.id === "settings" ? (
+            <SettingsApp split={ipad} />
+          ) : open.id === "about" || open.id === "contacts" ? (
+            <Screen title={iosTitle(appById(open.id))}>{open.id === "about" ? <About /> : <Contacts />}</Screen>
+          ) : (
+            <Screen title={open.id === "contact" ? "New Message" : iosTitle(appById(open.id))} fill>
+              {open.id === "resume" ? (
+                <Resume />
+              ) : open.id === "notes" ? (
+                <Notes compact={!ipad} />
+              ) : open.id === "terminal" ? (
+                <Terminal />
+              ) : open.id === "cursor" ? (
+                <Cursor />
+              ) : open.id === "calendar" ? (
+                <Calendar />
+              ) : (
+                // Clear of the home indicator, so Send isn't under the swipe bar
+                <div className="h-full bg-white pb-[34px] dark:bg-[#1e1e1e]">
+                  {open.id === "assistant" ? <AskMe /> : <Contact />}
+                </div>
+              )}
+            </Screen>
+          )}
+        </AppView>
+      )}
+      <ControlCenter open={controlCenter} onClose={() => setControlCenter(false)} />
+      <Search open={search} hidden={HIDDEN[ipad ? "ipad" : "iphone"]} onClose={() => setSearch(false)} onOpen={launch} />
+    </>
+  )
+}
+
+export { HomeScreen }

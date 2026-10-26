@@ -5,6 +5,10 @@
 @custom-variant dark (&:is(.dark *));
 /* DESIGN.md §2: macOS shell for precise pointers on wide screens, iOS shell otherwise */
 @custom-variant macos (@media (pointer: fine) and (min-width: 1024px));
+/* A window is in full screen: the menu bar and Dock tuck away until the pointer reaches their edge (window.tsx) */
+@custom-variant fullscreen (html[data-fullscreen] &);
+/* The Dock tucks away in full screen, or always with Settings ▸ Desktop & Dock ▸ Automatically hide */
+@custom-variant tucked (:is(html[data-fullscreen], html[data-dock-autohide]) &);
 
 :root {
     --background: oklch(1 0 0);
@@ -42,8 +46,14 @@
     --material-dock: rgb(255 255 255 / 0.3);
     --material-dock-edge: rgb(255 255 255 / 0.45);
     --material-popover: rgb(250 250 250 / 0.8);
+    --material-glass: rgb(255 255 255 / 0.22);
+    --material-glass-edge: rgb(255 255 255 / 0.75);
     --material-tooltip: rgb(246 246 246 / 0.85);
+    --material-sidebar: rgb(240 240 242 / 0.92);
     --material-tooltip-edge: rgb(0 0 0 / 0.12);
+    /* System Settings ▸ Appearance ▸ Accent colour: tint for icons and rings, selection for highlighted rows */
+    --tint: #007AFF;
+    --selection: #0a63d6;
 }
 
 .dark {
@@ -78,14 +88,36 @@
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.556 0 0);
-    --material-dock: rgb(22 22 24 / 0.72);
+    --material-dock: rgb(60 60 64 / 0.45);
     --material-dock-edge: rgb(255 255 255 / 0.2);
     --material-popover: rgb(44 44 44 / 0.8);
+    --material-glass: rgb(24 24 26 / 0.35);
+    --material-glass-edge: rgb(255 255 255 / 0.3);
     --material-tooltip: rgb(28 28 30 / 0.94);
+    --material-sidebar: rgb(42 42 42 / 0.94);
     --material-tooltip-edge: rgb(255 255 255 / 0.22);
+    --tint: #0A84FF;
+}
+
+/* Non-blue accents (lib/settings.ts). One tint in both modes; selection is the tint darkened so white text reads on it */
+:root[data-accent="purple"] { --tint: #A550A7; --selection: #8c3e8e; }
+:root[data-accent="pink"] { --tint: #F74F9E; --selection: #c93a7d; }
+:root[data-accent="red"] { --tint: #FF5257; --selection: #d03a3f; }
+:root[data-accent="orange"] { --tint: #F7821B; --selection: #c7660c; }
+:root[data-accent="yellow"] { --tint: #FFC600; --selection: #b38900; }
+:root[data-accent="green"] { --tint: #62BA46; --selection: #3f8f2a; }
+:root[data-accent="graphite"] { --tint: #8C8C8C; --selection: #6b6b6b; }
+:root[data-accent] { --primary: var(--tint); }
+
+/* Spotify widget's "Now Playing" bars */
+@keyframes equalizer {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
 }
 
 @theme inline {
+    --color-tint: var(--tint);
+    --color-selection: var(--selection);
     --font-sans: var(--font-sans);
     --font-heading: var(--font-heading);
     --color-sidebar-ring: var(--sidebar-ring);
@@ -140,15 +172,18 @@
     }
 }
 @layer components {
-  /* Gradient base: shows while the image loads and on the iOS shell (which needs its own portrait crop) */
-  .wallpaper {
+  /* Gradient base: shows while the image loads, and as Settings ▸ Wallpaper ▸ Gradient */
+  /* .wallpaper-gradient: the Settings ▸ Wallpaper thumbnail, which must not pick up the Sonoma frames below */
+  .wallpaper,
+  .wallpaper-gradient {
     background:
       radial-gradient(at 15% 20%, oklch(0.82 0.11 235) 0, transparent 55%),
       radial-gradient(at 85% 25%, oklch(0.8 0.12 300) 0, transparent 50%),
       radial-gradient(at 50% 95%, oklch(0.85 0.1 195) 0, transparent 55%),
       oklch(0.92 0.04 250);
   }
-  .dark .wallpaper {
+  .dark .wallpaper,
+  .dark .wallpaper-gradient {
     background:
       radial-gradient(at 15% 20%, oklch(0.4 0.12 250) 0, transparent 55%),
       radial-gradient(at 85% 25%, oklch(0.35 0.12 300) 0, transparent 50%),
@@ -156,14 +191,16 @@
       oklch(0.2 0.03 260);
   }
 
-  /* macOS Sonoma, light and dark frames from the system HEIC (DESIGN.md §10). Only the macOS shell loads it */
-  @media (pointer: fine) and (min-width: 1024px) {
-    .wallpaper {
-      background: url("/wallpapers/sonoma-light.webp") center / cover no-repeat, oklch(0.75 0.12 140);
-    }
-    .dark .wallpaper {
-      background: url("/wallpapers/sonoma-dark.webp") center / cover no-repeat, oklch(0.35 0.08 150);
-    }
+  /* macOS Sonoma, light and dark frames from the system HEIC (DESIGN.md §10), on every shell; phones and tablets
+     get the centre of it. <html data-wallpaper> is Settings ▸ Wallpaper: none follows Light/Dark, "gradient" keeps
+     the gradient above */
+  :root:not([data-wallpaper]) .wallpaper,
+  :root[data-wallpaper="light"] .wallpaper {
+    background: url("/wallpapers/sonoma-light.webp") center / cover no-repeat, oklch(0.75 0.12 140);
+  }
+  :root.dark:not([data-wallpaper]) .wallpaper,
+  :root[data-wallpaper="dark"] .wallpaper {
+    background: url("/wallpapers/sonoma-dark.webp") center / cover no-repeat, oklch(0.35 0.08 150);
   }
 
   .material-dock {
@@ -183,6 +220,18 @@
       0 10px 30px rgb(0 0 0 / 0.25);
   }
 
+  /* Liquid Glass (Control Center modules): mostly clear, the wallpaper bent through it, a rim lit from the top-left */
+  .material-glass {
+    background: var(--material-glass);
+    backdrop-filter: blur(10px) saturate(190%) brightness(1.08);
+    box-shadow:
+      inset 1px 1.5px 0 -0.5px var(--material-glass-edge),
+      inset -1px -1px 0 -0.5px color-mix(in srgb, var(--material-glass-edge) 40%, transparent),
+      inset 0 0 14px rgb(255 255 255 / 0.1),
+      0 0 0 0.5px rgb(0 0 0 / 0.12),
+      0 8px 24px rgb(0 0 0 / 0.18);
+  }
+
   /* Dock label: pill + caret share one material; the caret is a rotated square clipped to its lower half */
   .material-tooltip {
     background: var(--material-tooltip);
@@ -198,7 +247,14 @@
     clip-path: polygon(100% 0, 100% 100%, 0 100%);
   }
 
+  /* Window sidebar: heavier blur than chips, shows the desktop through it (DESIGN.md §4.2) */
+  .material-sidebar {
+    background: var(--material-sidebar);
+    backdrop-filter: blur(40px) saturate(180%);
+  }
+
   @media (prefers-reduced-transparency: reduce) {
+    .material-sidebar,
     .material-tooltip,
     .material-tooltip-caret,
     .material-dock,
