@@ -17,8 +17,9 @@ const SUGGESTIONS = [
 ]
 
 // The Ask Me app: a chat with an assistant that answers as me, from my CV and case studies (app/api/ask).
-// Replies stream in as plain text. While no model is connected the route answers 503, and the question goes by email
-function AskMe() {
+// Replies stream in as plain text. While no model is connected the route answers 503, and the question goes by email.
+// `question` is asked as soon as it opens: iOS Search hands over what you typed
+function AskMe({ question }: { question?: string }) {
   const [messages, setMessages] = React.useState<Message[]>([])
   const [input, setInput] = React.useState("")
   const [busy, setBusy] = React.useState(false)
@@ -29,6 +30,15 @@ function AskMe() {
     const el = scrollRef.current!
     el.scrollTop = el.scrollHeight
   }, [messages])
+
+  // Once, not on Strict Mode's second mount, or the question would go twice
+  const asked = React.useRef(false)
+  React.useEffect(() => {
+    if (question && !asked.current) {
+      asked.current = true
+      ask(question)
+    }
+  })
 
   async function ask(question: string) {
     question = question.trim()

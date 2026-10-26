@@ -1,0 +1,196 @@
+import * as React from "react"
+
+import { finderState, newFinder } from "@/components/macos/use-finder"
+import { appById, openLink } from "@/lib/apps"
+import { docKey, openTab, type Doc } from "@/lib/case-studies"
+import { loadWindows, saveWindows } from "@/lib/window-session"
+
+import { FINDER, restorable, SETTINGS, VIEWS, type Win } from "./views"
+
+const subscribeNothing = () => () => {}
+
+// The desktop's window manager: every window back to front (the last one is in front), which apps are hidden, which
+// app is in Show All Windows, and the places visited (the Dock's recent folders). A refresh brings back this tab's
+// windows (lib/window-session.ts)
+function useWindows() {
+  const [windows, setWindows] = React.useState<Win[]>([])
+  const [hidden, setHidden] = React.useState<string[]>([]) // apps hidden with Hide
+  const [expose, setExpose] = React.useState<string | null>(null) // app in Show All Windows
+  const [recents, setRecents] = React.useState<string[]>([]) // places visited, latest first
+
+  // Restored once hydrated: the server and hydration render an empty desktop
+  const hydrated = React.useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false
+  )
+  const [restored, setRestored] = React.useState(false)
+  if (hydrated && !restored) {
+    setRestored(true)
+    setWindows(loadWindows(restorable).map((w) => ({ ...w, restored: true })))
+  }
+  React.useEffect(() => {
+    if (restored) {
+      saveWindows(windows)
+    }
+  }, [restored, windows])
+
+  // The front window: the topmost one that's open and not hidden. Its app owns the menu bar
+  const front =
+    windows.findLast((w) => w.state === "open" && !hidden.includes(w.app)) ??
+    null
+
+  const visit = (placeId: string) =>
+    setRecents((r) =>
+      [placeId, ...r.filter((id) => id !== placeId)].slice(0, 10)
+    )
+  const unhide = (app: string) =>
+    setHidden((h) => (h.includes(app) ? h.filter((a) => a !== app) : h))
+  const update = (id: number, change: (w: Win) => Win) =>
+    setWindows((ws) => ws.map((w) => (w.id === id ? change(w) : w)))
+
+  function stateOf(w: Win) {
+    return finderState(
+      w.finder,
+      (change) => update(w.id, (x) => ({ ...x, finder: change(x.finder) })),
+      visit
+    )
+  }
+
+  function openWindow(app: string, placeId = "recents", find = false) {
+    setWindows((ws) => [
+      ...ws,
+      {
+        id: Math.max(0, ...ws.map((w) => w.id)) + 1,
+        app,
+        state: "open",
+        minimizedAt: 0,
+        cascade: ws.filter((w) => w.app === app).length % 8,
+        finder: newFinder(placeId, find),
+      },
+    ])
+    unhide(app)
+    setExpose(null)
+    visit(placeId)
+  }
+
+  // Opens a case-study file in its own window, or brings its window forward if it's already open (the screenshot
+  // viewer jumps to the image opened). Web pages belong to Links; the rest to Projects, so the Dock never changes
+  // Sites open as tabs in the one browser window
+  function openDoc(file: Doc) {
+    const open = windows.find((w) => w.doc && docKey(w.doc) === docKey(file))
+    const doc = file.kind === "web" ? openTab(open?.doc, file.slug) : file
+    if (open) {
+      update(open.id, (w) => ({ ...w, doc }))
+      focus(open.id)
+      return
+    }
+    const app = doc.kind === "web" ? "links" : FINDER
+    setWindows((ws) => [
+      ...ws,
+      {
+        id: Math.max(0, ...ws.map((w) => w.id)) + 1,
+        app,
+        state: "open",
+        minimizedAt: 0,
+        cascade: ws.filter((w) => w.app === app).length % 8,
+        finder: newFinder(),
+        doc,
+      },
+    ])
+    unhide(app)
+    setExpose(null)
+  }
+
+  // Raises a window (restoring it if minimized), shows its app if hidden and leaves Show All Windows
+  function focus(id: number) {
+    const target = windows.find((w) => w.id === id)
+    if (!target) {
+      return
+    }
+    // Raise the window as it is now, not `target`: openDoc updates its doc just before focusing it
+    setWindows((ws) => {
+      const current = ws.find((w) => w.id === id)
+      if (!current || (ws.at(-1)?.id === id && current.state === "open")) {
+        return ws // already in front: every click lands here, so skip the re-render
+      }
+      return [...ws.filter((w) => w.id !== id), { ...current, state: "open" }]
+    })
+    unhide(target.app)
+    setExpose(null)
+  }
+
+  function minimize(id: number) {
+    update(id, (w) => ({ ...w, state: "minimized", minimizedAt: Date.now() }))
+  }
+
+  function close(id: number) {
+    setWindows((ws) => ws.filter((w) => w.id !== id))
+  }
+
+  function quit(app: string) {
+    setWindows((ws) => ws.filter((w) => w.app !== app))
+  }
+
+  function hide(app: string) {
+    setHidden((h) => (h.includes(app) ? h : [...h, app]))
+    setExpose(null)
+  }
+
+  function showAll(app: string) {
+    unhide(app)
+    setExpose(app)
+  }
+
+  // A Dock click, like macOS: no windows opens one; otherwise its open windows come forward, and if they're all
+  // minimized the last one minimized comes back
+  function launch(app: string) {
+    const url = appById(app)?.url
+    if (url) {
+      openLink(url)
+      return
+    }
+    const mine = windows.filter((w) => w.app === app)
+    // Links has windows only once a case study's site is opened; with none there's nothing to show
+    if (app !== FINDER && app !== SETTINGS && !VIEWS[app] && !(app === "links" && mine.length)) {
+      return
+    }
+    unhide(app)
+    setExpose(null)
+    if (!mine.length) {
+      openWindow(app)
+    } else if (mine.some((w) => w.state === "open")) {
+      const forward = (w: Win) => w.app === app && w.state === "open"
+      setWindows((ws) => [
+        ...ws.filter((w) => !forward(w)),
+        ...ws.filter(forward),
+      ])
+    } else {
+      focus(mine.reduce((a, b) => (b.minimizedAt > a.minimizedAt ? b : a)).id)
+    }
+  }
+
+  return {
+    windows,
+    hidden,
+    expose,
+    recents,
+    front,
+    setExpose,
+    update,
+    stateOf,
+    openWindow,
+    openDoc,
+    focus,
+    minimize,
+    close,
+    quit,
+    hide,
+    showAll,
+    launch,
+  }
+}
+
+type Windows = ReturnType<typeof useWindows>
+
+export { useWindows, type Windows }

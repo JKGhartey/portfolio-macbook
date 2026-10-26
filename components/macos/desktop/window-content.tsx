@@ -1,0 +1,67 @@
+import { ImageViewer } from "@/components/case-study/image-viewer"
+import { ReadMe } from "@/components/case-study/read-me"
+import { Team } from "@/components/case-study/team"
+import { DocWindow } from "@/components/macos/doc-window"
+import { Finder } from "@/components/macos/finder"
+import { SettingsApp } from "@/components/macos/settings"
+import type { FinderState } from "@/components/macos/use-finder"
+import { caseStudy, type Doc } from "@/lib/case-studies"
+
+import { BrowserTabs } from "./browser-tabs"
+import { SETTINGS, titleOf, VIEWS, type Win } from "./views"
+
+// What a window shows: a case-study file, System Settings, an app's one view, or a Projects (Finder) window.
+// `onDoc(null)` closes a case-study file's window (the browser's last tab)
+function WindowContent({
+  w,
+  active,
+  finder,
+  onOpenFile,
+  onDoc,
+}: {
+  w: Win
+  active: boolean
+  finder: FinderState
+  onOpenFile: (doc: Doc) => void
+  onDoc: (doc: Doc | null) => void
+}) {
+  if (w.doc) {
+    return (
+      <DocWindow kind={w.doc.kind} title={titleOf(w)}>
+        <DocView doc={w.doc} active={active} onDoc={onDoc} />
+      </DocWindow>
+    )
+  }
+  if (w.app === SETTINGS) {
+    return <SettingsApp />
+  }
+  const view = VIEWS[w.app]
+  if (view?.frameless) {
+    return view.view
+  }
+  if (view) {
+    return (
+      <DocWindow icon={view.icon} title={titleOf(w)} className={view.chrome} compact={view.compact}>
+        <div className="h-full overflow-y-auto">{view.view}</div>
+      </DocWindow>
+    )
+  }
+  return <Finder state={finder} onOpenFile={onOpenFile} />
+}
+
+function DocView({ doc, active, onDoc }: { doc: Doc; active: boolean; onDoc: (doc: Doc | null) => void }) {
+  if (doc.kind === "web") {
+    return <BrowserTabs doc={doc} active={active} onDoc={onDoc} />
+  }
+  const study = caseStudy(doc.slug)!
+  switch (doc.kind) {
+    case "readme":
+      return <ReadMe study={study} />
+    case "team":
+      return <Team study={study} member={doc.member} />
+    case "images":
+      return <ImageViewer study={study} index={doc.image ?? 0} active={active} onIndex={(image) => onDoc({ ...doc, image })} />
+  }
+}
+
+export { WindowContent }

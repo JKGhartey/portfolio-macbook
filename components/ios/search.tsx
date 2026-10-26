@@ -1,8 +1,9 @@
 "use client"
 
 import * as React from "react"
+import Image from "next/image"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
-import { Search as SearchIcon } from "lucide-react"
+import { Mic } from "lucide-react"
 
 import { AppIcon, iosTitle, OPENS } from "@/components/ios/app-icon"
 import { apps } from "@/lib/apps"
@@ -12,7 +13,8 @@ import { spring } from "@/lib/springs"
 const SUGGESTED = ["projects", "about", "resume", "contact"]
 
 // iOS Spotlight: swipe down on the home screen (or tap the Search pill). Finds apps by name, like the Mac's
-// Spotlight (components/macos/spotlight.tsx); a result does exactly what its home-screen icon does
+// Spotlight (components/macos/spotlight.tsx); a result does exactly what its home-screen icon does.
+// Anything typed can also go to Ask Me as a question, like iOS 26's "Search or Ask"
 function Search({
   open,
   hidden,
@@ -22,7 +24,7 @@ function Search({
   open: boolean
   hidden: string[] // apps this device leaves off its home screen
   onClose: () => void
-  onOpen: (id: string, rect: DOMRect) => void
+  onOpen: (id: string, rect: DOMRect, question?: string) => void
 }) {
   const reduceMotion = useReducedMotion()
   const [query, setQuery] = React.useState("")
@@ -38,6 +40,11 @@ function Search({
       onOpen(id, rect)
     }
   }
+  const askRef = React.useRef<HTMLButtonElement>(null)
+  function ask() {
+    onClose()
+    onOpen("assistant", askRef.current!.firstElementChild!.getBoundingClientRect(), query.trim())
+  }
 
   return (
     <AnimatePresence onExitComplete={() => setQuery("")}>
@@ -51,7 +58,8 @@ function Search({
           transition={reduceMotion ? { duration: 0.15 } : spring.snappy}
           onClick={(event) => event.target === event.currentTarget && onClose()}
           onPanEnd={(_, info) => info.offset.y < -50 && onClose()}
-          className="fixed inset-0 z-40 touch-none bg-black/25 px-4 pt-14 text-white backdrop-blur-2xl backdrop-saturate-150"
+          // iOS 26: the home screen stays readable behind a light frost, not a dark sheet
+          className="fixed inset-0 z-40 touch-none bg-black/10 px-4 pt-[calc(env(safe-area-inset-top)+0.5rem)] text-white backdrop-blur-[3px]"
         >
           <motion.div
             initial={reduceMotion ? {} : { y: -16 }}
@@ -60,41 +68,53 @@ function Search({
             transition={spring.snappy}
             className="mx-auto max-w-[600px]"
           >
-            <div className="flex items-center gap-3">
-              <label className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full bg-white/20 px-3.5 focus-within:ring-2 focus-within:ring-white/60">
-                <SearchIcon aria-hidden className="size-5 shrink-0 text-white/70" strokeWidth={2.25} />
-                <input
-                  autoFocus
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  onKeyDown={(event) => {
-                    // Return opens the first result, exactly as tapping it would
-                    if (event.key === "Enter" && results[0]) {
-                      document.querySelector<HTMLElement>(`[data-search-result="${results[0].id}"] button`)?.click()
-                    }
-                  }}
-                  enterKeyHint="go"
-                  placeholder="Search"
-                  aria-label="Search apps"
-                  className="min-w-0 flex-1 bg-transparent text-[1.0625rem] outline-none placeholder:text-white/60"
-                />
-              </label>
-              <button type="button" onClick={onClose} className="h-11 text-[1.0625rem] font-medium outline-none focus-visible:underline">
-                Cancel
-              </button>
-            </div>
+            {/* A dark glass pill, no Cancel: tap outside, swipe up or Escape to leave */}
+            <label className="flex h-14 items-center gap-3 rounded-full bg-black/75 pr-4 pl-6 shadow-[inset_0_1px_0_rgb(255_255_255/0.22),inset_0_0_0_1px_rgb(255_255_255/0.08),0_10px_30px_rgb(0_0_0/0.25)] backdrop-blur-xl focus-within:ring-2 focus-within:ring-white/50">
+              <input
+                autoFocus
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  // Return opens the first result, exactly as tapping it would, or asks when no app matches
+                  if (event.key === "Enter" && results[0]) {
+                    document.querySelector<HTMLElement>(`[data-search-result="${results[0].id}"] button`)?.click()
+                  } else if (event.key === "Enter" && q) {
+                    ask()
+                  }
+                  if (event.key === "Escape") onClose()
+                }}
+                enterKeyHint="go"
+                placeholder="Search or Ask"
+                aria-label="Search apps or ask a question"
+                className="min-w-0 flex-1 bg-transparent text-[1.375rem] outline-none placeholder:text-white/55"
+              />
+              <Mic aria-hidden className="size-6 shrink-0 text-white/60" strokeWidth={1.75} />
+            </label>
 
-            <h2 className="mt-6 mb-3 px-1 text-[0.9375rem] font-semibold text-white/80">{q ? "Apps" : "Suggestions"}</h2>
-            {results.length ? (
-              <ul className="grid grid-cols-4 gap-y-5 rounded-[26px] bg-white/15 px-2 py-4">
+            {results.length > 0 && (
+              <ul aria-label={q ? "Apps" : "Suggestions"} className="material-glass mt-4 grid grid-cols-4 gap-y-5 rounded-[32px] px-2 py-5">
                 {results.map((app) => (
                   <li key={app.id} data-search-result={app.id} className="flex justify-center">
                     <AppIcon app={app} size={60} onOpen={launch} />
                   </li>
                 ))}
               </ul>
-            ) : (
-              <p className="px-1 text-white/70">No Results for “{query.trim()}”</p>
+            )}
+            {q && (
+              <button
+                ref={askRef}
+                type="button"
+                onClick={ask}
+                className="material-glass mt-4 flex w-full items-center gap-3 rounded-[24px] px-4 py-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-white active:brightness-90"
+              >
+                <span className="relative size-9 shrink-0 overflow-hidden rounded-[22.37%]">
+                  <Image src="/icons/Siri.png" alt="" fill sizes="36px" className="object-cover object-top" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[1.0625rem] font-medium">Ask “{query.trim()}”</span>
+                  <span className="block text-[0.8125rem] text-white/70">Ask Me</span>
+                </span>
+              </button>
             )}
           </motion.div>
         </motion.div>

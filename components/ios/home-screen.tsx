@@ -6,10 +6,10 @@ import { Search as SearchIcon } from "lucide-react"
 
 import { About } from "@/components/apps/about"
 import { AskMe } from "@/components/apps/ask-me"
-import { Calendar } from "@/components/apps/calendar"
+import { Calendar } from "@/components/apps/calendar/calendar"
 import { Contact } from "@/components/apps/contact"
 import { Contacts } from "@/components/apps/contacts"
-import { Cursor } from "@/components/apps/cursor"
+import { Cursor } from "@/components/apps/cursor/cursor"
 import { Notes } from "@/components/apps/notes"
 import { Resume } from "@/components/apps/resume"
 import { Terminal } from "@/components/apps/terminal"
@@ -115,19 +115,19 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
     }
   }, [pageX, settled])
 
-  const [open, setOpen] = React.useState<{ id: string; rect: DOMRect } | null>(null)
+  const [open, setOpen] = React.useState<{ id: string; rect: DOMRect; question?: string } | null>(null)
   const [controlCenter, setControlCenter] = React.useState(false)
   const [search, setSearch] = React.useState(false)
   const progress = useMotionValue(0) // the open app's, 0 (on its icon) → 1 (full screen)
   // The home screen zooms in behind an opening app and settles back as it closes, like iOS
   const homeScale = useTransform(progress, [0, 1], [1, 1.06])
 
-  function launch(id: string, rect: DOMRect) {
+  function launch(id: string, rect: DOMRect, question?: string) {
     const url = findApp(id)?.url
     if (url) {
       openLink(url)
     } else if (OPENS.has(id)) {
-      setOpen({ id, rect })
+      setOpen({ id, rect, question })
     }
   }
   const closed = React.useCallback(() => {
@@ -321,7 +321,7 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
               ) : (
                 // Clear of the home indicator, so Send isn't under the swipe bar
                 <div className="h-full bg-white pb-[34px] dark:bg-[#1e1e1e]">
-                  {open.id === "assistant" ? <AskMe /> : <Contact />}
+                  {open.id === "assistant" ? <AskMe question={open.question} /> : <Contact />}
                 </div>
               )}
             </Screen>

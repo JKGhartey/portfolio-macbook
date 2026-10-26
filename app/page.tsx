@@ -2,7 +2,7 @@ import { Suspense } from "react"
 
 import { HomeScreen } from "@/components/ios/home-screen"
 import { ClockWidget } from "@/components/macos/clock-widget"
-import { Desktop } from "@/components/macos/desktop"
+import { Desktop } from "@/components/macos/desktop/desktop"
 import { SpotifyWidget } from "@/components/macos/spotify-widget"
 import { WeatherWidget } from "@/components/macos/weather-widget"
 
