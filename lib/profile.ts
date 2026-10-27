@@ -26,10 +26,10 @@ const PROFILE = {
     { role: "Frontend Developer", company: "PapermapAI", period: "Oct 2024 – now" },
     { role: "Frontend Engineer, Gen AI", company: "Katterodt LLC", period: "May 2022 – Mar 2025" },
   ],
-  // draft: owner to rewrite. Start Here on the desktop and the tour's first stop.
-  // todo(owner): how I got into frontend
+  // draft: owner to rewrite. Start Here on the desktop and the tour's first stop. Terminal's whoami prints the first
   bio: [
     "I'm a senior frontend engineer in Accra. I'm the frontend Tech Lead at Renmo Homes, where I own the apps a pay-monthly fintech runs on, and I build the frontend at Papermap, an AI data platform for small teams.",
+    "It started with sci-fi films. I grew up on glowing screens and futuristic interfaces, and I wanted to build that kind of thing. I didn't expect it to start with a hex code. HTML got me in, but CSS hooked me: change one colour and the whole page feels different. Then JavaScript made things move, and that was it for me. I taught myself by cloning the apps I used every day, like YouTube, Netflix and Discord, until people started paying me to build real ones. Next I built my own UI library, then moved into backend and product, because I wanted to understand everything behind the screen and not just the screen itself.",
     "I'm particular about how things feel, not just how they look. This Mac is the proof: every window here can be grabbed mid-animation, and the Genie effect pours a window into the Dock. The notes explain how.",
     "I'm always learning, and lately that means AI. I use agents to test products the way a real customer would, playing every role in a flow and writing the user manual once it works.",
   ],
@@ -61,4 +61,9 @@ function vcard(name: string, role: string) {
 
 const whatsappLink = (number: string) => `https://wa.me/${number.replace(/\D/g, "")}`
 
-export { mailto, PROFILE, vcard, whatsappLink }
+// The live site, for metadata, robots.txt and the sitemap. Vercel sets the production domain at build time; localhost elsewhere
+const SITE_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "http://localhost:3000"
+
+export { mailto, PROFILE, SITE_URL, vcard, whatsappLink }
