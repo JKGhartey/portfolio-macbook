@@ -1,4 +1,4 @@
-// Who the portfolio is about, for the About, Résumé and Contact apps. Copied from ~/Projects/portfolio-3
+// Who the portfolio is about, for the About, Resume and Contact apps. Copied from ~/Projects/portfolio-3
 // (constants/social.ts, about.ts) and the CV; bio paragraphs are drafts for the owner to rewrite.
 // Name and role live in OWNER (components/macos/about-panel.tsx)
 
@@ -9,23 +9,22 @@ const PROFILE = {
   whatsapp: "+233 20 521 2244",
   location: "Accra, Ghana",
   avatar: "/avatar/notion-face.png",
-  resume: "/resume/Jerome_Ghartey_Senior_Frontend_Developer_CV.pdf",
+  resume: "/resume/Jerome_Ghartey_Lead_Frontend_Developer_CV.pdf",
   links: [
     { label: "LinkedIn", url: "https://linkedin.com/in/gharteyjerome" },
     { label: "GitHub", url: "https://github.com/JKGhartey" },
   ],
-  // From the CV's Core Expertise, for Terminal's `skills`
+  // From the CV's Core Skills, for Terminal's `skills`
   skills: {
-    Frontend: "React, Next.js, TypeScript, JavaScript, HTML5, CSS3, Tailwind CSS, Shadcn UI, Material UI, Chakra UI, Framer Motion",
-    "State, data & testing": "Redux Toolkit, Zustand, TanStack Query, REST, GraphQL, Zod, Jest, React Testing Library, Playwright",
-    Leadership: "Component architecture, reusable UI patterns, accessible interfaces, code review, release coordination",
-    "Integration & delivery": "Node.js, Express, FastAPI, PostgreSQL, MongoDB, Supabase, Prisma, OpenAI API, Vercel, Docker, GitHub Actions",
+    Frontend: "React, TypeScript, Next.js, JavaScript (ES6+), HTML5, CSS3, Tailwind CSS, Shadcn UI, Radix, responsive design",
+    "Architecture & UX": "Component libraries and design systems, state management, workflow and form design, Figma-to-code, accessibility",
+    "Integration & quality": "REST APIs, authentication (JWT, OAuth), Jest, React Testing Library, Playwright, Git, GitHub Actions CI/CD, code review",
   },
   // From the CV, latest first, for Terminal's `experience`
   experience: [
     { role: "Tech Lead", company: "Renmo Homes", period: "Mar 2025 – now" },
     { role: "Frontend Developer", company: "PapermapAI", period: "Oct 2024 – now" },
-    { role: "Frontend Engineer, Gen AI", company: "Katterodt LLC", period: "May 2023 – Mar 2025" },
+    { role: "Frontend Engineer, Gen AI", company: "Katterodt LLC", period: "May 2022 – Mar 2025" },
   ],
   // draft: owner to rewrite. Start Here on the desktop and the tour's first stop.
   // todo(owner): how I got into frontend

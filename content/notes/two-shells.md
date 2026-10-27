@@ -15,7 +15,7 @@ The server can't measure the screen, so it renders neither shell. The device com
 
 ## Sharing without coupling
 
-Content lives in shell-agnostic components (`components/apps/`). The Mac puts them in a draggable window, and iOS puts them in a full-screen view that zooms out of its icon. About, Résumé, Contact, Notes and Terminal don't know which one they're in.
+Content lives in shell-agnostic components (`components/apps/`). The Mac puts them in a draggable window, and iOS puts them in a full-screen view that zooms out of its icon. About, Resume, Contact, Notes and Terminal don't know which one they're in.
 
 The widgets are the one place where the same thing renders twice: down the left of the desktop, and in a column or on a page on iOS. They're server components streamed in behind `Suspense`, so the weather forecast is fetched once and shared by both.
 

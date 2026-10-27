@@ -33,7 +33,7 @@ const CATEGORIES: Record<string, string[]> = {
 // The Applications view's suggestion row: where a visitor to this portfolio most likely wants to go
 const SUGGESTED = ["projects", "about", "contact", "notes", "settings"]
 
-// Résumé and Trash sit after the Dock divider; they're a document and a folder, not applications
+// Resume and Trash sit after the Dock divider; they're a document and a folder, not applications
 const APPLICATIONS = apps
   .filter((app) => !app.trailing)
   .sort((a, b) => a.title.localeCompare(b.title))

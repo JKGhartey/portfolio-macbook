@@ -25,7 +25,7 @@ import {
 } from "@/lib/case-studies"
 import { cn } from "@/lib/utils"
 
-// Finder's places that hold projects; Résumé and the Mac's Locations have nothing to list here
+// Finder's places that hold projects; Resume and the Mac's Locations have nothing to list here
 const SECTIONS: { header?: string; places: Place[] }[] = [
   { places: TOP },
   { header: "Favourites", places: FAVOURITES.filter((p) => p.filter) },

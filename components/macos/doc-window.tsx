@@ -14,7 +14,7 @@ const ICONS: Record<DocKind, string> = {
 }
 
 // A case-study file's window: a draggable title bar beside the traffic lights, the file's view underneath.
-// Web pages show their address in a capsule, like a browser's. The About, Résumé and Contact windows reuse it with
+// Web pages show their address in a capsule, like a browser's. The About, Resume and Contact windows reuse it with
 // their app's icon in place of a file kind's, `className` to recolour the chrome and `compact` for a short title bar
 // (Terminal's)
 function DocWindow({

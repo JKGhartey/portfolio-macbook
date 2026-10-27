@@ -9,7 +9,7 @@ import {
   saveRemoved,
 } from "@/lib/dock-order"
 
-// Visitors can rearrange the apps; Résumé and Trash stay fixed after the divider
+// Visitors can rearrange the apps; Resume and Trash stay fixed after the divider
 const movable = apps.filter((app) => !app.trailing)
 const trailing = apps.filter((app) => app.trailing)
 const defaultOrder = movable.map((app) => app.id)

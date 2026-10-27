@@ -4,7 +4,7 @@ import { launchFromDock } from "@/components/macos/dock"
 import type { Windows } from "@/components/macos/desktop/use-windows"
 import type { Win } from "@/components/macos/desktop/views"
 import {
-  BANNERS,
+  bannerOf,
   counts,
   end,
   finish,
@@ -49,7 +49,7 @@ function useTour(desk: Windows) {
     (r: ReturnType<typeof finish>) => {
       save(r.tour)
       if (r.banner) {
-        setBanner(BANNERS[r.banner])
+        setBanner(bannerOf(r.tour, r.banner))
       }
     },
     [save]

@@ -1,7 +1,7 @@
 // The guided tour: banners from "Jerome" in Messages that lead a first-time visitor from one stop to the next
 // (docs/superpowers/specs/2026-10-27-guided-tour-design.md). This is the trail itself; components/macos/tour drives it
 
-type Stop = "about" | "renmo" | "projects" | "ai"
+type Stop = "about" | "resume" | "renmo" | "projects" | "ai"
 type BannerId = "hello" | "renmo" | "more" | "ai" | "talk"
 // What a banner button or desktop file opens: an app id, or the Renmo story and Projects' Case Studies
 type Target = "about" | "resume" | "renmo" | "projects" | "notes" | "calendar" | "contact" | "cursor"
@@ -20,7 +20,7 @@ const BANNERS: Record<BannerId, Banner> = {
     body: "Senior frontend engineer in Accra. Want the 2-minute tour?",
     actions: [
       { label: "Start here", open: "about" },
-      { label: "Résumé", open: "resume" },
+      { label: "Resume", open: "resume" },
     ],
   },
   renmo: {
@@ -61,8 +61,9 @@ const BANNERS: Record<BannerId, Banner> = {
   },
 }
 
-// The banner each stop leads to once it's finished
-const NEXT: Record<Stop, BannerId> = { about: "renmo", renmo: "more", projects: "ai", ai: "talk" }
+// The banner each stop leads to once it's finished. The resume skips About (it already says who I am) and goes
+// straight to the Renmo story
+const NEXT: Record<Stop, BannerId> = { about: "renmo", resume: "renmo", renmo: "more", projects: "ai", ai: "talk" }
 // Banners that send the visitor to a stop; one they've already finished is skipped for the stop after it
 const LEADS_TO: Partial<Record<BannerId, Stop>> = { renmo: "renmo", ai: "ai" }
 
@@ -89,7 +90,7 @@ function finish(tour: Tour, stop: Stop): { tour: Tour; banner: BannerId | null }
 
 const end = (tour: Tour): Tour => ({ ...tour, ended: true })
 
-const APP_STOPS: Record<string, Stop> = { about: "about", projects: "projects", notes: "ai" }
+const APP_STOPS: Record<string, Stop> = { about: "about", resume: "resume", projects: "projects", notes: "ai" }
 
 // Which stop a window is: About, the Renmo story's Read Me, a Projects window, or Notes (it opens on the AI note)
 function stopOf(w: { app: string; doc?: { kind: string; slug: string } }): Stop | null {
@@ -102,8 +103,19 @@ function stopOf(w: { app: string; doc?: { kind: string; slug: string } }): Stop 
 const nearBottom = (scrollTop: number, clientHeight: number, scrollHeight: number) =>
   scrollHeight - scrollTop - clientHeight <= 80
 
-// How a stop's window can be finished. Projects only by closing it: someone scrolling through it is still browsing
-const counts = (stop: Stop, how: "close" | "scroll" | "idle") => how === "close" || stop !== "projects"
+// How a stop's window can be finished. Projects and the resume only by closing them: someone scrolling through
+// either is still reading, and the resume's pages can't be measured
+const counts = (stop: Stop, how: "close" | "scroll" | "idle") => how === "close" || (stop !== "projects" && stop !== "resume")
+
+// A banner as shown on this trail. The last one's third button offers more work to anyone who took the AI note
+// first and never opened Projects; everyone else gets the site's source
+function bannerOf(tour: Tour, id: BannerId): Banner {
+  const banner = BANNERS[id]
+  if (id !== "talk" || tour.done.includes("projects")) {
+    return banner
+  }
+  return { ...banner, actions: [...banner.actions.slice(0, -1), { label: "See more work", open: "projects" }] }
+}
 
 // True until this browser has seen the hello banner. Blocked storage counts as a first visit
 function firstVisit(storage: Pick<Storage, "getItem"> | undefined) {
@@ -144,5 +156,5 @@ function saveTour(storage: Pick<Storage, "setItem"> | undefined, tour: Tour) {
   } catch {}
 }
 
-export { BANNERS, counts, end, finish, firstVisit, loadTour, markVisited, nearBottom, offer, saveTour, START, stopOf }
+export { BANNERS, bannerOf, counts, end, finish, firstVisit, loadTour, markVisited, nearBottom, offer, saveTour, START, stopOf }
 export type { Action, Banner, BannerId, Stop, Target, Tour }

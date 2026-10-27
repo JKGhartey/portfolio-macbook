@@ -22,7 +22,7 @@ const TOP: Place[] = [{ id: "recents", label: "Recents", icon: Clock, filter: ()
 const FAVOURITES: Place[] = [
   { id: "case", label: "Case Studies", icon: Briefcase, filter: (i) => i.kind === "case" },
   { id: "side", label: "Side Projects", icon: FolderOpen, filter: (i) => i.kind === "side" },
-  { id: "resume", label: "Résumé", icon: FileText },
+  { id: "resume", label: "Resume", icon: FileText },
 ]
 const LOCATIONS: Place[] = [
   { id: "mac", label: "Jerome's MacBook", icon: Laptop, muted: true },

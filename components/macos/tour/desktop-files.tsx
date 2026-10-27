@@ -11,7 +11,7 @@ const FILES: { label: string; icon: string; open: Target }[] = [
   { label: "Start Here", icon: "/icons/Document.png", open: "about" },
   { label: "Renmo, end to end", icon: "/icons/Pages.png", open: "renmo" },
   { label: "How I work with AI", icon: "/icons/Notes.png", open: "notes" },
-  { label: "Résumé.pdf", icon: "/icons/Preview.png", open: "resume" },
+  { label: "Resume.pdf", icon: "/icons/Preview.png", open: "resume" },
 ]
 
 // Files in the desktop's top-right corner, under every window, like a Mac's. A click selects one; a double-click,

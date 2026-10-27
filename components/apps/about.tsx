@@ -4,7 +4,7 @@ import { MapPin } from "lucide-react"
 import { OWNER } from "@/components/macos/about-panel"
 import { PROFILE } from "@/lib/profile"
 
-// The About app, in either shell: photo, name, bio and where to find me. The résumé holds the work history
+// The About app, in either shell: photo, name, bio and where to find me. The resume holds the work history
 function About() {
   return (
     <div className="mx-auto max-w-[520px] px-6 pt-8 pb-10">

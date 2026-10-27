@@ -71,7 +71,7 @@ const apps: App[] = [
   { id: "discord", title: "Discord", icon: MessagesSquare, gradient: "from-indigo-400 to-indigo-600", image: "/icons/Discord.png", url: "https://discord.com" },
   { id: "assistant", title: "Ask Me", icon: Sparkles, gradient: "from-fuchsia-400 to-indigo-600", image: "/icons/Siri.png" },
   { id: "settings", title: "System Settings", icon: Settings, gradient: "from-neutral-400 to-neutral-600", image: "/icons/Settings.png" },
-  { id: "resume", title: "Résumé", icon: FileText, gradient: "from-orange-300 to-orange-500", image: "/icons/Pages.png", trailing: true },
+  { id: "resume", title: "Resume", icon: FileText, gradient: "from-orange-300 to-orange-500", image: "/icons/Pages.png", trailing: true },
   { id: "trash", title: "Trash", icon: Trash2, gradient: "from-neutral-200 to-neutral-400", image: "/icons/TrashFull.png", trailing: true, permanent: true },
 ]
 

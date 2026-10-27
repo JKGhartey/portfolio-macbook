@@ -21,7 +21,7 @@ const SETTINGS = "settings" // one window only, like System Settings: the Dock n
 const VIEWS: Record<string, { title: string; icon: string; width: number; height: number; chrome?: string; compact?: boolean; frameless?: boolean; view: React.ReactNode }> = {
   about: { title: "About Me", icon: "/icons/About.png", width: 560, height: 640, view: <About /> },
   contacts: { title: "Contacts", icon: "/icons/Contacts.png", width: 520, height: 560, view: <Contacts /> },
-  resume: { title: "Résumé.pdf", icon: "/icons/Preview.png", width: 760, height: 640, view: <Resume /> },
+  resume: { title: "Resume.pdf", icon: "/icons/Preview.png", width: 760, height: 640, view: <Resume /> },
   contact: { title: "New Message", icon: "/icons/Mail.png", width: 620, height: 500, view: <Contact /> },
   notes: { title: "Notes", icon: "/icons/Notes.png", width: 860, height: 600, view: <Notes /> },
   terminal: { title: "jerome — -zsh — 80×24", icon: "/icons/Folder.png", width: 680, height: 440, chrome: "dark:bg-[#2f2f2f] dark:text-[#9c9c9d]", compact: true, view: <Terminal /> },
