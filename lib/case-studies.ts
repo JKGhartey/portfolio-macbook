@@ -3,7 +3,7 @@
 // Copied from ~/Projects/portfolio-3 (constants/work.ts). Comments and summaries are drafts for the owner to rewrite.
 // Side projects are folders too, holding only their site link for now. A group (Renmo) is a folder of case studies
 
-type Slug = "papermap" | "renmo-client" | "renmo-super-admin" | "beyondh1b"
+type Slug = "papermap" | "renmo-flow" | "renmo-client" | "renmo-super-admin" | "beyondh1b"
 type TeamMember = { initials: string; name: string; role: string; me?: true }
 type Screenshot = { file: string; src: string } // file: the name shown in Projects
 // embeddable: false when the site forbids framing (CSP frame-ancestors / X-Frame-Options) or is down, checked 2026-10-26.
@@ -91,6 +91,22 @@ const CASE_STUDIES: CaseStudy[] = [
     site: site("https://papermap.ai", false, "/case-studies/papermap/papermap-landing.png"),
   },
   {
+    slug: "renmo-flow",
+    name: "Renmo, end to end",
+    title: "One loan application, three apps, four people",
+    tags: ["FinTech", "Web App"],
+    // draft: owner to rewrite (this entry and content/case-studies/renmo-flow.md). The guided tour's Renmo stop (lib/tour.ts)
+    comment: "One application across three apps · 2025–now",
+    summary: {
+      text: "A Renmo application passes through a client, an admin and a verification officer in three separate apps before it's approved. As frontend Tech Lead I owned how it hands off between them, then had an AI agent play every role to test it.",
+      outcomes: ["One flow across three apps and four roles", "Handoff bugs found by an agent playing each role", "User manual written from the finished run"],
+    },
+    role: "Tech Lead (Frontend & BPM)",
+    timeline: "Mar 2025 to Present",
+    team: RENMO_TEAM,
+    screenshots: shots("renmo", ["client-dashboard.png", "operations-dashboard.png", "personal-items-onboarding.png"]),
+  },
+  {
     slug: "renmo-client",
     name: "Renmo Client",
     title: "Building the client web app for a pay-monthly fintech platform, live for 2,000+ users",
@@ -172,7 +188,7 @@ const GROUPS: Group[] = [
     name: "Renmo",
     tags: ["FinTech", "Internal Tools"],
     comment: "Fintech ops platform and client app · 2025–now",
-    studies: ["renmo-client", "renmo-super-admin"],
+    studies: ["renmo-flow", "renmo-client", "renmo-super-admin"],
   },
 ]
 

@@ -1,0 +1,148 @@
+// The guided tour: banners from "Jerome" in Messages that lead a first-time visitor from one stop to the next
+// (docs/superpowers/specs/2026-10-27-guided-tour-design.md). This is the trail itself; components/macos/tour drives it
+
+type Stop = "about" | "renmo" | "projects" | "ai"
+type BannerId = "hello" | "renmo" | "more" | "ai" | "talk"
+// What a banner button or desktop file opens: an app id, or the Renmo story and Projects' Case Studies
+type Target = "about" | "resume" | "renmo" | "projects" | "notes" | "calendar" | "contact" | "cursor"
+type Action = { label: string; open: Target | null } // null: Later, ends the trail
+type Banner = { id: BannerId; title: string; body?: string; actions: Action[] }
+// shown: banners offered this visit (each shows once); done: stops finished, in any order
+type Tour = { ended: boolean; shown: BannerId[]; done: Stop[] }
+
+const START: Tour = { ended: false, shown: [], done: [] }
+
+// draft: owner to rewrite
+const BANNERS: Record<BannerId, Banner> = {
+  hello: {
+    id: "hello",
+    title: "Hey 👋 I'm Jerome",
+    body: "Senior frontend engineer in Accra. Want the 2-minute tour?",
+    actions: [
+      { label: "Start here", open: "about" },
+      { label: "Résumé", open: "resume" },
+    ],
+  },
+  renmo: {
+    id: "renmo",
+    title: "Want to see the work I'm proudest of?",
+    body: "One loan application, three apps, four people. And how I had an AI agent test all of it.",
+    actions: [
+      { label: "Open Renmo", open: "renmo" },
+      { label: "Later", open: null },
+    ],
+  },
+  more: {
+    id: "more",
+    title: "Want to see more of my work?",
+    actions: [
+      { label: "See more work", open: "projects" },
+      { label: "How I work with AI", open: "notes" },
+    ],
+  },
+  ai: {
+    id: "ai",
+    title: "Curious how I work with AI day to day?",
+    body: "The rules I give agents, and where it still goes wrong.",
+    actions: [
+      { label: "Read the note", open: "notes" },
+      { label: "Later", open: null },
+    ],
+  },
+  talk: {
+    id: "talk",
+    title: "That's the tour. Want to talk?",
+    body: "30-minute slots this week.",
+    actions: [
+      { label: "Book a call", open: "calendar" },
+      { label: "Email me", open: "contact" },
+      { label: "Keep going", open: "cursor" },
+    ],
+  },
+}
+
+// The banner each stop leads to once it's finished
+const NEXT: Record<Stop, BannerId> = { about: "renmo", renmo: "more", projects: "ai", ai: "talk" }
+// Banners that send the visitor to a stop; one they've already finished is skipped for the stop after it
+const LEADS_TO: Partial<Record<BannerId, Stop>> = { renmo: "renmo", ai: "ai" }
+
+function offer(tour: Tour, id: BannerId): { tour: Tour; banner: BannerId | null } {
+  const stop = LEADS_TO[id]
+  if (stop && tour.done.includes(stop)) {
+    return offer(tour, NEXT[stop])
+  }
+  // "That's the tour" only after there's been one: closing Notes straight from the Dock isn't the end of a tour
+  if (tour.ended || tour.shown.includes(id) || (id === "talk" && !tour.done.includes("renmo"))) {
+    return { tour, banner: null }
+  }
+  return { tour: { ...tour, shown: [...tour.shown, id] }, banner: id }
+}
+
+// A stop's window was closed or read to the end. Closing Projects leads on only after "See more work" sent them there
+function finish(tour: Tour, stop: Stop): { tour: Tour; banner: BannerId | null } {
+  const next = tour.done.includes(stop) ? tour : { ...tour, done: [...tour.done, stop] }
+  if (stop === "projects" && !tour.shown.includes("more")) {
+    return { tour: next, banner: null }
+  }
+  return offer(next, NEXT[stop])
+}
+
+const end = (tour: Tour): Tour => ({ ...tour, ended: true })
+
+const APP_STOPS: Record<string, Stop> = { about: "about", projects: "projects", notes: "ai" }
+
+// Which stop a window is: About, the Renmo story's Read Me, a Projects window, or Notes (it opens on the AI note)
+function stopOf(w: { app: string; doc?: { kind: string; slug: string } }): Stop | null {
+  if (w.doc) {
+    return w.doc.kind === "readme" && w.doc.slug === "renmo-flow" ? "renmo" : null
+  }
+  return APP_STOPS[w.app] ?? null
+}
+
+const nearBottom = (scrollTop: number, clientHeight: number, scrollHeight: number) =>
+  scrollHeight - scrollTop - clientHeight <= 80
+
+// How a stop's window can be finished. Projects only by closing it: someone scrolling through it is still browsing
+const counts = (stop: Stop, how: "close" | "scroll" | "idle") => how === "close" || stop !== "projects"
+
+// True until this browser has seen the hello banner. Blocked storage counts as a first visit
+function firstVisit(storage: Pick<Storage, "getItem"> | undefined) {
+  try {
+    return !storage?.getItem("tour-v1")
+  } catch {
+    return true
+  }
+}
+
+// Called when the hello banner actually shows, not on load: a tab opened in the background hasn't seen it yet
+function markVisited(storage: Pick<Storage, "setItem"> | undefined) {
+  try {
+    storage?.setItem("tour-v1", "1")
+  } catch {}
+}
+
+// The trail lives in sessionStorage beside the windows (lib/window-session.ts), so a refresh remembers Later and
+// what's done. Junk or blocked storage starts fresh
+const TRAIL = "tour-trail-v1"
+const isList = (v: unknown, of: readonly string[]) => Array.isArray(v) && v.every((x) => of.includes(x))
+const BANNER_IDS = Object.keys(BANNERS)
+
+function loadTour(storage: Pick<Storage, "getItem"> | undefined): Tour {
+  try {
+    const t = JSON.parse(storage?.getItem(TRAIL) ?? "null")
+    return t && typeof t.ended === "boolean" && isList(t.shown, BANNER_IDS) && isList(t.done, Object.keys(NEXT))
+      ? { ended: t.ended, shown: t.shown, done: t.done }
+      : START
+  } catch {
+    return START
+  }
+}
+
+function saveTour(storage: Pick<Storage, "setItem"> | undefined, tour: Tour) {
+  try {
+    storage?.setItem(TRAIL, JSON.stringify(tour))
+  } catch {}
+}
+
+export { BANNERS, counts, end, finish, firstVisit, loadTour, markVisited, nearBottom, offer, saveTour, START, stopOf }
+export type { Action, Banner, BannerId, Stop, Target, Tour }

@@ -27,11 +27,12 @@ const PROFILE = {
     { role: "Frontend Developer", company: "PapermapAI", period: "Oct 2024 – now" },
     { role: "Frontend Engineer, Gen AI", company: "Katterodt LLC", period: "May 2023 – Mar 2025" },
   ],
-  // draft: owner to rewrite
+  // draft: owner to rewrite. Start Here on the desktop and the tour's first stop.
+  // todo(owner): how I got into frontend
   bio: [
-    "I'm a frontend engineer who cares a lot about how things feel, not just how they look. I build interfaces that are fast, clean and easy to use, with code that's just as tidy under the hood.",
-    "I think the best products come from understanding the problem first and writing code second. I like working close to design, asking the right questions, and shipping things that make a difference for users.",
-    "Lately I've been exploring how AI and LLMs can make developer workflows better, from smarter tooling to new ways of building products.",
+    "I'm a senior frontend engineer in Accra. I'm the frontend Tech Lead at Renmo Homes, where I own the apps a pay-monthly fintech runs on, and I build the frontend at Papermap, an AI data platform for small teams.",
+    "I'm particular about how things feel, not just how they look. This Mac is the proof: every window here can be grabbed mid-animation, and the Genie effect pours a window into the Dock. The notes explain how.",
+    "I'm always learning, and lately that means AI. I use agents to test products the way a real customer would, playing every role in a flow and writing the user manual once it works.",
   ],
 }
 

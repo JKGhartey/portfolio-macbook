@@ -8,6 +8,9 @@ import { MenuBar } from "@/components/macos/menu-bar/menu-bar"
 import { projectsMenus } from "@/components/macos/projects-menus"
 import { useApplySettings } from "@/components/macos/settings"
 import { finderState, newFinder } from "@/components/macos/use-finder"
+import { TourBanner } from "@/components/macos/tour/banner"
+import { DesktopFiles } from "@/components/macos/tour/desktop-files"
+import { useTour } from "@/components/macos/tour/use-tour"
 import { Window } from "@/components/macos/window"
 import { exposeSlots } from "@/lib/expose"
 
@@ -20,6 +23,7 @@ import { WindowContent } from "./window-content"
 function Desktop() {
   useApplySettings()
   const desk = useWindows()
+  const tour = useTour(desk)
   const { windows, hidden, expose, front, setExpose, update, stateOf, openWindow, focus, minimize, close, hide } = desk
   const finders = windows
     .filter((w) => w.app === FINDER && !w.doc)
@@ -92,6 +96,7 @@ function Desktop() {
           />
         )}
       </AnimatePresence>
+      <DesktopFiles onOpen={tour.open} />
       {/* Rendered in a fixed order (raising a window must not move its DOM node and drop focus); z-index stacks them */}
       {[...windows]
         .sort((a, b) => a.id - b.id)
@@ -118,13 +123,16 @@ function Desktop() {
             onClose={() => close(w.id)}
             onMinimize={() => minimize(w.id)}
           >
-            <WindowContent
-              w={w}
-              active={w.id === front?.id}
-              finder={stateOf(w)}
-              onOpenFile={desk.openDoc}
-              onDoc={(doc) => (doc ? update(w.id, (x) => ({ ...x, doc })) : close(w.id))}
-            />
+            {/* contents: no box of its own. The tour watches the window's scrolling and measures it from here */}
+            <div className="contents" data-tour-window={w.id} onScrollCapture={(e) => tour.onScroll(w, e.target)}>
+              <WindowContent
+                w={w}
+                active={w.id === front?.id}
+                finder={stateOf(w)}
+                onOpenFile={desk.openDoc}
+                onDoc={(doc) => (doc ? update(w.id, (x) => ({ ...x, doc })) : close(w.id))}
+              />
+            </div>
           </Window>
         ))}
       <Dock
@@ -132,6 +140,7 @@ function Desktop() {
         onOpen={desk.launch}
         menuFor={(app) => dockMenuFor(app, desk)}
       />
+      <TourBanner banner={tour.banner} onChoose={tour.choose} onDismiss={tour.dismiss} />
     </>
   )
 }

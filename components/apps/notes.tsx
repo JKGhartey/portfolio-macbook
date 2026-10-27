@@ -5,13 +5,18 @@ import * as React from "react"
 import { BlockView } from "@/components/case-study/read-me"
 import genie from "@/content/notes/genie.md"
 import springs from "@/content/notes/springs.md"
+import tourNotifications from "@/content/notes/tour-notifications.md"
 import twoShells from "@/content/notes/two-shells.md"
+import workingWithAi from "@/content/notes/working-with-ai.md"
 import { parseMarkdown } from "@/lib/markdown"
 import { cn } from "@/lib/utils"
 
 // Short engineering write-ups on how this site works. Prose lives in content/notes/*.md.
 // Drafted from the code; the owner to rewrite in their own voice
+// The AI note comes first: Notes opens on it, and it's the guided tour's AI stop (lib/tour.ts)
 const NOTES = [
+  { title: "How I work with AI", body: workingWithAi },
+  { title: "Notifications that lead the way", body: tourNotifications },
   { title: "Interruptible springs", body: springs },
   { title: "Faking the Genie effect", body: genie },
   { title: "One page, two operating systems", body: twoShells },
