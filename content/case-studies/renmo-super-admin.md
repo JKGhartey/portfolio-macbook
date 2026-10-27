@@ -23,8 +23,6 @@ The surface area was significant from the start:
 
 The number that still stands out: **270+ page and component files**. Not complexity for its own sake: every file is a real workflow someone depends on daily.
 
-![Renmo Super Admin platform](/case-studies/renmo/renmo-super-admin-cover.png)
-
 The question I kept asking early on was: *what decisions made now will let us keep shipping fast at file 200?* Everything I built was an answer to that question.
 
 ## Translating Design Into Code: Pixel for Pixel

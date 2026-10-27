@@ -112,7 +112,11 @@ function BlockView({ block }: { block: Block }) {
           <InlineText inline={block.inline} />
         </blockquote>
       )
-    case "image":
+    case "image": {
+      const className = "mt-5 h-auto w-full rounded-lg shadow-[0_0_0_0.5px_rgb(0_0_0/0.12),0_2px_8px_rgb(0_0_0/0.08)]"
+      // Image syntax pointing at a video file plays it instead
+      if (/\.(mp4|webm)$/i.test(block.src))
+        return <video src={block.src} aria-label={block.alt} controls muted playsInline preload="metadata" className={className} />
       return (
         <Image
           src={block.src}
@@ -120,9 +124,10 @@ function BlockView({ block }: { block: Block }) {
           width={1600}
           height={1000}
           sizes="(min-width: 768px) 680px, 100vw"
-          className="mt-5 h-auto w-full rounded-lg shadow-[0_0_0_0.5px_rgb(0_0_0/0.12),0_2px_8px_rgb(0_0_0/0.08)]"
+          className={className}
         />
       )
+    }
     case "code":
       return (
         <pre className="mt-4 overflow-x-auto rounded-lg bg-black/[0.04] p-3 font-mono text-[0.8125rem] dark:bg-white/[0.06]">

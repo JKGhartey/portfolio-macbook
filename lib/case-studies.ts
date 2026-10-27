@@ -104,7 +104,15 @@ const CASE_STUDIES: CaseStudy[] = [
     role: "Tech Lead (Frontend & BPM)",
     timeline: "Mar 2025 to Present",
     team: RENMO_TEAM,
-    screenshots: shots("renmo", ["client-dashboard.png", "operations-dashboard.png", "personal-items-onboarding.png"]),
+    // One application (#214) followed through all three apps
+    screenshots: shots("renmo", [
+      "flow-client-application.png",
+      "flow-admin-review.png",
+      "flow-route-planner.png",
+      "flow-officer-today.png",
+      "flow-officer-visits.png",
+      "flow-verification-live.png",
+    ]),
   },
   {
     slug: "renmo-client",
@@ -120,7 +128,15 @@ const CASE_STUDIES: CaseStudy[] = [
     role: "Tech Lead (Frontend & BPM)",
     timeline: "2025 to Present",
     team: RENMO_TEAM,
-    screenshots: shots("renmo", ["client-dashboard.png", "personal-items-onboarding.png"]),
+    screenshots: shots("renmo", [
+      "client-dashboard.png",
+      "client-payment-history.png",
+      "client-payments.png",
+      "client-car-financing.png",
+      "client-rewards.png",
+      "client-support.png",
+      "personal-items-onboarding.png",
+    ]),
     // renmohomes.com redirects here via plain http, which an https page can't frame
     site: site("https://www.renmo.homes", true, "/case-studies/renmo/client-dashboard.png"),
   },
@@ -139,9 +155,12 @@ const CASE_STUDIES: CaseStudy[] = [
     timeline: "2025 to Present",
     team: RENMO_TEAM,
     screenshots: shots("renmo", [
-      "renmo-super-admin-cover.png",
       "operations-dashboard.png",
       "marketing-dashboard.png",
+      "recovery-os.png",
+      "recovery-route-planner.png",
+      "three-months-left.png",
+      "tier-breakdown.png",
       "first-time-payment.png",
     ]),
   },

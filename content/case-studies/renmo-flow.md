@@ -12,7 +12,7 @@ As **Tech Lead for the frontend team and the BPM unit**, I own the frontends tha
 4. **The officer does the visit** in the Verification Officer app and sends back a verdict.
 5. **The admin reviews the verdict** and gives the final approval.
 
-![The client's side of the flow](/case-studies/renmo/personal-items-onboarding.png)
+![The client's side of the flow](/case-studies/renmo/flow-client-application.png)
 
 ## Why the Handoffs Are the Hard Part
 
@@ -26,7 +26,11 @@ Each app is a reasonable product on its own. The difficulty is that they share o
 
 Super Admin is an internal tool, so nobody outside Renmo will ever log into it. In this flow it's the middle of the story: it's where an application is reviewed, where the field visit is scheduled, and where the final decision is made.
 
-![Super Admin, where the admin reviews and schedules](/case-studies/renmo/operations-dashboard.png)
+![Super Admin, where the admin reviews and schedules](/case-studies/renmo/flow-admin-review.png)
+
+![Scheduling the verification officer's route](/case-studies/renmo/flow-route-planner.png)
+
+![The officer's day, with the next visit up](/case-studies/renmo/flow-officer-today.png)
 
 The patterns that keep it workable are covered in the Super Admin folder: one role config that drives every sidebar and route guard, and a shared table pattern for every queue.
 
@@ -42,7 +46,9 @@ Once the flow was clean, the agent had just used every screen as every role, so 
 
 ## Watch the Agent Run
 
-A recording of the agent running the flow, with test data, is coming here.
+The agent plays the client, the admin and the officer on one application, with test data. Sped up 1.6×.
+
+![The agent playing the client, the admin and the officer on one application, with test data](/case-studies/renmo/agent-run.mp4)
 
 ## What I Owned
 
