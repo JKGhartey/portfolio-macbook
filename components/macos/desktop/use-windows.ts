@@ -3,7 +3,8 @@ import * as React from "react"
 import { finderState, newFinder } from "@/components/macos/use-finder"
 import { appById, openLink } from "@/lib/apps"
 import { docKey, openTab, type Doc } from "@/lib/case-studies"
-import { loadWindows, saveWindows } from "@/lib/window-session"
+import { MACOS_SHELL } from "@/lib/shortcut"
+import { freshSession, loadWindows, saveWindows } from "@/lib/window-session"
 
 import { FINDER, restorable, SETTINGS, VIEWS, type Win } from "./views"
 
@@ -25,9 +26,14 @@ function useWindows() {
     () => false
   )
   const [restored, setRestored] = React.useState(false)
+  // A new tab on the desktop opens About, so the first screen says who this is; a refresh keeps what was open
   if (hydrated && !restored) {
     setRestored(true)
-    setWindows(loadWindows(restorable).map((w) => ({ ...w, restored: true })))
+    setWindows(
+      freshSession() && matchMedia(MACOS_SHELL).matches
+        ? [{ id: 1, app: "about", state: "open", minimizedAt: 0, cascade: 0, finder: newFinder() }]
+        : loadWindows(restorable).map((w) => ({ ...w, restored: true }))
+    )
   }
   React.useEffect(() => {
     if (restored) {

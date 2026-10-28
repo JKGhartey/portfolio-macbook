@@ -19,6 +19,7 @@ import {
   folderLabel,
   folderOf,
   folderProject,
+  groupOf,
   project,
   type CaseFile,
   type Doc,
@@ -46,12 +47,19 @@ const FILE_ICONS: Record<Exclude<CaseFile["kind"], "image" | "folder">, string> 
 // Projects, as the iOS Files app: Browse lists the places, a place lists its projects. Every project is a folder: a
 // case study holds Read Me, Screenshots/, Team/ and its site, whose files open full screen; a side project its site.
 // Each level pushes over the last (nested Navigations). iPad shows Browse as a sidebar beside the place, as icons
-function FilesApp({ split }: { split: boolean }) {
-  // On iPad a place is always showing, like iPadOS Files; on iPhone Browse is the start
-  const [placeId, setPlaceId] = React.useState<string | null>(split ? "recents" : null)
+function FilesApp({ split, initial }: { split: boolean; initial?: Doc }) {
+  // On iPad a place is always showing, like iPadOS Files; on iPhone Browse is the start. Opened on a case study's file
+  // (the name card's "See my best work"), it starts in Case Studies with the file's folders pushed, so back walks out
+  const [placeId, setPlaceId] = React.useState<string | null>(initial ? "case" : split ? "recents" : null)
   // Open project folders, outermost first ("case:renmo", then "case:renmo/team"), and the file open on top
-  const [folders, setFolders] = React.useState<string[]>([])
-  const [doc, setDoc] = React.useState<Doc | null>(null)
+  const [folders, setFolders] = React.useState<string[]>(() => {
+    if (!initial) {
+      return []
+    }
+    const group = groupOf(initial.slug)
+    return [...(group ? [folderId(group.slug)] : []), folderId(initial.slug)]
+  })
+  const [doc, setDoc] = React.useState<Doc | null>(initial ?? null)
   const place = PLACES.find((p) => p.id === placeId) ?? null
 
   function pick(id: string) {

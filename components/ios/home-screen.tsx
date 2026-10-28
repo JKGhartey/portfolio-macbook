@@ -21,18 +21,20 @@ import { Screen } from "@/components/ios/nav"
 import { Search } from "@/components/ios/search"
 import { SettingsApp } from "@/components/ios/settings-app"
 import { StatusBar } from "@/components/ios/status-bar"
+import { OPEN_WORK } from "@/components/macos/profile-widget"
 import { appById as findApp, openLink, type App } from "@/lib/apps"
+import type { Doc } from "@/lib/case-studies"
 import { deviceFor, paginate, rubberband, snapPage, type Tile } from "@/lib/ios"
 import { spring } from "@/lib/springs"
 import { cn } from "@/lib/utils"
 
-type Widgets = { weather: React.ReactNode; clock: React.ReactNode; spotify: React.ReactNode; squares: React.ReactNode }
+type Widgets = { profile: React.ReactNode; weather: React.ReactNode; clock: React.ReactNode; spotify: React.ReactNode; squares: React.ReactNode }
 
 // What each device's home screen holds, in order. "widget:" tiles are the Mac's desktop widgets, two rows tall.
 // iPhone leaves the Mac-only tools (Terminal, Cursor) off; iPad keeps them and pins its widgets in a side column
 const LAYOUT = {
   iphone: {
-    tiles: ["widget:weather", "about", "contacts", "projects", "resume", "notes", "calendar", "notion", "figma", "claude", "chatgpt", "widget:clock", "widget:spotify", "widget:squares", "chrome", "dia", "spotify", "discord"],
+    tiles: ["widget:profile", "widget:weather", "about", "contacts", "projects", "resume", "notes", "calendar", "notion", "figma", "claude", "chatgpt", "widget:clock", "widget:spotify", "widget:squares", "chrome", "dia", "spotify", "discord"],
     dock: ["contact", "links", "assistant", "settings"],
     recent: [],
   },
@@ -120,7 +122,14 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
     }
   }, [pageX, settled])
 
-  const [open, setOpen] = React.useState<{ id: string; rect: DOMRect; question?: string } | null>(null)
+  const [open, setOpen] = React.useState<{ id: string; rect: DOMRect; question?: string; doc?: Doc } | null>(null)
+  // The name card's "See my best work" opens Files on the Renmo story, growing out of the button
+  React.useEffect(() => {
+    const onWork = (e: Event) =>
+      setOpen({ id: "projects", rect: (e as CustomEvent<DOMRect>).detail, doc: { kind: "readme", slug: "renmo-flow" } })
+    window.addEventListener(OPEN_WORK, onWork)
+    return () => window.removeEventListener(OPEN_WORK, onWork)
+  }, [])
   const [controlCenter, setControlCenter] = React.useState(false)
   const [search, setSearch] = React.useState(false)
   const progress = useMotionValue(0) // the open app's, 0 (on its icon) → 1 (full screen)
@@ -306,7 +315,7 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
       {open && (
         <AppView key={open.id} title={iosTitle(appById(open.id))} rect={open.rect} progress={progress} ipad={ipad} onClosed={closed}>
           {open.id === "projects" ? (
-            <FilesApp split={ipad} />
+            <FilesApp split={ipad} initial={open.doc} />
           ) : open.id === "settings" ? (
             <SettingsApp split={ipad} />
           ) : open.id === "about" || open.id === "contacts" ? (

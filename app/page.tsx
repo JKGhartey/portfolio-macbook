@@ -4,6 +4,7 @@ import { HomeScreen } from "@/components/ios/home-screen"
 import { ClockWidget } from "@/components/macos/clock-widget"
 import { Desktop } from "@/components/macos/desktop/desktop"
 import { DuolingoWidget } from "@/components/macos/duolingo-widget"
+import { ProfileWidget } from "@/components/macos/profile-widget"
 import { ReadingWidget } from "@/components/macos/reading-widget"
 import { SpotifyWidget } from "@/components/macos/spotify-widget"
 import { WeatherWidget } from "@/components/macos/weather-widget"
@@ -30,9 +31,10 @@ export default function Page() {
 
   return (
     <main className="wallpaper min-h-svh">
-      {/* Desktop widgets stack down the left, like macOS; windows and the Dock render above them */}
-      <div className="fixed top-12 left-6 hidden flex-col gap-4 macos:flex">
-        {/* Streams in after the forecast loads, so the desktop never waits on the weather API */}
+      {/* Desktop widgets stack down the left, like macOS; windows and the Dock render above them. On a short screen
+          the ones that would reach the Dock wrap into a second column */}
+      <div className="fixed top-12 left-6 hidden max-h-[calc(100svh-7.5rem)] flex-col flex-wrap gap-4 macos:flex">
+        <ProfileWidget />        {/* Streams in after the forecast loads, so the desktop never waits on the weather API */}
         <Suspense fallback={null}>
           <WeatherWidget />
         </Suspense>
@@ -48,6 +50,7 @@ export default function Page() {
       {/* iPhone and iPad (DESIGN.md §7). The same widgets, rendered again for its own layout; the forecast fetch is shared */}
       <HomeScreen
         widgets={{
+          profile: <ProfileWidget />,
           weather: (
             <Suspense fallback={placeholder}>
               <WeatherWidget />

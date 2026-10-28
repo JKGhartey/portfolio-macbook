@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react"
 
 import { Dock } from "@/components/macos/dock"
 import { MenuBar } from "@/components/macos/menu-bar/menu-bar"
+import { OPEN_WORK } from "@/components/macos/profile-widget"
 import { projectsMenus } from "@/components/macos/projects-menus"
 import { useApplySettings } from "@/components/macos/settings"
 import { finderState, newFinder } from "@/components/macos/use-finder"
@@ -13,6 +14,7 @@ import { DesktopFiles } from "@/components/macos/tour/desktop-files"
 import { useTour } from "@/components/macos/tour/use-tour"
 import { Window } from "@/components/macos/window"
 import { exposeSlots } from "@/lib/expose"
+import { MACOS_SHELL } from "@/lib/shortcut"
 
 import { dockMenuFor } from "./dock-menus"
 import { useDesktopShortcuts } from "./use-desktop-shortcuts"
@@ -24,6 +26,13 @@ function Desktop() {
   useApplySettings()
   const desk = useWindows()
   const tour = useTour(desk)
+  // The name card's "See my best work" (profile-widget.tsx) opens the Renmo story, as the tour does. Desktop is
+  // mounted under the phone shells too, so it only answers while it's the one showing
+  React.useEffect(() => {
+    const onWork = () => matchMedia(MACOS_SHELL).matches && tour.open("renmo")
+    window.addEventListener(OPEN_WORK, onWork)
+    return () => window.removeEventListener(OPEN_WORK, onWork)
+  }, [tour])
   const { windows, hidden, expose, front, setExpose, update, stateOf, openWindow, focus, minimize, close, hide } = desk
   const finders = windows
     .filter((w) => w.app === FINDER && !w.doc)

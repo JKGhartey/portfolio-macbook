@@ -41,10 +41,19 @@ function loadWindows<W extends { id: number; app: string; frame?: Frame }>(known
   }
 }
 
+// Nothing saved yet: a new tab, not a refresh after closing every window. Blocked storage counts as new
+function freshSession() {
+  try {
+    return sessionStorage.getItem(KEY) === null
+  } catch {
+    return true
+  }
+}
+
 function saveWindows(windows: unknown[]) {
   try {
     sessionStorage.setItem(KEY, JSON.stringify(windows))
   } catch {}
 }
 
-export { fitFrame, loadWindows, restoreWindows, saveWindows, type Frame }
+export { fitFrame, freshSession, loadWindows, restoreWindows, saveWindows, type Frame }
