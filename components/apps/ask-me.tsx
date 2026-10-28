@@ -3,8 +3,7 @@
 import * as React from "react"
 import { ArrowUp } from "lucide-react"
 
-import { OWNER } from "@/components/macos/about-panel"
-import { mailto } from "@/lib/profile"
+import { mailto, OWNER } from "@/lib/profile"
 import { cn } from "@/lib/utils"
 
 type Message = { role: "user" | "assistant"; text: string; offline?: true }

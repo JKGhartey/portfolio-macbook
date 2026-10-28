@@ -2,9 +2,8 @@
 
 import * as React from "react"
 
-import { OWNER } from "@/components/macos/about-panel"
 import { CASE_STUDIES, SIDE_PROJECTS } from "@/lib/case-studies"
-import { PROFILE } from "@/lib/profile"
+import { OWNER, PROFILE } from "@/lib/profile"
 import { run, type Me } from "@/lib/terminal"
 
 const ME: Me = {

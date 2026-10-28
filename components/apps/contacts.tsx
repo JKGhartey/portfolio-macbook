@@ -1,8 +1,7 @@
 import Image from "next/image"
 import { UserPlus } from "lucide-react"
 
-import { OWNER } from "@/components/macos/about-panel"
-import { PROFILE, vcard, whatsappLink } from "@/lib/profile"
+import { OWNER, PROFILE, vcard, whatsappLink } from "@/lib/profile"
 
 // The Contacts app, in either shell: my card, macOS Contacts style. Each value is a link that does its job
 // (call, mail, open the profile); Add to Contacts downloads the card as a .vcf, which phones import directly

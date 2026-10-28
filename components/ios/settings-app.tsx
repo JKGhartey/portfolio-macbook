@@ -6,7 +6,7 @@ import { Clock, Globe, ImageIcon, SunMedium, type LucideIcon } from "lucide-reac
 import { useTheme } from "next-themes"
 
 import { List, ListRow, Navigation, Screen, Tile } from "@/components/ios/nav"
-import { OWNER } from "@/components/macos/about-panel"
+import { OWNER } from "@/lib/profile"
 import { DateTimePane, Group, LanguagePane, THUMBS, WallpaperPane } from "@/components/macos/settings"
 import { cn } from "@/lib/utils"
 

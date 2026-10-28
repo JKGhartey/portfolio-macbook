@@ -4,9 +4,8 @@ import * as React from "react"
 import { motion, useReducedMotion } from "motion/react"
 
 import { JgMark } from "@/components/macos/jg-mark"
+import { OWNER } from "@/lib/profile"
 import { spring } from "@/lib/springs"
-
-const OWNER = { name: "Jerome Ghartey", role: "Frontend Engineer" }
 
 // "About This Mac", for the portfolio: a small system panel, not an app window, so it never changes the menu bar's app
 function AboutPanel({ onClose }: { onClose: () => void }) {
@@ -54,4 +53,4 @@ function AboutPanel({ onClose }: { onClose: () => void }) {
   )
 }
 
-export { AboutPanel, OWNER }
+export { AboutPanel }

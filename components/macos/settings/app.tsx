@@ -15,7 +15,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
-import { OWNER } from "@/components/macos/about-panel"
+import { OWNER } from "@/lib/profile"
 import { BackForward } from "@/components/macos/capsule"
 import { AppearancePane } from "@/components/macos/settings/appearance"
 import { BatteryGlyph, BatteryPane } from "@/components/macos/settings/battery"

@@ -1,8 +1,7 @@
 import Image from "next/image"
 import { MapPin } from "lucide-react"
 
-import { OWNER } from "@/components/macos/about-panel"
-import { PROFILE } from "@/lib/profile"
+import { OWNER, PROFILE } from "@/lib/profile"
 
 // The About app, in either shell: photo, name, bio and where to find me. The resume holds the work history
 function About() {

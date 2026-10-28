@@ -1,11 +1,10 @@
 import * as React from "react"
 import { Popover } from "@base-ui/react/popover"
 
-import { OWNER } from "@/components/macos/about-panel"
 import { Select } from "@/components/macos/select"
 import { openLink } from "@/lib/apps"
 import { googleUrl, outlookUrl, type Invite } from "@/lib/calendar"
-import { PROFILE } from "@/lib/profile"
+import { OWNER, PROFILE } from "@/lib/profile"
 import { cn } from "@/lib/utils"
 
 import { field, type Booked } from "./shared"

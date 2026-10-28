@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Menu } from "@base-ui/react/menu"
 
-import { OWNER } from "@/components/macos/about-panel"
+import { OWNER } from "@/lib/profile"
 import { launchFromDock } from "@/components/macos/dock"
 import { searchMenus, type AppMenu } from "@/lib/menus"
 

@@ -1,6 +1,8 @@
 // Who the portfolio is about, for the About, Resume and Contact apps. Copied from ~/Projects/portfolio-3
 // (constants/social.ts, about.ts) and the CV; bio paragraphs are drafts for the owner to rewrite.
-// Name and role live in OWNER (components/macos/about-panel.tsx)
+
+// Name and role, shown across the apps and in the site's metadata
+const OWNER = { name: "Jerome Ghartey", role: "Frontend Engineer" }
 
 const PROFILE = {
   email: "gharteyjerome@gmail.com",
@@ -66,4 +68,4 @@ const SITE_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
   ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
   : "http://localhost:3000"
 
-export { mailto, PROFILE, SITE_URL, vcard, whatsappLink }
+export { mailto, OWNER, PROFILE, SITE_URL, vcard, whatsappLink }

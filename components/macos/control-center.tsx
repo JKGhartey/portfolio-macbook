@@ -22,7 +22,7 @@ import {
 } from "lucide-react"
 import { useTheme } from "next-themes"
 
-import { OWNER } from "@/components/macos/about-panel"
+import { OWNER } from "@/lib/profile"
 import { cn } from "@/lib/utils"
 
 // No panel behind the modules: each one is its own piece of glass over the desktop, as on macOS 26

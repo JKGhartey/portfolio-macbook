@@ -3,8 +3,7 @@
 import * as React from "react"
 import { Check, Copy, Send } from "lucide-react"
 
-import { OWNER } from "@/components/macos/about-panel"
-import { mailto, PROFILE } from "@/lib/profile"
+import { mailto, OWNER, PROFILE } from "@/lib/profile"
 
 const row = "flex min-h-11 items-center gap-2 border-b border-black/[0.07] px-5 text-[0.9375rem] dark:border-white/10"
 const label = "shrink-0 text-neutral-500 dark:text-neutral-400"
