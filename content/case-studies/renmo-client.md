@@ -60,13 +60,15 @@ One detail worth noting: the dashboard layout only fetches user settings when on
 
 A live, production fintech web app serving **2,000+ users across Ghana**, with a marketing site that converts, three pre-qualification flows, multi-step application and verification, a full user dashboard, and a unified payments experience supporting card, MoMo, USSD, and auto-debit.
 
-Mixpanel is wired into every key funnel event (landing views, pre-qualify completions, income rejections, verification step drop-offs), so the team can see exactly where users fall off and make informed decisions about what to fix next. The product isn't just live; it's measurable and improving.
+Mixpanel is wired into every key funnel event (landing views, pre-qualify completions, income rejections, verification step drop-offs), so the team can see exactly where users fall off and make informed decisions about what to fix next.
+
+Later work on the app's navigation, car financing and income updates contributed to about a 35% rise in user retention. That's the team's estimate, not a controlled test.
 
 
 ---
 
 ## Looking Back
 
-Renmo Client taught me that in fintech, the UX *is* the product: a verification flow that feels untrustworthy will lose users regardless of what's on the other side of it.
+The thing I'd do differently is Twi. I built the landlord and agent dashboards with Twi from the start, but the tenant flows were built in English first, and translating a flow after it's built is slower than building it translated. Today those flows switch the navigation and actions but not the form labels. So the people who most need their first language, tenants filling in a financing application, are the last to get it.
 
-Taking on the Tech Lead role made one thing clear: the decisions that matter most aren't the ones that feel big in the moment. They're the ones that quietly define what's possible six months later.
+Next time, every flow starts translated, even if the second language ships with only a handful of strings.

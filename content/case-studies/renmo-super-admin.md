@@ -67,6 +67,8 @@ Power BI was the original plan for the operations dashboard. It wasn't reliable:
 
 ![Operations dashboard rebuilt with Recharts](/case-studies/renmo/operations-dashboard.png)
 
+Along with structured tables, filters and live stat cards, the rebuild cut the time it takes to reach a decision from the dashboard by about 40%, and reporting delays by about 50%. Those are the team's estimates, not controlled tests.
+
 > The best response to a broken dependency isn't patience. It's removing the dependency.
 
 ## What Shipped
@@ -80,6 +82,8 @@ The platform is live, used daily across five departments and three product lines
 
 ## Looking Back
 
-The Super Admin taught me what it takes to keep a large, multi-team codebase coherent over time: the answer is patterns, not willpower. The decisions that matter most aren't the ones that feel big in the moment. They're the ones that quietly define what's possible six months later.
+The call I'd make differently is Power BI. It was the plan for the operations dashboard, and I trusted it. The embeds failed, loaded slowly and rendered differently from one day to the next, and the people paying for that were the staff who opened the dashboard every morning to decide what to do. Rebuilding it in Recharts on our own API is what fixed it.
+
+What I took from it: own the screens people use every day, and only embed a third-party tool where it failing is cheap.
 
 > The right abstraction isn't the one that's clever. It's the one the next feature fits into without a conversation.

@@ -26,12 +26,23 @@ function useWindows() {
     () => false
   )
   const [restored, setRestored] = React.useState(false)
-  // A new tab on the desktop opens About, so the first screen says who this is; a refresh keeps what was open
+  // A new tab on the desktop opens the Renmo story, so the first screen shows the work (the name card says who this
+  // is); a refresh keeps what was open
   if (hydrated && !restored) {
     setRestored(true)
     setWindows(
       freshSession() && matchMedia(MACOS_SHELL).matches
-        ? [{ id: 1, app: "about", state: "open", minimizedAt: 0, cascade: 0, finder: newFinder() }]
+        ? [
+            {
+              id: 1,
+              app: FINDER,
+              state: "open",
+              minimizedAt: 0,
+              cascade: 0,
+              finder: newFinder(),
+              doc: { kind: "readme", slug: "renmo-flow" },
+            },
+          ]
         : loadWindows(restorable).map((w) => ({ ...w, restored: true }))
     )
   }
