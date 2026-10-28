@@ -229,14 +229,17 @@ Implemented in `components/macos/menu-bar.tsx` (design: `docs/superpowers/specs/
   - Wall-clock math is `clockIn` in `lib/time.ts` (tests: `pnpm test`).
   - Renders in the browser only, using `useSyncExternalStore` with a null server snapshot. Follows the site theme.
 - **Spotify Now Playing** (`components/macos/spotify-widget.tsx`): medium widget below the clock. The album art sits on the left with the title and artist on the right, over a blurred copy of the art. A green "Now Playing" label with bouncing bars (still under reduced motion) shows while a track plays, and the whole card links to the track on Spotify.
-  - Fetched on the server, so credentials never reach the browser. The access token is minted from a refresh token and cached per server instance. The track is cached for 30s with a 3s timeout.
-  - Without credentials the widget isn't rendered at all (`spotifyConnected` in `app/page.tsx`), on the desktop or the home screens: a card that could only ever say "Not Playing" reads as broken. With credentials, when something isn't playing (paused, a podcast, an ad, or the API fails), it shows a neutral "Not Playing" card instead of disappearing.
+  - When nothing is playing (paused, a podcast, an ad, or nothing loaded) it keeps the last song, under a grey "Last Played" label with no bars. It falls back to the paused track, then to recently played. A neutral "Not Playing" card shows only when there's no history or Spotify was down on first load.
+  - Fetched on the server (`getTrack` in `lib/spotify.ts`), so credentials never reach the browser. The access token is minted from a refresh token and cached per server instance. Spotify calls are cached for 10s with a 3s timeout.
+  - The page streams the first track in. After that the widget polls `GET /api/spotify` every 10s while the tab is visible, and straight away when it comes back (`use-now-playing.ts`). A failed poll keeps what's showing.
+  - Without credentials the widget isn't rendered at all (`spotifyConnected` in `app/page.tsx`), on the desktop or the home screens: a card that could only ever say "Not Playing" reads as broken.
   - Album art comes from `i.scdn.co`, which is allowed in `next.config.ts`.
   - **Setup (one time):**
     1. Create an app at developer.spotify.com/dashboard. Add `http://127.0.0.1:3000/callback` as a redirect URI (nothing needs to serve it).
-    2. Open `https://accounts.spotify.com/authorize?client_id=<ID>&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A3000%2Fcallback&scope=user-read-currently-playing` and approve. Copy the `code` from the URL you land on.
+    2. Open `https://accounts.spotify.com/authorize?client_id=<ID>&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A3000%2Fcallback&scope=user-read-currently-playing%20user-read-recently-played` and approve. Copy the `code` from the URL you land on.
     3. Exchange the code for a refresh token: `curl -u <ID>:<SECRET> -d grant_type=authorization_code -d code=<CODE> -d redirect_uri=http://127.0.0.1:3000/callback https://accounts.spotify.com/api/token`.
     4. Put `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` and `SPOTIFY_REFRESH_TOKEN` in `.env.local`, and add them on Vercel.
+    - Refresh tokens expire after 180 days (the current one around 2027-04-26). After that the widget says "Not Playing" until steps 2 to 4 are run again.
 - Widgets live in one fixed column (`top-12 left-6`, 16px gap) in `app/page.tsx`.
 
 ### Finder (the Projects app; mock, `components/macos/finder.tsx`)

@@ -3,13 +3,17 @@ import { Suspense } from "react"
 import { HomeScreen } from "@/components/ios/home-screen"
 import { ClockWidget } from "@/components/macos/clock-widget"
 import { Desktop } from "@/components/macos/desktop/desktop"
-import { SpotifyWidget, spotifyConnected } from "@/components/macos/spotify-widget"
+import { SpotifyWidget } from "@/components/macos/spotify-widget"
 import { WeatherWidget } from "@/components/macos/weather-widget"
+import { getTrack, spotifyConnected } from "@/lib/spotify"
 
 // Holds a streaming widget's place on the phone and tablet home screens, so the icons don't jump when it lands
 const placeholder = <div aria-hidden className="h-[170px] rounded-[22px] bg-white/15" />
 
 export default function Page() {
+  // One fetch for both layouts; if Spotify is down the widget starts at "Not Playing" and its polling catches up
+  const track = spotifyConnected() ? getTrack().catch(() => null) : null
+
   return (
     <main className="wallpaper min-h-svh">
       {/* Desktop widgets stack down the left, like macOS; windows and the Dock render above them */}
@@ -19,9 +23,9 @@ export default function Page() {
           <WeatherWidget />
         </Suspense>
         <ClockWidget />
-        {spotifyConnected() && (
+        {track && (
           <Suspense fallback={null}>
-            <SpotifyWidget />
+            <SpotifyWidget initial={track} />
           </Suspense>
         )}
       </div>
@@ -35,9 +39,9 @@ export default function Page() {
             </Suspense>
           ),
           clock: <ClockWidget />,
-          spotify: spotifyConnected() ? (
+          spotify: track ? (
             <Suspense fallback={placeholder}>
-              <SpotifyWidget />
+              <SpotifyWidget initial={track} />
             </Suspense>
           ) : null,
         }}
