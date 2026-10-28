@@ -3,12 +3,26 @@ import { Suspense } from "react"
 import { HomeScreen } from "@/components/ios/home-screen"
 import { ClockWidget } from "@/components/macos/clock-widget"
 import { Desktop } from "@/components/macos/desktop/desktop"
+import { DuolingoWidget } from "@/components/macos/duolingo-widget"
+import { ReadingWidget } from "@/components/macos/reading-widget"
 import { SpotifyWidget } from "@/components/macos/spotify-widget"
 import { WeatherWidget } from "@/components/macos/weather-widget"
 import { getTrack, spotifyConnected } from "@/lib/spotify"
 
 // Holds a streaming widget's place on the phone and tablet home screens, so the icons don't jump when it lands
 const placeholder = <div aria-hidden className="h-[170px] rounded-[22px] bg-white/15" />
+
+// Two small widgets side by side, like macOS pairs them. Each streams in on its own; a missing one leaves a gap, not a hole
+const squares = (
+  <div className="flex w-[364px] gap-4">
+    <Suspense fallback={null}>
+      <ReadingWidget />
+    </Suspense>
+    <Suspense fallback={null}>
+      <DuolingoWidget />
+    </Suspense>
+  </div>
+)
 
 export default function Page() {
   // One fetch for both layouts; if Spotify is down the widget starts at "Not Playing" and its polling catches up
@@ -28,6 +42,7 @@ export default function Page() {
             <SpotifyWidget initial={track} />
           </Suspense>
         )}
+        {squares}
       </div>
       <Desktop />
       {/* iPhone and iPad (DESIGN.md §7). The same widgets, rendered again for its own layout; the forecast fetch is shared */}
@@ -44,6 +59,7 @@ export default function Page() {
               <SpotifyWidget initial={track} />
             </Suspense>
           ) : null,
+          squares,
         }}
       />
     </main>

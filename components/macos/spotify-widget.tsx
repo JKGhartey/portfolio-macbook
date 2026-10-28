@@ -43,12 +43,12 @@ function SpotifyWidget({ initial }: { initial: Promise<Track | null> }) {
       </span>
       <span className="flex min-w-0 flex-1 flex-col justify-between self-stretch py-0.5">
         <span className="flex items-center justify-between">
-          {/* Green and moving only while a song actually plays; a paused or past song just says when it's from */}
+          {/* Green and moving only while something actually plays; paused or past just says when it's from */}
           <span
             className={`flex items-center gap-1.5 text-[0.6875rem] font-semibold tracking-wide uppercase ${playing ? "text-[#1ed760]" : "text-white/60"}`}
           >
             {playing && <Equalizer />}
-            {playing ? "Now Playing" : track ? "Last Played" : "Spotify"}
+            {track ? label(track) : "Spotify"}
           </span>
           <Image
             src="/icons/Spotify.png"
@@ -78,7 +78,7 @@ function SpotifyWidget({ initial }: { initial: Promise<Track | null> }) {
       href={track.url}
       target="_blank"
       rel="noreferrer"
-      aria-label={`${playing ? "Now playing" : "Last played"}: ${track.title} by ${track.artist}. Open in Spotify`}
+      aria-label={`${label(track)}: ${track.title} by ${track.artist}. Open in Spotify`}
       className={`${card} outline-none focus-visible:ring-2 focus-visible:ring-white/70`}
     >
       {body}
@@ -88,6 +88,14 @@ function SpotifyWidget({ initial }: { initial: Promise<Track | null> }) {
       {body}
     </section>
   )
+}
+
+// A podcast reads as listening rather than playing, playing or not
+function label({ playing, podcast }: Track) {
+  if (podcast) {
+    return playing ? "Listening to" : "Last Listened"
+  }
+  return playing ? "Now Playing" : "Last Played"
 }
 
 // Three bouncing bars, still under reduced motion

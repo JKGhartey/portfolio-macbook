@@ -26,13 +26,13 @@ import { deviceFor, paginate, rubberband, snapPage, type Tile } from "@/lib/ios"
 import { spring } from "@/lib/springs"
 import { cn } from "@/lib/utils"
 
-type Widgets = { weather: React.ReactNode; clock: React.ReactNode; spotify: React.ReactNode }
+type Widgets = { weather: React.ReactNode; clock: React.ReactNode; spotify: React.ReactNode; squares: React.ReactNode }
 
 // What each device's home screen holds, in order. "widget:" tiles are the Mac's desktop widgets, two rows tall.
 // iPhone leaves the Mac-only tools (Terminal, Cursor) off; iPad keeps them and pins its widgets in a side column
 const LAYOUT = {
   iphone: {
-    tiles: ["widget:weather", "about", "contacts", "projects", "resume", "notes", "calendar", "notion", "figma", "claude", "chatgpt", "widget:clock", "widget:spotify", "chrome", "dia", "spotify", "discord"],
+    tiles: ["widget:weather", "about", "contacts", "projects", "resume", "notes", "calendar", "notion", "figma", "claude", "chatgpt", "widget:clock", "widget:spotify", "widget:squares", "chrome", "dia", "spotify", "discord"],
     dock: ["contact", "links", "assistant", "settings"],
     recent: [],
   },
