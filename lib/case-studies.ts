@@ -213,11 +213,10 @@ const CASE_STUDIES: CaseStudy[] = [
     },
     role: "Lead Mobile & Web Developer",
     timeline: "Dec 2025 to Present",
-    // First names from their git identities; owner to add surnames and roles
     team: [
       me("Lead Mobile & Web Developer"),
-      { initials: "N", name: "Nana", role: "Developer" },
-      { initials: "L", name: "Leslie", role: "Developer" },
+      { initials: "NM", name: "Nana Yaw Kwakye Mensah", role: "Developer" },
+      { initials: "LY", name: "Leslie Yahans", role: "Developer" },
     ],
     screenshots: shots("balliq", [
       "balliq-landing.png",
