@@ -10,7 +10,8 @@
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
-    "test": "node --test lib/*.test.mjs"
+    "test": "node --test lib/*.test.mjs",
+    "cv": "\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" --headless=new --no-pdf-header-footer --print-to-pdf=public/resume/Jerome_Ghartey_Lead_Frontend_Developer_CV.pdf \"file://$PWD/content/resume/cv.html\""
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
