@@ -35,7 +35,7 @@ _Jan 2025 – now · Brooklyn, NY · Remote · Contract_
 
 ## Frontend Developer · Symliq Developers
 
-_Jan 2024 – Aug 2025 · Accra, Ghana · Remote · Contract_
+_Jan 2024 – Dec 2024 · Accra, Ghana · Remote · Contract_
 
 - Redesigned Accacia's web app in React, TypeScript and Chakra UI, improving user engagement by 50%.
 - Built an inventory management app that streamlined day-to-day workflows and raised operational efficiency by 40%.

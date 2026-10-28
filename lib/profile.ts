@@ -2,7 +2,7 @@
 // (constants/social.ts, about.ts) and the CV; bio paragraphs are drafts for the owner to rewrite.
 
 // Name and role, shown across the apps and in the site's metadata
-const OWNER = { name: "Jerome Ghartey", role: "Frontend Engineer" }
+const OWNER = { name: "Jerome Ghartey", role: "Senior Frontend Engineer" }
 
 const PROFILE = {
   email: "gharteyjerome@gmail.com",
@@ -27,7 +27,7 @@ const PROFILE = {
     { role: "Technical Lead", company: "RenMo, Inc.", period: "Jul 2025 – now" },
     { role: "Full Stack Engineer", company: "RenMo, Inc.", period: "Mar 2025 – Jul 2025" },
     { role: "Frontend Engineer", company: "Papermap", period: "Jan 2025 – now" },
-    { role: "Frontend Developer", company: "Symliq Developers", period: "Jan 2024 – Aug 2025" },
+    { role: "Frontend Developer", company: "Symliq Developers", period: "Jan 2024 – Dec 2024" },
     { role: "Frontend Engineer, Gen AI", company: "Katterodt LLC", period: "May 2022 – Mar 2025" },
   ],
   // draft: owner to rewrite. Start Here on the desktop and the tour's first stop. Terminal's whoami prints the first
