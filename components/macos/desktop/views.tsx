@@ -6,6 +6,7 @@ import { Calendar } from "@/components/apps/calendar/calendar"
 import { Contact } from "@/components/apps/contact"
 import { Contacts } from "@/components/apps/contacts"
 import { Cursor } from "@/components/apps/cursor/cursor"
+import { IphoneMirroring } from "@/components/apps/iphone-mirroring/iphone-mirroring"
 import { Notes } from "@/components/apps/notes"
 import { Resume } from "@/components/apps/resume"
 import { Terminal } from "@/components/apps/terminal"
@@ -29,6 +30,7 @@ const VIEWS: Record<string, { title: string; icon: string; width: number; height
   cursor: { title: "portfolio-macbook — Cursor", icon: "/icons/Cursor.png", width: 1000, height: 640, compact: true, frameless: true, view: <Cursor titleBar /> },
   calendar: { title: "Calendar", icon: "/icons/Calendar.png", width: 980, height: 680, view: <Calendar /> },
   assistant: { title: "Ask Me", icon: "/icons/Siri.png", width: 520, height: 600, view: <AskMe /> },
+  "iphone-mirroring": { title: "iPhone Mirroring", icon: "/icons/iPhone Mirroring.png", width: 420, height: 760, view: <IphoneMirroring /> },
 }
 
 // Opening size per kind of case-study file

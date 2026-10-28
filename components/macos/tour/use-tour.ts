@@ -13,6 +13,7 @@ import {
   markVisited,
   nearBottom,
   offer,
+  replay,
   saveTour,
   START,
   stopOf,
@@ -152,7 +153,10 @@ function useTour(desk: Windows) {
     save(end(tour.current))
   }, [save])
 
-  return { banner, open, choose, dismiss, onScroll }
+  // Messages in the Dock: the banners come from there, so it brings the next one back
+  const replayTour = () => step(replay(tour.current))
+
+  return { banner, open, choose, dismiss, onScroll, replay: replayTour }
 }
 
 export { useTour }

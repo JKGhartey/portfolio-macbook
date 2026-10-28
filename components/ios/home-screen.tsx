@@ -49,6 +49,8 @@ const HIDDEN = {
 }
 
 const appById = (id: string) => findApp(id) as App
+// Ask Me sits in both Docks only once it's live (ASK_ME_LIVE in lib/apps.ts)
+const inDock = (ids: string[]) => ids.filter((id) => findApp(id))
 
 // Which shell this screen gets (lib/ios.ts). The server can't know, so it renders nothing and the browser decides
 function subscribeToViewport(onChange: () => void) {
@@ -86,7 +88,10 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
   }, [])
   const cols = ipad ? Math.max(4, Math.min(6, Math.floor((area?.w ?? 0) / 120))) : 4
   const rows = Math.max(2, Math.floor((area?.h ?? 0) / (ipad ? 116 : 96)))
-  const tiles: Tile[] = layout.tiles.map((id) => (id.startsWith("widget:") ? { id, rows: 2 } : { id }))
+  // A widget the page left out (Spotify before it's connected) takes no tile
+  const tiles: Tile[] = layout.tiles
+    .filter((id) => !id.startsWith("widget:") || widgets[id.slice("widget:".length) as keyof Widgets] != null)
+    .map((id) => (id.startsWith("widget:") ? { id, rows: 2 } : { id }))
   const pages = paginate(tiles, cols, rows)
 
   const [page, setPage] = React.useState(0)
@@ -288,7 +293,7 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
             ipad ? "mx-auto mb-4 gap-5 rounded-[32px] px-4 py-3.5" : "mx-3 justify-around rounded-[36px] py-4"
           )}
         >
-          {layout.dock.map((id) => (
+          {inDock(layout.dock).map((id) => (
             <AppIcon key={id} app={appById(id)} size={iconSize} label={false} onOpen={launch} />
           ))}
           {layout.recent.length > 0 && <span aria-hidden className="h-12 w-px bg-white/40" />}

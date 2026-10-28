@@ -6,7 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { Mic } from "lucide-react"
 
 import { AppIcon, iosTitle, OPENS } from "@/components/ios/app-icon"
-import { apps } from "@/lib/apps"
+import { apps, ASK_ME_LIVE } from "@/lib/apps"
 import { spring } from "@/lib/springs"
 
 // What Search suggests before you type: the apps that open, then the portfolio's essentials
@@ -78,14 +78,14 @@ function Search({
                   // Return opens the first result, exactly as tapping it would, or asks when no app matches
                   if (event.key === "Enter" && results[0]) {
                     document.querySelector<HTMLElement>(`[data-search-result="${results[0].id}"] button`)?.click()
-                  } else if (event.key === "Enter" && q) {
+                  } else if (event.key === "Enter" && q && ASK_ME_LIVE) {
                     ask()
                   }
                   if (event.key === "Escape") onClose()
                 }}
                 enterKeyHint="go"
-                placeholder="Search or Ask"
-                aria-label="Search apps or ask a question"
+                placeholder={ASK_ME_LIVE ? "Search or Ask" : "Search"}
+                aria-label={ASK_ME_LIVE ? "Search apps or ask a question" : "Search apps"}
                 className="min-w-0 flex-1 bg-transparent text-[1.375rem] outline-none placeholder:text-white/55"
               />
               <Mic aria-hidden className="size-6 shrink-0 text-white/60" strokeWidth={1.75} />
@@ -100,7 +100,7 @@ function Search({
                 ))}
               </ul>
             )}
-            {q && (
+            {q && ASK_ME_LIVE && (
               <button
                 ref={askRef}
                 type="button"

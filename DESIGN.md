@@ -51,6 +51,8 @@ Deep links: `/?app=projects` (or `/projects` later if SEO needs it) opens that a
 | **Contact** | Email, socials, form | Mail-style compose window | Messages-style thread / sheet |
 | **Terminal** | Skills/stack as CLI output (easter egg) | Terminal window, typeable (`help`, `skills`, `whoami`) | Hidden from the Dock; shown on the 2nd home page |
 | **Safari** | Links: GitHub, LinkedIn, blog | Opens real links in a new tab | Same |
+| **iPhone Mirroring** | BalliQ, the Flutter app from its case study | A phone with BalliQ's real screens to swipe through (arrows, dots or trackpad; `components/apps/iphone-mirroring`) and App Store / Google Play buttons. The live app's web build is ~200MB, too heavy to embed | Not on the home screen |
+| **Messages** | The guided tour's banners come from it | No window: clicking it replays the tour (`replay` in `lib/tour.ts`), even after Later | Not on the home screen |
 
 Content is TBD. Fill it in `content/` (MDX or TS objects). Keep copy out of components.
 
@@ -228,7 +230,7 @@ Implemented in `components/macos/menu-bar.tsx` (design: `docs/superpowers/specs/
   - Renders in the browser only, using `useSyncExternalStore` with a null server snapshot. Follows the site theme.
 - **Spotify Now Playing** (`components/macos/spotify-widget.tsx`): medium widget below the clock. The album art sits on the left with the title and artist on the right, over a blurred copy of the art. A green "Now Playing" label with bouncing bars (still under reduced motion) shows while a track plays, and the whole card links to the track on Spotify.
   - Fetched on the server, so credentials never reach the browser. The access token is minted from a refresh token and cached per server instance. The track is cached for 30s with a 3s timeout.
-  - When something isn't playing (paused, a podcast, an ad, no credentials, or the API fails), it shows a neutral "Not Playing" card instead of disappearing.
+  - Without credentials the widget isn't rendered at all (`spotifyConnected` in `app/page.tsx`), on the desktop or the home screens: a card that could only ever say "Not Playing" reads as broken. With credentials, when something isn't playing (paused, a podcast, an ad, or the API fails), it shows a neutral "Not Playing" card instead of disappearing.
   - Album art comes from `i.scdn.co`, which is allowed in `next.config.ts`.
   - **Setup (one time):**
     1. Create an app at developer.spotify.com/dashboard. Add `http://127.0.0.1:3000/callback` as a redirect URI (nothing needs to serve it).
@@ -275,16 +277,16 @@ Implemented in `components/macos/menu-bar.tsx` (design: `docs/superpowers/specs/
 ## 7. iOS and iPadOS shells (`components/ios/`)
 
 - Fill the real viewport. No fake phone frame. The status bar is decorative except for the clock (follows Language & Region and Date & Time); its glyphs open Control Center. Static glyphs, never fake readings.
-- **Home screen** (`home-screen.tsx`): the same icons as the Mac (`lib/apps.ts`), iOS names where they differ (Projects → **Files**, System Settings → **Settings**). Icons are 60px (iPhone) / 68px (iPad) squircles; pressing dims and shrinks them.
-  - iPhone: 4 columns. Weather, Clock and Spotify widgets are tiles two rows tall (`paginate` in `lib/ios.ts`). Dock: Contact, Links, Ask Me, Settings. Terminal, Cursor and Trash are left off.
-  - iPad: widget column on the left, up to 6 columns of icons. Dock: Files, Contact, Links, Ask Me, Settings | Résumé (recent).
+- **Home screen** (`home-screen.tsx`): the same icons as the Mac (`lib/apps.ts`), iOS names where they differ (System Settings → **Settings**). Projects keeps its name on iOS so the case studies are easy to find, though it works like the Files app. Icons are 60px (iPhone) / 68px (iPad) squircles; pressing dims and shrinks them.
+  - iPhone: 4 columns. Weather, Clock and Spotify widgets are tiles two rows tall (`paginate` in `lib/ios.ts`). Dock: Contact, Links, Ask Me (once live), Settings. Terminal, Cursor and Trash are left off.
+  - iPad: widget column on the left, up to 6 columns of icons. Dock: Projects, Contact, Links, Ask Me (once live), Settings | Résumé (recent).
   - Rows fit the measured area, so pages split on any screen. A widget that renders nothing (weather API failed) collapses and the icons close up.
   - Sideways swipe flips pages 1:1 with rubber-banding and momentum (`snapPage`, one page per flick). iOS 26's **Search pill** sits above the Dock and turns into page dots while you swipe.
   - Swipe down from the top-right corner → **Control Center** (`control-center.tsx`: Appearance for real, pretend connectivity toggles). Swipe down anywhere else, or tap the pill → **Search** (`search.tsx`: finds apps by name).
   - Only Files and Settings open; every other icon only answers the press (owner's decision), as on the Mac.
 - **App launch** (`app-view.tsx`): one `progress` value (0 = on the icon, 1 = full screen) drives a non-uniform scale from the icon's rect, compensated corner radii and a fade over the icon. The home screen zooms to 1.06 behind it. Go home by swiping up on the home indicator (1:1, velocity first, then 25% travel) or tapping it; Esc too. Focus returns to the icon.
 - **Inside an app** (`nav.tsx`): large title that collapses into the bar on scroll; inset grouped lists. iPhone pushes the detail from the right (list slides 30% left under it); iPad shows list and detail side by side. No edge-swipe back: Safari owns that edge.
-  - **Files** (`files-app.tsx`): Finder's places (Recents, Favourites, Tags) and projects; a project opens live in a new tab. iPad shows projects as an icon grid.
+  - **Projects** (`files-app.tsx`, styled as iOS Files): Finder's places (Recents, Favourites, Tags) and projects; a project opens live in a new tab. iPad shows projects as an icon grid.
   - **Settings** (`settings-app.tsx`): Display & Brightness (iOS-style Light/Dark/Auto), Wallpaper, Language & Region, Date & Time. It reuses the Mac panes and the same stored settings. Accent colour and the Dock panes have no iOS equivalent.
 - The whole home layer is `touch-action: none`; scroll views inside apps are `touch-pan-y` + `overscroll-contain`, so nothing triggers pull-to-refresh.
 - Not built: Notification Center, lock screen, App Library, jiggle mode, multitasking, sheets, haptics, arrow-key roving focus on the grid.

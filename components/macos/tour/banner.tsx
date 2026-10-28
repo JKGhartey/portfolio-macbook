@@ -10,11 +10,12 @@ import type { Action, Banner } from "@/lib/tour"
 
 type Props = { banner: Banner | null; onChoose: (action: Action) => void; onDismiss: () => void }
 
-// A Messages notification from "Jerome", top right under the menu bar, like macOS's. It never takes focus. The live
+// A Messages notification from "Jerome", top right under the menu bar, like macOS's, but left of the desktop files
+// (84px column at right-4) so it never covers them. It never takes focus. The live
 // region stays mounted so screen readers hear each banner as it arrives
 function TourBanner({ banner, onChoose, onDismiss }: Props) {
   return (
-    <div role="status" aria-live="polite" className="pointer-events-none fixed top-[42px] right-3 z-[36] hidden w-[340px] macos:flex">
+    <div role="status" aria-live="polite" className="pointer-events-none fixed top-[42px] right-[108px] z-[36] hidden w-[340px] macos:flex">
       <AnimatePresence>
         {/* Keyed, so each banner starts with fresh hover and focus: a clicked banner never sees its pointerleave */}
         {banner && <Card key={banner.id} banner={banner} onChoose={onChoose} onDismiss={onDismiss} />}

@@ -9,6 +9,8 @@ import type { Target } from "@/lib/tour"
 // The guided tour's stops, as files on the desktop for anyone who skips the banners
 const FILES: { label: string; icon: string; open: Target }[] = [
   { label: "Start Here", icon: "/icons/Document.png", open: "about" },
+  // Every case study one double-click away, for anyone who'd rather browse than take the tour
+  { label: "Case Studies", icon: "/icons/Folder.png", open: "projects" },
   { label: "Renmo, end to end", icon: "/icons/Pages.png", open: "renmo" },
   { label: "How I work with AI", icon: "/icons/Notes.png", open: "notes" },
   { label: "Resume.pdf", icon: "/icons/Preview.png", open: "resume" },

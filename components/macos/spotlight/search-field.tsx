@@ -1,6 +1,7 @@
 import * as React from "react"
 import { Mic } from "lucide-react"
 
+import { ASK_ME_LIVE } from "@/lib/apps"
 import { cn } from "@/lib/utils"
 
 import { AppIcon } from "./app-icon"
@@ -57,7 +58,7 @@ function SearchField({ s, inputRef }: { s: SpotlightState; inputRef: React.RefOb
           value={query}
           onChange={(event) => s.onChange(event.target.value)}
           onKeyDown={s.onKeyDown}
-          placeholder={current?.label ?? "Search or Ask"}
+          placeholder={current?.label ?? (ASK_ME_LIVE ? "Search or Ask" : "Search")}
           aria-label={
             current ? `Search ${current.label}` : "Spotlight Search"
           }

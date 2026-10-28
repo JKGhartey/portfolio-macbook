@@ -130,6 +130,7 @@ function Desktop() {
                 active={w.id === front?.id}
                 finder={stateOf(w)}
                 onOpenFile={desk.openDoc}
+                onOpenApp={desk.launch}
                 onDoc={(doc) => (doc ? update(w.id, (x) => ({ ...x, doc })) : close(w.id))}
               />
             </div>
@@ -137,7 +138,8 @@ function Desktop() {
         ))}
       <Dock
         running={[...new Set(windows.map((w) => w.app))]}
-        onOpen={desk.launch}
+        // Messages has no window: it replays the tour, whose banners arrive from it
+        onOpen={(app) => (app === "messages" ? tour.replay() : desk.launch(app))}
         menuFor={(app) => dockMenuFor(app, desk)}
       />
       <TourBanner banner={tour.banner} onChoose={tour.choose} onDismiss={tour.dismiss} />

@@ -1,7 +1,7 @@
 import * as React from "react"
 
 import { launchFromDock } from "@/components/macos/dock"
-import { apps } from "@/lib/apps"
+import { apps, ASK_ME_LIVE } from "@/lib/apps"
 import { isShortcut } from "@/lib/shortcut"
 
 import { APPLICATIONS, CATEGORIES, SCOPES } from "./catalog"
@@ -63,7 +63,7 @@ function useSpotlight(close: () => void, inputRef: React.RefObject<HTMLTextAreaE
       ? top.title.slice(query.length)
       : null
   // Nothing matches: Enter hands the query to the assistant ("Ask Me", the Dock's Siri)
-  const ask = !current && !!q && results.length === 0
+  const ask = ASK_ME_LIVE && !current && !!q && results.length === 0
 
   function onChange(value: string) {
     const next = value.replace(/\n/g, " ")

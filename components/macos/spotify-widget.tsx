@@ -13,6 +13,10 @@ type Track = {
 // ponytail: per-instance cache, so each cold start mints its own token; fine at portfolio traffic
 let token: { value: string; expires: number } | null = null
 
+// Without credentials the widget could only ever say "Not Playing", so the page leaves it out until they're set
+const spotifyConnected = () =>
+  Boolean(process.env.SPOTIFY_CLIENT_ID && process.env.SPOTIFY_CLIENT_SECRET && process.env.SPOTIFY_REFRESH_TOKEN)
+
 async function getAccessToken() {
   const {
     SPOTIFY_CLIENT_ID: id,
@@ -194,4 +198,4 @@ function Equalizer() {
   )
 }
 
-export { SpotifyWidget }
+export { SpotifyWidget, spotifyConnected }

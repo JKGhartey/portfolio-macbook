@@ -90,6 +90,15 @@ function finish(tour: Tour, stop: Stop): { tour: Tour; banner: BannerId | null }
 
 const end = (tour: Tour): Tour => ({ ...tour, ended: true })
 
+// Messages in the Dock picks the trail up again, even after Later: the banner after the last stop finished (done
+// stops skipped, as on the trail), or hello if nothing's finished or that banner can't show yet
+function replay(tour: Tour): { tour: Tour; banner: BannerId | null } {
+  const fresh = { ...tour, ended: false, shown: [] }
+  const last = tour.done.at(-1)
+  const r = last ? offer(fresh, NEXT[last]) : { tour: fresh, banner: null }
+  return r.banner ? r : offer(fresh, "hello")
+}
+
 const APP_STOPS: Record<string, Stop> = { about: "about", resume: "resume", projects: "projects", notes: "ai" }
 
 // Which stop a window is: About, the Renmo story's Read Me, a Projects window, or Notes (it opens on the AI note)
@@ -156,5 +165,5 @@ function saveTour(storage: Pick<Storage, "setItem"> | undefined, tour: Tour) {
   } catch {}
 }
 
-export { BANNERS, bannerOf, counts, end, finish, firstVisit, loadTour, markVisited, nearBottom, offer, saveTour, START, stopOf }
+export { BANNERS, bannerOf, counts, end, finish, firstVisit, loadTour, markVisited, nearBottom, offer, replay, saveTour, START, stopOf }
 export type { Action, Banner, BannerId, Stop, Target, Tour }

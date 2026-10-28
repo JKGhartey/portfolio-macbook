@@ -3,14 +3,16 @@
 import * as React from "react"
 import Image from "next/image"
 
+import { CalendarTile } from "@/components/macos/dock/calendar-tile"
 import type { App } from "@/lib/apps"
 import { cn } from "@/lib/utils"
 
 // Only these open, as on the Mac; every other icon just answers the press (the owner's decision)
 const OPENS = new Set(["projects", "settings", "about", "contacts", "resume", "contact", "notes", "terminal", "cursor", "assistant", "calendar"])
 
-// iOS names for the Mac's apps: Projects is Finder there, Files here
-const iosTitle = (app: App) => ({ projects: "Files", settings: "Settings" })[app.id] ?? app.title
+// iOS names for the Mac's apps. Projects keeps its name (it holds the case studies, and "Files" hid them) though
+// it looks and behaves like iOS Files
+const iosTitle = (app: App) => ({ settings: "Settings" })[app.id] ?? app.title
 
 // A home-screen icon. The art is the Mac's (DESIGN.md §10); Files gets a white tile behind the folder, like iOS
 function AppIcon({
@@ -42,6 +44,9 @@ function AppIcon({
               <Image src="/icons/Folder.png" alt="" fill sizes={`${size}px`} draggable={false} className="object-cover object-top" />
             </span>
           </span>
+        ) : app.id === "calendar" ? (
+          // Today's date, as the Mac's Dock draws it, not the static icon art
+          <CalendarTile className="absolute inset-0 size-full" />
         ) : app.image ? (
           // Figma exports with blank space under the art: show only the top square
           <Image src={app.image} alt="" fill sizes={`${size}px`} draggable={false} className="object-cover object-top" />

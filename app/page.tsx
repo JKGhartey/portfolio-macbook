@@ -3,7 +3,7 @@ import { Suspense } from "react"
 import { HomeScreen } from "@/components/ios/home-screen"
 import { ClockWidget } from "@/components/macos/clock-widget"
 import { Desktop } from "@/components/macos/desktop/desktop"
-import { SpotifyWidget } from "@/components/macos/spotify-widget"
+import { SpotifyWidget, spotifyConnected } from "@/components/macos/spotify-widget"
 import { WeatherWidget } from "@/components/macos/weather-widget"
 
 // Holds a streaming widget's place on the phone and tablet home screens, so the icons don't jump when it lands
@@ -19,9 +19,11 @@ export default function Page() {
           <WeatherWidget />
         </Suspense>
         <ClockWidget />
-        <Suspense fallback={null}>
-          <SpotifyWidget />
-        </Suspense>
+        {spotifyConnected() && (
+          <Suspense fallback={null}>
+            <SpotifyWidget />
+          </Suspense>
+        )}
       </div>
       <Desktop />
       {/* iPhone and iPad (DESIGN.md §7). The same widgets, rendered again for its own layout; the forecast fetch is shared */}
@@ -33,11 +35,11 @@ export default function Page() {
             </Suspense>
           ),
           clock: <ClockWidget />,
-          spotify: (
+          spotify: spotifyConnected() ? (
             <Suspense fallback={placeholder}>
               <SpotifyWidget />
             </Suspense>
-          ),
+          ) : null,
         }}
       />
     </main>
