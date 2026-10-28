@@ -6,13 +6,13 @@ import { useReducedMotion } from "motion/react"
 
 import { WRITE_UPS } from "@/components/case-study/content"
 import { SummaryCard } from "@/components/case-study/summary-card"
-import type { CaseStudy } from "@/lib/case-studies"
+import type { CaseStudy, SideProject } from "@/lib/case-studies"
 import { outline, parseMarkdown, type Block, type Inline } from "@/lib/markdown"
 import { cn } from "@/lib/utils"
 
 // A case study's Read Me: title, summary card, then the full write-up, with a contents sidebar like a long document.
-// `compact` (phones) drops the sidebar. Sections are found by data-section, not id, so two open Read Mes can't clash
-function ReadMe({ study, compact }: { study: CaseStudy; compact?: boolean }) {
+// A side project's is its name and its shorter write-up. `compact` (phones) drops the sidebar. Sections are found by data-section, not id, so two open Read Mes can't clash
+function ReadMe({ study, compact }: { study: CaseStudy | SideProject; compact?: boolean }) {
   const reduceMotion = useReducedMotion()
   const scrollRef = React.useRef<HTMLDivElement>(null)
   const blocks = React.useMemo(() => parseMarkdown(WRITE_UPS[study.slug]), [study.slug])
@@ -66,11 +66,13 @@ function ReadMe({ study, compact }: { study: CaseStudy; compact?: boolean }) {
       <div ref={scrollRef} className="relative min-w-0 flex-1 overflow-y-auto bg-white dark:bg-[#1e1e1e]">
         <article className={cn("mx-auto max-w-[680px] pb-16 text-[0.9375rem] leading-relaxed", compact ? "px-5 pt-4" : "px-10 pt-8")}>
           <h1 data-section="summary" className="scroll-mt-6 text-[1.75rem] leading-tight font-bold">
-            {study.title}
+            {"title" in study ? study.title : study.name}
           </h1>
-          <div className="mt-4">
-            <SummaryCard study={study} />
-          </div>
+          {"summary" in study && (
+            <div className="mt-4">
+              <SummaryCard study={study} />
+            </div>
+          )}
           {blocks.map((block, i) => (
             <BlockView key={i} block={block} />
           ))}

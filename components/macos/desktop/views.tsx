@@ -14,7 +14,8 @@ import { Terminal } from "@/components/apps/terminal"
 import { placeLabel } from "@/components/macos/finder"
 import type { FinderData } from "@/components/macos/use-finder"
 import type { WindowState } from "@/components/macos/window"
-import { caseStudy, docTitle, project, type Doc } from "@/lib/case-studies"
+import { START_PAGE } from "@/lib/browser-tabs"
+import { docTitle, entryOf, project, type Doc } from "@/lib/case-studies"
 import type { Frame } from "@/lib/window-session"
 
 const FINDER = "projects"
@@ -61,8 +62,8 @@ type Win = {
 const restorable = (w: Win) =>
   w.doc
     ? w.doc.kind === "web"
-      ? (w.doc.tabs ?? [w.doc.slug]).every((slug) => project(slug))
-      : !!caseStudy(w.doc.slug)
+      ? (w.doc.tabs ?? [w.doc.slug]).every((slug) => slug === START_PAGE || project(slug))
+      : !!entryOf(w.doc.slug)
     : w.app === FINDER || w.app === SETTINGS || !!VIEWS[w.app]
 
 const titleOf = (w: Win) =>

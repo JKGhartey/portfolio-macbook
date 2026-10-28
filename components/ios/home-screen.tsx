@@ -17,6 +17,7 @@ import { AppIcon, iosTitle, OPENS } from "@/components/ios/app-icon"
 import { AppView } from "@/components/ios/app-view"
 import { ControlCenter } from "@/components/ios/control-center"
 import { FilesApp } from "@/components/ios/files-app"
+import { LinksApp } from "@/components/ios/links-app"
 import { Screen } from "@/components/ios/nav"
 import { Search } from "@/components/ios/search"
 import { SettingsApp } from "@/components/ios/settings-app"
@@ -318,6 +319,8 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
             <FilesApp split={ipad} initial={open.doc} />
           ) : open.id === "settings" ? (
             <SettingsApp split={ipad} />
+          ) : open.id === "links" ? (
+            <LinksApp />
           ) : open.id === "about" || open.id === "contacts" ? (
             <Screen title={iosTitle(appById(open.id))}>{open.id === "about" ? <About /> : <Contacts />}</Screen>
           ) : (

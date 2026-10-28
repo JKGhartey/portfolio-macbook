@@ -12,7 +12,7 @@ const ITEMS: Item[] = [
     comment: s.comment,
     slug: s.slug,
   })),
-  ...SIDE_PROJECTS.map((p): Item => ({ name: p.name, kind: "side", tags: p.tags, href: p.site.url, slug: p.slug })),
+  ...SIDE_PROJECTS.map((p): Item => ({ name: p.name, kind: "side", tags: p.tags, href: p.site.url, comment: p.comment, slug: p.slug })),
 ]
 
 // What Share / Copy Link hands out when no project is selected

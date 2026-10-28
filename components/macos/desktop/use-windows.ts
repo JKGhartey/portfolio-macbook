@@ -2,7 +2,8 @@ import * as React from "react"
 
 import { finderState, newFinder } from "@/components/macos/use-finder"
 import { appById, openLink } from "@/lib/apps"
-import { docKey, openTab, type Doc } from "@/lib/case-studies"
+import { openTab, START_PAGE } from "@/lib/browser-tabs"
+import { docKey, type Doc } from "@/lib/case-studies"
 import { MACOS_SHELL } from "@/lib/shortcut"
 import { freshSession, loadWindows, saveWindows } from "@/lib/window-session"
 
@@ -168,8 +169,27 @@ function useWindows() {
       return
     }
     const mine = windows.filter((w) => w.app === app)
-    // Links has windows only once a case study's site is opened; with none there's nothing to show
-    if (app !== FINDER && app !== SETTINGS && !VIEWS[app] && !(app === "links" && mine.length)) {
+    // Links with no windows opens on its Start Page, which leads to the sites and their stories
+    if (app === "links" && !mine.length) {
+      openDoc({ kind: "web", slug: START_PAGE })
+      return
+    }
+    // Trash is the Bin in Finder, as on macOS: an open Bin window comes forward, otherwise a new one opens
+    if (app === "trash") {
+      const bin = windows.findLast(
+        (w) =>
+          w.app === FINDER &&
+          !w.doc &&
+          w.finder.nav.stack[w.finder.nav.index] === "bin"
+      )
+      if (bin) {
+        focus(bin.id)
+      } else {
+        openWindow(FINDER, "bin")
+      }
+      return
+    }
+    if (app !== FINDER && app !== SETTINGS && app !== "links" && !VIEWS[app]) {
       return
     }
     unhide(app)

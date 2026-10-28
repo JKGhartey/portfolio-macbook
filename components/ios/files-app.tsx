@@ -12,6 +12,7 @@ import { List, ListRow, Navigation, Screen } from "@/components/ios/nav"
 import { FAVOURITES, groupItems, ITEMS, TAGS, TOP, type Item, type Place } from "@/components/macos/finder"
 import {
   caseStudy,
+  entryOf,
   docKey,
   docTitle,
   filesOf,
@@ -160,7 +161,7 @@ function FilesApp({ split, initial }: { split: boolean; initial?: Doc }) {
     )
   })
 
-  const study = doc && caseStudy(doc.slug)!
+  const study = doc && entryOf(doc.slug)!
   const fileScreen = study && doc && (
     <Screen fill title={FILE_TITLES[doc.kind] ?? docTitle(doc)} back={folderLabel(folders.at(-1)!)!} onBack={() => setDoc(null)}>
       <FileView doc={doc} split={split} onDoc={setDoc} />
@@ -183,12 +184,12 @@ function FilesApp({ split, initial }: { split: boolean; initial?: Doc }) {
 }
 
 function FileView({ doc, split, onDoc }: { doc: Doc; split: boolean; onDoc: (doc: Doc) => void }) {
-  const study = caseStudy(doc.slug)!
+  const study = entryOf(doc.slug)!
   switch (doc.kind) {
     case "readme":
       return <ReadMe study={study} compact={!split} />
     case "team":
-      return <Team study={study} member={doc.member} />
+      return <Team study={caseStudy(doc.slug)!} member={doc.member} />
     case "images":
       return <ImageViewer study={study} index={doc.image ?? 0} active onIndex={(image) => onDoc({ ...doc, image })} />
     case "web":

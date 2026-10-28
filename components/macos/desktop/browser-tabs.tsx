@@ -1,18 +1,32 @@
-import { X } from "lucide-react"
+import { Plus, X } from "lucide-react"
 
 import { Browser } from "@/components/case-study/browser"
-import { closeTab, project, type Doc } from "@/lib/case-studies"
+import { StartPage } from "@/components/case-study/start-page"
+import { closeTab, openTab, START_PAGE } from "@/lib/browser-tabs"
+import { project, type Doc } from "@/lib/case-studies"
 import { cn } from "@/lib/utils"
 
-// Safari's tab bar, always showing. Every tab stays mounted, so switching back doesn't reload it.
-// `onDoc(null)` closes the window (the last tab)
-function BrowserTabs({ doc, active, onDoc }: { doc: Doc; active: boolean; onDoc: (doc: Doc | null) => void }) {
+const tabLabel = (slug: string) => (slug === START_PAGE ? "Start Page" : project(slug)!.site.title)
+
+// Safari's tab bar, always showing, with + for a new Start Page. Every tab stays mounted, so switching back doesn't
+// reload it. `onDoc(null)` closes the window (the last tab); `onOpenFile` opens a story from the Start Page
+function BrowserTabs({
+  doc,
+  active,
+  onDoc,
+  onOpenFile,
+}: {
+  doc: Doc
+  active: boolean
+  onDoc: (doc: Doc | null) => void
+  onOpenFile: (doc: Doc) => void
+}) {
   const tabs = doc.tabs ?? [doc.slug]
   return (
     <div className="flex h-full flex-col">
       <div role="tablist" className="flex shrink-0 gap-1 border-b border-black/[0.07] px-2 py-1.5 dark:border-white/10">
         {tabs.map((slug) => {
-          const label = project(slug)!.site.title
+          const label = tabLabel(slug)
           const selected = slug === doc.slug
           return (
             <div
@@ -42,11 +56,25 @@ function BrowserTabs({ doc, active, onDoc }: { doc: Doc; active: boolean; onDoc:
             </div>
           )
         })}
+        <button
+          type="button"
+          aria-label="New tab"
+          onClick={() => onDoc(openTab(doc, START_PAGE))}
+          className="flex size-7 shrink-0 items-center justify-center rounded-md text-neutral-500 outline-none hover:bg-black/[0.04] focus-visible:ring-2 focus-visible:ring-primary/60 dark:text-neutral-400 dark:hover:bg-white/[0.06]"
+        >
+          <Plus aria-hidden className="size-4" />
+        </button>
       </div>
       <div className="relative min-h-0 flex-1">
         {tabs.map((slug) => (
           <div key={slug} hidden={slug !== doc.slug} className="absolute inset-0">
-            <Browser project={project(slug)!} active={active} />
+            {slug === START_PAGE ? (
+              <div className="h-full overflow-y-auto bg-white px-10 pt-9 pb-10 dark:bg-[#1e1e1e]">
+                <StartPage onSite={(site) => onDoc(openTab(doc, site))} onStory={(story) => onOpenFile({ kind: "readme", slug: story })} />
+              </div>
+            ) : (
+              <Browser project={project(slug)!} active={active} />
+            )}
           </div>
         ))}
       </div>

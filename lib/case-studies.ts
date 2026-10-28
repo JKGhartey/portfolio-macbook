@@ -1,9 +1,10 @@
 // The case studies in Projects: each is a folder holding Read Me, a Screenshots and a Team subfolder, and a site
 // link. Files open in their own windows. Prose lives in content/case-studies/<slug>.md; this is the structured part.
 // Copied from ~/Projects/portfolio-3 (constants/work.ts).
-// Side projects are folders too, holding only their site link for now. A group (Renmo) is a folder of case studies
+// Side projects are folders too: their site link, plus a short Read Me (content/projects/<slug>.md) and Screenshots
+// when they have them. A group (Renmo) is a folder of case studies
 
-type Slug = "papermap" | "renmo-flow" | "renmo-client" | "renmo-super-admin" | "beyondh1b" | "balliq"
+type Slug = "papermap" | "renmo-flow" | "renmo-client" | "renmo-super-admin" | "balliq"
 type TeamMember = { initials: string; name: string; role: string; me?: true }
 type Screenshot = { file: string; src: string } // file: the name shown in Projects
 // embeddable: false when the site forbids framing (CSP frame-ancestors / X-Frame-Options) or is down, checked 2026-10-26.
@@ -23,7 +24,15 @@ type CaseStudy = {
   screenshots: Screenshot[]
   site?: Site // internal tools have none
 }
-type SideProject = { slug: string; name: string; tags: string[]; site: Site }
+type SideProject = {
+  slug: string
+  name: string
+  tags: string[]
+  site: Site
+  comment?: string // List view's Comments column
+  readme?: true // has a write-up in content/projects/<slug>.md (components/case-study/content.ts)
+  screenshots?: Screenshot[]
+}
 type Group = { slug: string; name: string; tags: string[]; comment: string; studies: Slug[] }
 type DocKind = "readme" | "team" | "images" | "web"
 // image: index into screenshots; member: index into team (the person highlighted); tabs: a browser window's open
@@ -175,28 +184,6 @@ const CASE_STUDIES: CaseStudy[] = [
     ]),
   },
   {
-    slug: "beyondh1b",
-    name: "BeyondH1B",
-    title: "Designing and building the entire admin frontend for an AI-powered U.S. visa assessment platform",
-    tags: ["B2B SaaS", "LegalTech"],
-    comment: "Admin frontend for AI visa assessments · 2025–now",
-    summary: {
-      text: "BeyondH1B helps immigration law firms and companies assess U.S. visa eligibility with AI. I led the admin frontend: the architecture, the design system and every major feature.",
-      outcomes: ["Full assessment lifecycle, intake to AI-scored results", "56-component design system, zero CSS duplication", "Real-time assessment progress, no page refreshes"],
-    },
-    role: "Frontend Engineer",
-    timeline: "2025 to Present",
-    team: [
-      me("Frontend Engineer"),
-      { initials: "JL", name: "Jeremiah Longmantey", role: "Frontend Engineer" },
-      { initials: "SN", name: "Simeon Nortey", role: "Sr. Frontend Engineer" },
-      { initials: "PO", name: "Paa Kwesi Oppong", role: "Sr. Backend Engineer" },
-    ],
-    screenshots: shots("beyondh1b", ["beyondh1b-cover.png", "hero.png", "about-page.png", "assesment.png", "documents.png"]),
-    // Deployment disabled (HTTP 402) on 2026-10-26: show the screenshot until it's back, then set embeddable
-    site: site("https://beyondh1b.com", null, false, "/case-studies/beyondh1b/hero.png"),
-  },
-  {
     slug: "balliq",
     name: "BalliQ",
     title: "Building a football trivia game for iOS and Android, and the site that launched it",
@@ -233,6 +220,16 @@ const CASE_STUDIES: CaseStudy[] = [
 
 // "can't be shown here" page with a way out
 const SIDE_PROJECTS: SideProject[] = [
+  {
+    slug: "beyondh1b",
+    name: "BeyondH1B",
+    tags: ["B2B SaaS", "LegalTech"],
+    comment: "Admin frontend for AI visa assessments · 2025–now",
+    readme: true,
+    screenshots: shots("beyondh1b", ["beyondh1b-cover.png", "hero.png", "about-page.png", "assesment.png", "documents.png"]),
+    // Deployment disabled (HTTP 402) on 2026-10-26: show the screenshot until it's back, then set embeddable
+    site: site("https://beyondh1b.com", null, false, "/case-studies/beyondh1b/hero.png"),
+  },
   { slug: "aviris-ui", name: "Aviris UI", tags: ["React", "TypeScript"], site: site("https://aviris-ui.vercel.app", "Aviris", true) },
   { slug: "quube", name: "Quube Landing Page", tags: ["Next.js", "Landing Page"], site: site("https://www.quube.tech", "We Turn Imagination Into Working Software | Quube", true) },
   { slug: "revita", name: "Revita Shop", tags: ["React", "E-commerce"], site: site("https://revita-plum.vercel.app", "Revita - Fresh & Natural Juices", true) },
@@ -254,6 +251,8 @@ const GROUPS: Group[] = [
 ]
 
 const caseStudy = (slug: string) => CASE_STUDIES.find((s) => s.slug === slug)
+// The case study or side project a Read Me or screenshot belongs to
+const entryOf = (slug: string): CaseStudy | SideProject | undefined => caseStudy(slug) ?? SIDE_PROJECTS.find((p) => p.slug === slug)
 const groupOf = (slug: string) => GROUPS.find((g) => g.studies.includes(slug as Slug))
 // What a project folder holds: a group, a case study or a side project
 const folderProject = (slug: string): Group | CaseStudy | SideProject | undefined =>
@@ -280,8 +279,9 @@ const folderId = (slug: string, sub?: Sub) =>
 function folderOf(placeId: string): { slug: string; sub: Sub | null } | null {
   const [, kind, name, sub] = placeId.match(/^(case|side):([^/]+)(?:\/(.+))?$/) ?? []
   const found = kind === "case" ? (GROUPS.find((g) => g.slug === name) ?? caseStudy(name)) : SIDE_PROJECTS.find((p) => p.slug === name)
-  // Only case studies have subfolders
-  if (!found || (sub !== undefined && !("screenshots" in found && sub in SUBS))) {
+  // Screenshots only where there are some; Team only for case studies
+  const hasSub = sub === "screenshots" ? !!found && "screenshots" in found && !!found.screenshots?.length : sub === "team" && !!found && "team" in found
+  if (!found || (sub !== undefined && !hasSub)) {
     return null
   }
   return { slug: found.slug, sub: (sub as Sub | undefined) ?? null }
@@ -300,11 +300,9 @@ function filesOf(study: Group | CaseStudy | SideProject, sub: Sub | null = null)
     return study.studies.map((s) => ({ name: caseStudy(s)!.name, kind: "folder", folder: folderId(s) }))
   }
   const link: CaseFile[] = study.site ? [{ name: study.site.label, kind: "web", doc: { kind: "web", slug } }] : []
-  if (!("screenshots" in study)) {
-    return link
-  }
+  const isCase = "team" in study
   if (sub === "screenshots") {
-    return study.screenshots.map((s, image) => ({
+    return (study.screenshots ?? []).map((s, image) => ({
       name: s.file,
       kind: "image",
       thumb: s.src,
@@ -312,12 +310,12 @@ function filesOf(study: Group | CaseStudy | SideProject, sub: Sub | null = null)
     }))
   }
   if (sub === "team") {
-    return study.team.map((m, member) => ({ name: m.name, kind: "contact", doc: { kind: "team", slug, member } }))
+    return !isCase ? [] : study.team.map((m, member) => ({ name: m.name, kind: "contact", doc: { kind: "team", slug, member } }))
   }
   return [
-    { name: "Read Me", kind: "readme", doc: { kind: "readme", slug } },
-    { name: SUBS.screenshots, kind: "folder", folder: folderId(slug, "screenshots") },
-    { name: SUBS.team, kind: "folder", folder: folderId(slug, "team") },
+    ...(isCase || study.readme ? [{ name: "Read Me", kind: "readme", doc: { kind: "readme", slug } } as const] : []),
+    ...(study.screenshots?.length ? [{ name: SUBS.screenshots, kind: "folder", folder: folderId(slug, "screenshots") } as const] : []),
+    ...(isCase ? [{ name: SUBS.team, kind: "folder", folder: folderId(slug, "team") } as const] : []),
     ...link,
   ]
 }
@@ -327,37 +325,18 @@ function filesOf(study: Group | CaseStudy | SideProject, sub: Sub | null = null)
 // as tabs
 const docKey = (doc: Doc) => (doc.kind === "web" ? "web" : `${doc.kind}:${doc.slug}`)
 
-// The browser window after opening a site: a new tab at the end, or its existing tab brought to the front
-const openTab = (browser: Doc | undefined, slug: string): Doc => {
-  const tabs = browser?.tabs ?? []
-  return { kind: "web", slug, tabs: tabs.includes(slug) ? tabs : [...tabs, slug] }
-}
-
-// After closing a tab: the front tab stays, unless it was the one closed; then the tab to its right comes forward
-// (or its left, at the end), like Safari. Null when the last tab closes the window
-function closeTab(browser: Doc, slug: string): Doc | null {
-  const tabs = browser.tabs ?? [browser.slug]
-  const rest = tabs.filter((t) => t !== slug)
-  if (!rest.length) {
-    return null
-  }
-  const at = tabs.indexOf(slug)
-  const front = browser.slug === slug ? rest[Math.min(at, rest.length - 1)] : browser.slug
-  return { kind: "web", slug: front, tabs: rest }
-}
-
 function docTitle(doc: Doc) {
   if (doc.kind === "web") {
-    return project(doc.slug)!.site.label
+    return project(doc.slug)?.site.label ?? "Start Page" // the Start Page is the one tab without a project
   }
-  const study = caseStudy(doc.slug)!
+  const study = entryOf(doc.slug)!
   switch (doc.kind) {
     case "readme":
       return `${study.name} — Read Me`
     case "team":
       return `${study.name} — Team`
     case "images":
-      return study.screenshots[doc.image ?? 0].file
+      return study.screenshots![doc.image ?? 0].file
   }
 }
 
@@ -368,16 +347,15 @@ export {
   CASE_FOLDERS,
   CASE_STUDIES,
   caseStudy,
-  closeTab,
   docKey,
   docTitle,
+  entryOf,
   filesOf,
   folderId,
   folderLabel,
   folderOf,
   folderProject,
   groupOf,
-  openTab,
   project,
   SIDE_PROJECTS,
   slugOf,

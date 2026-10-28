@@ -3,7 +3,7 @@
 import * as React from "react"
 import Image from "next/image"
 
-import { stepImage, type CaseStudy } from "@/lib/case-studies"
+import { stepImage, type CaseStudy, type SideProject } from "@/lib/case-studies"
 import { cn } from "@/lib/utils"
 
 // A folder's screenshots in one viewer: thumbnails down the side, the current one large. Arrow keys step through
@@ -14,12 +14,12 @@ function ImageViewer({
   onIndex,
   active,
 }: {
-  study: CaseStudy
+  study: CaseStudy | SideProject
   index: number
   onIndex: (index: number) => void
   active: boolean
 }) {
-  const shots = study.screenshots
+  const shots = study.screenshots ?? []
   const shot = shots[index] ?? shots[0]
 
   React.useEffect(() => {

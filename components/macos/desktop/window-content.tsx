@@ -5,7 +5,7 @@ import { DocWindow } from "@/components/macos/doc-window"
 import { Finder } from "@/components/macos/finder"
 import { SettingsApp } from "@/components/macos/settings"
 import type { FinderState } from "@/components/macos/use-finder"
-import { caseStudy, type Doc } from "@/lib/case-studies"
+import { caseStudy, entryOf, type Doc } from "@/lib/case-studies"
 
 import { BrowserTabs } from "./browser-tabs"
 import { SETTINGS, titleOf, VIEWS, type Win } from "./views"
@@ -30,7 +30,7 @@ function WindowContent({
   if (w.doc) {
     return (
       <DocWindow kind={w.doc.kind} title={titleOf(w)}>
-        <DocView doc={w.doc} active={active} onDoc={onDoc} />
+        <DocView doc={w.doc} active={active} onDoc={onDoc} onOpenFile={onOpenFile} />
       </DocWindow>
     )
   }
@@ -51,16 +51,26 @@ function WindowContent({
   return <Finder state={finder} onOpenFile={onOpenFile} onOpenApp={onOpenApp} />
 }
 
-function DocView({ doc, active, onDoc }: { doc: Doc; active: boolean; onDoc: (doc: Doc | null) => void }) {
+function DocView({
+  doc,
+  active,
+  onDoc,
+  onOpenFile,
+}: {
+  doc: Doc
+  active: boolean
+  onDoc: (doc: Doc | null) => void
+  onOpenFile: (doc: Doc) => void
+}) {
   if (doc.kind === "web") {
-    return <BrowserTabs doc={doc} active={active} onDoc={onDoc} />
+    return <BrowserTabs doc={doc} active={active} onDoc={onDoc} onOpenFile={onOpenFile} />
   }
-  const study = caseStudy(doc.slug)!
+  const study = entryOf(doc.slug)!
   switch (doc.kind) {
     case "readme":
       return <ReadMe study={study} />
     case "team":
-      return <Team study={study} member={doc.member} />
+      return <Team study={caseStudy(doc.slug)!} member={doc.member} />
     case "images":
       return <ImageViewer study={study} index={doc.image ?? 0} active={active} onIndex={(image) => onDoc({ ...doc, image })} />
   }
