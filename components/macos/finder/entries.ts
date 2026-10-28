@@ -12,7 +12,8 @@ const FILE_ICONS: Record<CaseFile["kind"], { icon: string; kind: string }> = {
 }
 
 // One thing shown in the window: a project (in a place), a file (inside a case-study folder) or an app's document
-// (the Resume place's Resume.pdf), which opens that app's window
+// (the Resume place's documents), which opens that app's window, or a web link (LinkedIn, GitHub), which opens a
+// browser tab: those sites can't be framed in the Mac's own browser
 type Entry = {
   name: string
   icon: string
@@ -22,6 +23,7 @@ type Entry = {
   item?: Item
   file?: CaseFile
   app?: string
+  href?: string
 }
 
 const itemEntry = (item: Item): Entry => ({

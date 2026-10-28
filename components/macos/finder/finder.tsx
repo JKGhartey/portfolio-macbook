@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import type { FinderState } from "@/components/macos/use-finder"
+import { openLink } from "@/lib/apps"
 import { filesOf, folderId, folderLabel, folderOf, folderProject, groupOf, type Doc } from "@/lib/case-studies"
 import { cn } from "@/lib/utils"
 
@@ -84,6 +85,8 @@ function Finder({
       onOpenFile(entry.file.doc)
     } else if (entry.app) {
       onOpenApp(entry.app)
+    } else if (entry.href) {
+      openLink(entry.href)
     } else if (entry.item) {
       go(folderId(entry.item.slug))
     }

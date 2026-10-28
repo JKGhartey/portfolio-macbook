@@ -22,10 +22,12 @@ const PROFILE = {
     "Architecture & UX": "Component libraries and design systems, state management, workflow and form design, Figma-to-code, accessibility",
     "Integration & quality": "REST APIs, authentication (JWT, OAuth), Jest, React Testing Library, Playwright, Git, GitHub Actions CI/CD, code review",
   },
-  // From the CV, latest first, for Terminal's `experience`
+  // From LinkedIn, latest first, for Terminal's `experience`. The full history is content/resume/experience.md
   experience: [
-    { role: "Tech Lead", company: "Renmo Homes", period: "Mar 2025 – now" },
-    { role: "Frontend Developer", company: "PapermapAI", period: "Oct 2024 – now" },
+    { role: "Technical Lead", company: "RenMo, Inc.", period: "Jul 2025 – now" },
+    { role: "Full Stack Engineer", company: "RenMo, Inc.", period: "Mar 2025 – Jul 2025" },
+    { role: "Frontend Engineer", company: "Papermap", period: "Jan 2025 – now" },
+    { role: "Frontend Developer", company: "Symliq Developers", period: "Jan 2024 – Aug 2025" },
     { role: "Frontend Engineer, Gen AI", company: "Katterodt LLC", period: "May 2022 – Mar 2025" },
   ],
   // draft: owner to rewrite. Start Here on the desktop and the tour's first stop. Terminal's whoami prints the first

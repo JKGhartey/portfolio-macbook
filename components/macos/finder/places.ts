@@ -1,7 +1,9 @@
 import type * as React from "react"
 import { Briefcase, Clock, FileText, FolderOpen, Laptop, Trash2 } from "lucide-react"
 
+import { RESUME_DOCS } from "@/components/apps/resume-docs"
 import { folderLabel } from "@/lib/case-studies"
+import { PROFILE } from "@/lib/profile"
 
 import { AllTagsIcon } from "./all-tags-icon"
 import type { Entry } from "./entries"
@@ -28,7 +30,17 @@ const FAVOURITES: Place[] = [
     id: "resume",
     label: "Resume",
     icon: FileText,
-    entries: [{ name: "Resume.pdf", icon: "/icons/Preview.png", kind: "PDF document", app: "resume" }],
+    entries: [
+      { name: "Resume.pdf", icon: "/icons/Preview.png", kind: "PDF document", app: "resume" },
+      ...RESUME_DOCS.map((d) => ({ name: d.name, icon: "/icons/Document.png", kind: "Document", app: d.id })),
+      ...PROFILE.links.map((l) => ({
+        name: l.label,
+        icon: "/icons/Web Link.png",
+        kind: "Web Link",
+        comment: l.url.replace(/^https:\/\//, ""),
+        href: l.url,
+      })),
+    ],
   },
 ]
 const LOCATIONS: Place[] = [
