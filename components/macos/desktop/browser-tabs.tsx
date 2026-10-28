@@ -12,7 +12,7 @@ function BrowserTabs({ doc, active, onDoc }: { doc: Doc; active: boolean; onDoc:
     <div className="flex h-full flex-col">
       <div role="tablist" className="flex shrink-0 gap-1 border-b border-black/[0.07] px-2 py-1.5 dark:border-white/10">
         {tabs.map((slug) => {
-          const label = project(slug)!.site.label
+          const label = project(slug)!.site.title
           const selected = slug === doc.slug
           return (
             <div

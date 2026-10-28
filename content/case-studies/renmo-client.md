@@ -26,7 +26,9 @@ The decision I kept coming back to was **progressive disclosure over completenes
 
 Instead, each flow surfaces only what's relevant to the current step. Requirements are revealed in context, not as a preamble. Ineligibility is caught early with clear explanations: a user who earns below the GHS 1,500 minimum finds out at the income step, not after uploading three documents. Progress indicators show how far along the user is without showing how far they still have to go.
 
-The other deliberate call was **localization into Twi**. Ghana has a high smartphone penetration but significant variation in comfort with English in formal financial contexts. Supporting Twi via next-intl wasn't a nice-to-have. It was a direct response to who the product is actually for. A user completing a rent application in their first language is more likely to trust what they're signing up for.
+![Pre-qualification turning down a GHS 1,000 income before any documents are asked for](/case-studies/renmo/client-income-rejection.png)
+
+The other deliberate call was **localization into Twi** with next-intl. Many people in Ghana are more at home in Twi than in formal, financial English, and someone who understands what they're agreeing to is more likely to finish. I built the landlord and agent dashboards in the same app with Twi from the start: listings, verification, payments, leads and referrals all switch language from one setting. The tenant flows are catching up. Today they translate the navigation and actions, and the form labels are next.
 
 > The hardest part of fintech UX isn't the forms. It's convincing someone the forms are worth filling out. Language and pacing are how you do that.
 

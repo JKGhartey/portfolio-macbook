@@ -4,6 +4,7 @@ import { Briefcase, Clock, FileText, FolderOpen, Laptop, Trash2 } from "lucide-r
 import { folderLabel } from "@/lib/case-studies"
 
 import { AllTagsIcon } from "./all-tags-icon"
+import type { Entry } from "./entries"
 import { TAG_COLORS, tagsOf, type Item } from "./items"
 
 type SidebarIcon = React.ComponentType<{ className?: string; strokeWidth?: number }>
@@ -16,13 +17,19 @@ type Place = {
   muted?: boolean // grey icon, as Finder draws Locations (Favourites are accent blue)
   dot?: string
   filter?: (item: Item) => boolean
+  entries?: Entry[] // a place that holds files, not projects
 }
 
 const TOP: Place[] = [{ id: "recents", label: "Recents", icon: Clock, filter: () => true }]
 const FAVOURITES: Place[] = [
   { id: "case", label: "Case Studies", icon: Briefcase, filter: (i) => i.kind === "case" },
   { id: "side", label: "Side Projects", icon: FolderOpen, filter: (i) => i.kind === "side" },
-  { id: "resume", label: "Resume", icon: FileText },
+  {
+    id: "resume",
+    label: "Resume",
+    icon: FileText,
+    entries: [{ name: "Resume.pdf", icon: "/icons/Preview.png", kind: "PDF document", app: "resume" }],
+  },
 ]
 const LOCATIONS: Place[] = [
   { id: "mac", label: "Jerome's MacBook", icon: Laptop, muted: true },

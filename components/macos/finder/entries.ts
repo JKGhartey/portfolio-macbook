@@ -11,7 +11,8 @@ const FILE_ICONS: Record<CaseFile["kind"], { icon: string; kind: string }> = {
   web: { icon: "/icons/Web Link.png", kind: "Web Link" },
 }
 
-// One thing shown in the window: a project (in a place) or a file (inside a case-study folder)
+// One thing shown in the window: a project (in a place), a file (inside a case-study folder) or an app's document
+// (the Resume place's Resume.pdf), which opens that app's window
 type Entry = {
   name: string
   icon: string
@@ -20,6 +21,7 @@ type Entry = {
   comment?: string
   item?: Item
   file?: CaseFile
+  app?: string
 }
 
 const itemEntry = (item: Item): Entry => ({

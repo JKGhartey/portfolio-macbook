@@ -16,7 +16,15 @@ import { Sidebar } from "./sidebar"
 import { Toolbar } from "./toolbar"
 
 // State comes from this window's entry in Desktop (use-finder.ts), shared with the menu bar
-function Finder({ state, onOpenFile }: { state: FinderState; onOpenFile: (doc: Doc) => void }) {
+function Finder({
+  state,
+  onOpenFile,
+  onOpenApp,
+}: {
+  state: FinderState
+  onOpenFile: (doc: Doc) => void
+  onOpenApp: (app: string) => void
+}) {
   const { placeId, selected, view, grouping, query, go, select: setSelected } = state
   const [hud, setHud] = React.useState<string | null>(null)
 
@@ -48,7 +56,9 @@ function Finder({ state, onOpenFile }: { state: FinderState; onOpenFile: (doc: D
               .map(fileEntry),
           },
         ]
-      : groupItems(items, grouping).map((g) => ({ ...g, entries: g.items.map(itemEntry) }))
+      : place.entries
+        ? [{ key: "files", title: null, entries: place.entries.filter((e) => !q || e.name.toLowerCase().includes(q)) }]
+        : groupItems(items, grouping).map((g) => ({ ...g, entries: g.items.map(itemEntry) }))
   ).filter((g) => g.entries.length > 0)
   const entries = groups.flatMap((g) => g.entries)
   const selectedEntry = entries.find((e) => e.name === selected) ?? null
@@ -72,6 +82,8 @@ function Finder({ state, onOpenFile }: { state: FinderState; onOpenFile: (doc: D
       go(entry.file.folder)
     } else if (entry.file) {
       onOpenFile(entry.file.doc)
+    } else if (entry.app) {
+      onOpenApp(entry.app)
     } else if (entry.item) {
       go(folderId(entry.item.slug))
     }

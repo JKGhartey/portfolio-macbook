@@ -17,12 +17,14 @@ function WindowContent({
   active,
   finder,
   onOpenFile,
+  onOpenApp,
   onDoc,
 }: {
   w: Win
   active: boolean
   finder: FinderState
   onOpenFile: (doc: Doc) => void
+  onOpenApp: (app: string) => void
   onDoc: (doc: Doc | null) => void
 }) {
   if (w.doc) {
@@ -46,7 +48,7 @@ function WindowContent({
       </DocWindow>
     )
   }
-  return <Finder state={finder} onOpenFile={onOpenFile} />
+  return <Finder state={finder} onOpenFile={onOpenFile} onOpenApp={onOpenApp} />
 }
 
 function DocView({ doc, active, onDoc }: { doc: Doc; active: boolean; onDoc: (doc: Doc | null) => void }) {
