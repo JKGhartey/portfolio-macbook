@@ -12,7 +12,6 @@ type Tour = { ended: boolean; shown: BannerId[]; done: Stop[] }
 
 const START: Tour = { ended: false, shown: [], done: [] }
 
-// draft: owner to rewrite
 const BANNERS: Record<BannerId, Banner> = {
   hello: {
     id: "hello",

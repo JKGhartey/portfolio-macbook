@@ -1,6 +1,6 @@
 // The case studies in Projects: each is a folder holding Read Me, a Screenshots and a Team subfolder, and a site
 // link. Files open in their own windows. Prose lives in content/case-studies/<slug>.md; this is the structured part.
-// Copied from ~/Projects/portfolio-3 (constants/work.ts). Comments and summaries are drafts for the owner to rewrite.
+// Copied from ~/Projects/portfolio-3 (constants/work.ts).
 // Side projects are folders too, holding only their site link for now. A group (Renmo) is a folder of case studies
 
 type Slug = "papermap" | "renmo-flow" | "renmo-client" | "renmo-super-admin" | "beyondh1b" | "balliq"
@@ -64,16 +64,15 @@ const CASE_STUDIES: CaseStudy[] = [
     name: "Papermap",
     title: "Building the frontend for an AI-powered data platform for small teams",
     tags: ["B2B SaaS", "Data/AI"],
-    // draft: owner to rewrite
-    comment: "Frontend for an AI data platform · 2024–now",
+    comment: "Frontend for an AI data platform · 2025–now",
     summary: {
       text: "Papermap helps small businesses without data teams connect Excel, Shopify and Stripe, then get AI insights. I built the chat onboarding, the component library, the app shell and the workflow builder's UI.",
       outcomes: ["Zero-to-value onboarding with synthetic data", "A shell that gives the dashboard the screen", "Automations in plain language"],
     },
-    role: "Frontend developer",
-    timeline: "Oct 2024 to Present",
+    role: "Frontend Engineer",
+    timeline: "Jan 2025 to Present",
     team: [
-      me("Frontend developer"),
+      me("Frontend Engineer"),
       { initials: "SN", name: "Simeon Nortey", role: "Sr. Frontend Engineer" },
       { initials: "BQ", name: "Benedict Quartey", role: "AI Scientist" },
       { initials: "JL", name: "Jeremiah Longmantey", role: "Frontend Engineer" },
@@ -107,7 +106,7 @@ const CASE_STUDIES: CaseStudy[] = [
     name: "Renmo, end to end",
     title: "One loan application, three apps, four people",
     tags: ["FinTech", "Web App"],
-    // draft: owner to rewrite (this entry and content/case-studies/renmo-flow.md). The guided tour's Renmo stop (lib/tour.ts)
+    // The guided tour's Renmo stop (lib/tour.ts)
     comment: "One application across three apps · 2025–now",
     summary: {
       text: "A Renmo application passes through a client, an admin and a verification officer in three separate apps before it's approved. As frontend Tech Lead I owned how it hands off between them, then had an AI agent play every role to test it.",
@@ -131,7 +130,6 @@ const CASE_STUDIES: CaseStudy[] = [
     name: "Renmo Client",
     title: "Building the client web app for a pay-monthly fintech platform, live for 2,000+ users",
     tags: ["FinTech", "Web App"],
-    // draft: owner to rewrite
     comment: "Client web app for a fintech platform · 2025–now",
     summary: {
       text: "Renmo Homes lets people in Ghana pay monthly for rent, personal items and cars instead of in lump sums. As frontend Tech Lead I built the client web app: listings, pre-qualification, verification, payments and the dashboard.",
@@ -158,10 +156,9 @@ const CASE_STUDIES: CaseStudy[] = [
     name: "Renmo Super Admin",
     title: "Tech-leading the frontend for a fintech's internal operations platform, across five departments",
     tags: ["FinTech", "Internal Tools"],
-    // draft: owner to rewrite
     comment: "Internal ops platform for five departments · 2025–now",
     summary: {
-      text: "Renmo Homes lets people in Ghana pay monthly for rent, personal items and cars instead of in lump sums. As frontend Tech Lead I built the internal operations platform the company's five departments run on.",
+      text: "The other side of Renmo: the internal platform its five departments, from Finance to Debt Recovery, work in every day. As frontend Tech Lead I built it, including the one role config that decides what each department sees.",
       outcomes: ["270+ page and component files, no rewrites", "One role config drives every sidebar and route guard", "Operations dashboard rebuilt off Power BI"],
     },
     role: "Tech Lead (Frontend & BPM)",
@@ -182,7 +179,6 @@ const CASE_STUDIES: CaseStudy[] = [
     name: "BeyondH1B",
     title: "Designing and building the entire admin frontend for an AI-powered U.S. visa assessment platform",
     tags: ["B2B SaaS", "LegalTech"],
-    // draft: owner to rewrite
     comment: "Admin frontend for AI visa assessments · 2025–now",
     summary: {
       text: "BeyondH1B helps immigration law firms and companies assess U.S. visa eligibility with AI. I led the admin frontend: the architecture, the design system and every major feature.",
@@ -205,7 +201,6 @@ const CASE_STUDIES: CaseStudy[] = [
     name: "BalliQ",
     title: "Building a football trivia game for iOS and Android, and the site that launched it",
     tags: ["Mobile App", "Landing Page"],
-    // draft: owner to rewrite
     comment: "Football trivia app and landing page · 2025–now",
     summary: {
       text: "BalliQ is a football trivia game: four solo modes, a daily challenge, party games and a leaderboard. As lead mobile and web developer I built most of the Flutter app's screens and the balliqgame.com landing page.",

@@ -1,5 +1,5 @@
 // Who the portfolio is about, for the About, Resume and Contact apps. Copied from ~/Projects/portfolio-3
-// (constants/social.ts, about.ts) and the CV; bio paragraphs are drafts for the owner to rewrite.
+// (constants/social.ts, about.ts) and the CV.
 
 // Name and role, shown across the apps and in the site's metadata
 const OWNER = { name: "Jerome Ghartey", role: "Senior Frontend Engineer" }
@@ -10,8 +10,10 @@ const PROFILE = {
   phone: "+233 59 603 6149",
   whatsapp: "+233 20 521 2244",
   location: "Accra, Ghana",
+  // The one line under the name on the desktop's name card
+  pitch: "I build fintech and AI products people trust.",
   avatar: "/avatar/notion-face.png",
-  resume: "/resume/Jerome_Ghartey_Lead_Frontend_Developer_CV.pdf",
+  resume: "/resume/Jerome_Ghartey_Senior_Frontend_Engineer_CV.pdf",
   links: [
     { label: "LinkedIn", url: "https://linkedin.com/in/gharteyjerome" },
     { label: "GitHub", url: "https://github.com/JKGhartey" },
@@ -30,12 +32,12 @@ const PROFILE = {
     { role: "Frontend Developer", company: "Symliq Developers", period: "Jan 2024 – Dec 2024" },
     { role: "Frontend Engineer, Gen AI", company: "Katterodt LLC", period: "May 2022 – Mar 2025" },
   ],
-  // draft: owner to rewrite. Start Here on the desktop and the tour's first stop. Terminal's whoami prints the first
+  // Start Here on the desktop and the tour's first stop. Terminal's whoami prints the first
   bio: [
-    "I'm a senior frontend engineer in Accra. I'm the frontend Tech Lead at Renmo Homes, where I own the apps a pay-monthly fintech runs on, and I build the frontend at Papermap, an AI data platform for small teams.",
+    "I'm a senior frontend engineer in Accra. At Renmo Homes I'm the frontend Tech Lead, so the apps a pay-monthly fintech runs on are mine to get right. I also build the frontend at Papermap, an AI data platform for small teams.",
     "It started with sci-fi films. I grew up on glowing screens and futuristic interfaces, and I wanted to build that kind of thing. I didn't expect it to start with a hex code. HTML got me in, but CSS hooked me: change one colour and the whole page feels different. Then JavaScript made things move, and that was it for me. I taught myself by cloning the apps I used every day, like YouTube, Netflix and Discord, until people started paying me to build real ones. Next I built my own UI library, then moved into backend and product, because I wanted to understand everything behind the screen and not just the screen itself.",
-    "I'm particular about how things feel, not just how they look. This Mac is the proof: every window here can be grabbed mid-animation, and the Genie effect pours a window into the Dock. The notes explain how.",
-    "I'm always learning, and lately that means AI. I use agents to test products the way a real customer would, playing every role in a flow and writing the user manual once it works.",
+    "I care how things feel, not just how they look. This Mac is the proof: grab any window mid-animation and it follows your hand, and minimise one to watch the Genie effect pour it into the Dock. The notes explain how both work.",
+    "Lately I'm learning how to work with AI properly. I use agents to test products the way a real customer would: they play every role in a flow, tell me where it breaks, and write the user manual once it doesn't.",
   ],
 }
 

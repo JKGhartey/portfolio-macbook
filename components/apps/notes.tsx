@@ -12,7 +12,6 @@ import { parseMarkdown } from "@/lib/markdown"
 import { cn } from "@/lib/utils"
 
 // Short engineering write-ups on how this site works. Prose lives in content/notes/*.md.
-// Drafted from the code; the owner to rewrite in their own voice
 // The AI note comes first: Notes opens on it, and it's the guided tour's AI stop (lib/tour.ts)
 const NOTES = [
   { title: "How I work with AI", body: workingWithAi },

@@ -6,7 +6,7 @@
 
 ![Papermap landing page](/case-studies/papermap/papermap-landing.png)
 
-I joined the team in October 2024 as the frontend developer, working alongside Simeon Nortey, Benedict Quartey, and Jeremiah Longmantey. My job: make all of that power accessible to people who've never touched a database.
+I joined the team in January 2025 as a frontend engineer, working alongside Simeon Nortey, Benedict Quartey, and Jeremiah Longmantey. My job: make all of that power accessible to people who've never touched a database.
 
 ## Making Complexity Disappear
 
@@ -168,7 +168,7 @@ The team uses a three-tier API architecture, a pattern Simeon established:
 - **Service layer**: Related endpoints grouped into service files with encapsulated fetch logic and error handling.
 - **React Query hooks**: Components never call APIs directly. Hooks like `useWorkspaces()` give automatic caching, refetching, optimistic updates, and loading states.
 
-I've built every frontend feature within this architecture for two years. What I added on top is the component layer: making sure clean data access translates into polished interfaces with proper loading, error, and empty states.
+I've built every frontend feature within this architecture for nearly two years. What I added on top is the component layer: making sure clean data access translates into polished interfaces with proper loading, error, and empty states.
 
 ---
 
@@ -195,13 +195,13 @@ Real-time data was one of the harder problems. I used debounced updates and smoo
 - **An app shell that gets out of the way**: a slim side rail in place of two header bars, and a full-screen mode one keystroke away
 - **Automations in plain language**: workflows described in a sentence and explained in the user's words
 - **Sub-second page loads**: optimized rendering across all tiers
-- **Two years, zero architecture rewrites**: the three-tier pattern has held up
+- **Nearly two years, zero architecture rewrites**: the three-tier pattern has held up
 - **White-label ready**: multi-tenant deployments with per-tenant theming
 - **Dark and light mode**: fully designed dual-theme system
 
 ## Looking Back, Building Forward
 
-This is the longest-running project I've been part of, and it's taught me that the decisions that matter most aren't the exciting ones. Introducing shadcn, investing early in multi-tenant theming, building separate color tokens for each theme: these are the reason the codebase is still fast to work in two years later.
+Papermap has taught me that the decisions that matter most aren't the exciting ones. Introducing shadcn, investing early in multi-tenant theming, building separate color tokens for each theme: these are the reason the codebase is still fast to work in nearly two years later.
 
 > The biggest lesson has been about restraint. The best decisions I made were about what _not_ to put on screen.
 

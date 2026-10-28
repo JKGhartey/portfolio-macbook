@@ -2,7 +2,7 @@
 
 _Jul 2025 – now · Accra, Ghana · Hybrid_
 
-- Lead end-to-end development of five production web apps serving 700+ clients and 50+ partner companies across a rent and employee-benefits ecosystem, from design through deployment.
+- Lead end-to-end development of five production web apps serving 2,000+ users and 50+ partner companies across a rent and employee-benefits ecosystem, from design through deployment.
 - Led the new unified Admin Platform for rent, payments and personal-item shopping. Its five dashboards, built in Next.js and TypeScript on REST APIs, filter by date, customer type and officer, and cut reporting time by 50%.
 - Reworked the client app's landing pages and key forms and added car financing and income-document workflows, lifting engagement and retention by 35%.
 - Set up the reusable UI patterns, code-review practice and release notes that keep five apps consistent and maintainable.

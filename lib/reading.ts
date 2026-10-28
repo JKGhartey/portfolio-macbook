@@ -1,6 +1,5 @@
 // The book Jerome is reading now. Apple Books shares nothing, so this is set by hand: when he starts a new book,
 // change these two lines. The cover and store link come from Apple's own catalogue.
-// draft: owner to replace (placeholder book)
 const reading = { title: "The Design of Everyday Things", author: "Don Norman" }
 
 type Book = typeof reading & { cover: string | null; url: string | null }
