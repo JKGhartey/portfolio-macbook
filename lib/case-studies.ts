@@ -3,12 +3,13 @@
 // Copied from ~/Projects/portfolio-3 (constants/work.ts). Comments and summaries are drafts for the owner to rewrite.
 // Side projects are folders too, holding only their site link for now. A group (Renmo) is a folder of case studies
 
-type Slug = "papermap" | "renmo-flow" | "renmo-client" | "renmo-super-admin" | "beyondh1b"
+type Slug = "papermap" | "renmo-flow" | "renmo-client" | "renmo-super-admin" | "beyondh1b" | "balliq"
 type TeamMember = { initials: string; name: string; role: string; me?: true }
 type Screenshot = { file: string; src: string } // file: the name shown in Projects
 // embeddable: false when the site forbids framing (CSP frame-ancestors / X-Frame-Options) or is down, checked 2026-10-26.
-// screenshot stands in for a site that can't be framed
-type Site = { url: string; label: string; embeddable: boolean; screenshot?: string }
+// screenshot stands in for a site that can't be framed. title: the site's own <title>, for its Safari tab; a framed
+// cross-origin page can't be read, so it's copied here (2026-10-28). null when the site was down: the host stands in
+type Site = { url: string; label: string; title: string; embeddable: boolean; screenshot?: string }
 type CaseStudy = {
   slug: Slug
   name: string
@@ -40,9 +41,10 @@ const me = (role: string): TeamMember => ({ initials: "JG", name: "Jerome Gharte
 const shots = (dir: string, files: string[]): Screenshot[] =>
   files.map((f) => ({ file: f.replace(`${dir}-`, ""), src: `/case-studies/${dir}/${f}` }))
 
-const site = (url: string, embeddable: boolean, screenshot?: string): Site => ({
+const site = (url: string, title: string | null, embeddable: boolean, screenshot?: string): Site => ({
   url,
   label: new URL(url).host,
+  title: title ?? new URL(url).host,
   embeddable,
   screenshot,
 })
@@ -65,8 +67,8 @@ const CASE_STUDIES: CaseStudy[] = [
     // draft: owner to rewrite
     comment: "Frontend for an AI data platform · 2024–now",
     summary: {
-      text: "Papermap helps small businesses without data teams connect Excel, Shopify and Stripe, then get AI insights. I built the chat onboarding, the component library and the real-time dashboards.",
-      outcomes: ["Zero-to-value onboarding with synthetic data", "Sub-second page loads", "16 months, no architecture rewrites"],
+      text: "Papermap helps small businesses without data teams connect Excel, Shopify and Stripe, then get AI insights. I built the chat onboarding, the component library, the app shell and the workflow builder's UI.",
+      outcomes: ["Zero-to-value onboarding with synthetic data", "A shell that gives the dashboard the screen", "Automations in plain language"],
     },
     role: "Frontend developer",
     timeline: "Oct 2024 to Present",
@@ -74,21 +76,31 @@ const CASE_STUDIES: CaseStudy[] = [
       me("Frontend developer"),
       { initials: "SN", name: "Simeon Nortey", role: "Sr. Frontend Engineer" },
       { initials: "BQ", name: "Benedict Quartey", role: "AI Scientist" },
-      { initials: "JL", name: "Jeremiah", role: "Frontend Engineer" },
-      { initials: "PO", name: "Paa Kwesi", role: "Sr. Backend Engineer" },
-      { initials: "BA", name: "Benjamin", role: "Sr. Full Stack Engineer" },
-      { initials: "JN", name: "Joshua", role: "Q/A & Devops" },
-      { initials: "KO", name: "Kwabena", role: "Backend Engineer" },
+      { initials: "JL", name: "Jeremiah Longmantey", role: "Frontend Engineer" },
+      { initials: "PO", name: "Paa Kwesi Oppong", role: "Sr. Backend Engineer" },
+      { initials: "BI", name: "Benjamin Ikeh", role: "Sr. Full Stack Engineer" },
+      { initials: "JN", name: "Joshua Nun", role: "Q/A & Devops" },
+      { initials: "KY", name: "Kwabena Obeng Yeboah", role: "Backend Engineer" },
     ],
     screenshots: shots("papermap", [
       "papermap-cover.png",
       "papermap-landing.png",
       "dashboard-light.png",
       "dashboard-dark.png",
+      "workspaces.png",
+      "automations.png",
+      "workflows.png",
+      "workflow-canvas.png",
+      "workflow-canvas-dark.png",
       "onboarding-chat.png",
       "core-components.png",
+      "landing-pricing.png",
+      "landing-data-sources.png",
+      "landing-case-studies.png",
+      "landing-private-equity.png",
+      "landing-terminal.png",
     ]),
-    site: site("https://papermap.ai", false, "/case-studies/papermap/papermap-landing.png"),
+    site: site("https://papermap.ai", "Papermap — AI Analytics Platform for Growing Businesses", false, "/case-studies/papermap/papermap-landing.png"),
   },
   {
     slug: "renmo-flow",
@@ -135,10 +147,11 @@ const CASE_STUDIES: CaseStudy[] = [
       "client-car-financing.png",
       "client-rewards.png",
       "client-support.png",
+      "client-income-rejection.png",
       "personal-items-onboarding.png",
     ]),
     // renmohomes.com redirects here via plain http, which an https page can't frame
-    site: site("https://www.renmo.homes", true, "/case-studies/renmo/client-dashboard.png"),
+    site: site("https://www.renmo.homes", "Renmo", true, "/case-studies/renmo/client-dashboard.png"),
   },
   {
     slug: "renmo-super-admin",
@@ -179,26 +192,61 @@ const CASE_STUDIES: CaseStudy[] = [
     timeline: "2025 to Present",
     team: [
       me("Frontend Engineer"),
-      { initials: "JL", name: "Jeremiah Longmatey", role: "Frontend Engineer" },
+      { initials: "JL", name: "Jeremiah Longmantey", role: "Frontend Engineer" },
       { initials: "SN", name: "Simeon Nortey", role: "Sr. Frontend Engineer" },
       { initials: "PO", name: "Paa Kwesi Oppong", role: "Sr. Backend Engineer" },
     ],
     screenshots: shots("beyondh1b", ["beyondh1b-cover.png", "hero.png", "about-page.png", "assesment.png", "documents.png"]),
     // Deployment disabled (HTTP 402) on 2026-10-26: show the screenshot until it's back, then set embeddable
-    site: site("https://beyondh1b.com", false, "/case-studies/beyondh1b/hero.png"),
+    site: site("https://beyondh1b.com", null, false, "/case-studies/beyondh1b/hero.png"),
+  },
+  {
+    slug: "balliq",
+    name: "BalliQ",
+    title: "Building a football trivia game for iOS and Android, and the site that launched it",
+    tags: ["Mobile App", "Landing Page"],
+    // draft: owner to rewrite
+    comment: "Football trivia app and landing page · 2025–now",
+    summary: {
+      text: "BalliQ is a football trivia game: four solo modes, a daily challenge, party games and a leaderboard. As lead mobile and web developer I built most of the Flutter app's screens and the balliqgame.com landing page.",
+      outcomes: ["Live on the App Store and Google Play", "Fully localised into French, 584 strings", "Light and warm dark themes on every screen"],
+    },
+    role: "Lead Mobile & Web Developer",
+    timeline: "Dec 2025 to Present",
+    // First names from their git identities; owner to add surnames and roles
+    team: [
+      me("Lead Mobile & Web Developer"),
+      { initials: "N", name: "Nana", role: "Developer" },
+      { initials: "L", name: "Leslie", role: "Developer" },
+    ],
+    screenshots: shots("balliq", [
+      "balliq-landing.png",
+      "app-home.png",
+      "app-quiz.png",
+      "app-progress.png",
+      "app-compete.png",
+      "app-dark.png",
+      "app-french.png",
+      "landing-play-modes.png",
+      "landing-quick-quizzes.png",
+      "landing-about.png",
+      "landing-how-it-works.png",
+      "landing-progression.png",
+    ]),
+    site: site("https://www.balliqgame.com", "BalliQ – Official Football Quiz Game for iPhone & Android", true, "/case-studies/balliq/balliq-landing.png"),
   },
 ]
 
 // "can't be shown here" page with a way out
 const SIDE_PROJECTS: SideProject[] = [
-  { slug: "aviris-ui", name: "Aviris UI", tags: ["React", "TypeScript"], site: site("https://aviris-ui.vercel.app", true) },
-  { slug: "quube", name: "Quube Landing Page", tags: ["Next.js", "Landing Page"], site: site("https://www.quube.tech", true) },
-  { slug: "revita", name: "Revita Shop", tags: ["React", "E-commerce"], site: site("https://revita-plum.vercel.app", true) },
-  { slug: "ecommerce-admin", name: "E-Commerce Admin", tags: ["Next.js", "E-commerce"], site: site("https://ecommerce-admin-app-admin.vercel.app", true) },
-  { slug: "travel", name: "Travel Website", tags: ["Next.js"], site: site("https://travel-website-jkghartey.vercel.app", false) },
-  { slug: "saas-landing", name: "SaaS Landing Page", tags: ["Next.js", "Landing Page"], site: site("https://saas-landing-page-five-plum.vercel.app", true) },
-  { slug: "attio-landing", name: "Attio CRM Landing", tags: ["Next.js", "Landing Page"], site: site("https://attio-landing-seven.vercel.app", true) },
-  { slug: "luxe-booking", name: "Luxe Booking", tags: ["Next.js"], site: site("https://nextjsairclone.vercel.app", true) },
+  { slug: "aviris-ui", name: "Aviris UI", tags: ["React", "TypeScript"], site: site("https://aviris-ui.vercel.app", "Aviris", true) },
+  { slug: "quube", name: "Quube Landing Page", tags: ["Next.js", "Landing Page"], site: site("https://www.quube.tech", "We Turn Imagination Into Working Software | Quube", true) },
+  { slug: "revita", name: "Revita Shop", tags: ["React", "E-commerce"], site: site("https://revita-plum.vercel.app", "Revita - Fresh & Natural Juices", true) },
+  { slug: "ecommerce-admin", name: "E-Commerce Admin", tags: ["Next.js", "E-commerce"], site: site("https://ecommerce-admin-app-admin.vercel.app", "Create Next App", true) },
+  { slug: "travel", name: "Travel Website", tags: ["Next.js"], site: site("https://travel-website-jkghartey.vercel.app", null, false) },
+  { slug: "saas-landing", name: "SaaS Landing Page", tags: ["Next.js", "Landing Page"], site: site("https://saas-landing-page-five-plum.vercel.app", "Modern Design Tool Landing Page", true) },
+  { slug: "attio-landing", name: "Attio CRM Landing", tags: ["Next.js", "Landing Page"], site: site("https://attio-landing-seven.vercel.app", "Attio", true) },
+  { slug: "luxe-booking", name: "Luxe Booking", tags: ["Next.js"], site: site("https://nextjsairclone.vercel.app", "Luxe", true) },
 ]
 
 const GROUPS: Group[] = [

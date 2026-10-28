@@ -1,3 +1,4 @@
+import balliq from "@/content/case-studies/balliq.md"
 import beyondh1b from "@/content/case-studies/beyondh1b.md"
 import papermap from "@/content/case-studies/papermap.md"
 import renmoClient from "@/content/case-studies/renmo-client.md"
@@ -12,6 +13,7 @@ const WRITE_UPS: Record<Slug, string> = {
   "renmo-client": renmoClient,
   "renmo-super-admin": renmoSuperAdmin,
   beyondh1b,
+  balliq,
 }
 
 export { WRITE_UPS }
