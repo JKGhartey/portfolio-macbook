@@ -44,6 +44,8 @@ function AppMenu({
   const kept = !removed.includes(app.id)
   const options: DockMenuItem[] = app.permanent
     ? [{ label: "Keep in Dock", mark: "check", disabled: true }]
+    : app.transient
+    ? [{ label: "Keep in Dock", disabled: true }] // ponytail: transient apps can't be kept; add it if visitors ask
     : running
       ? [
           {

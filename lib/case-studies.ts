@@ -76,7 +76,11 @@ const CASE_STUDIES: CaseStudy[] = [
     comment: "Frontend for an AI data platform · 2025–now",
     summary: {
       text: "Papermap helps small businesses without data teams connect Excel, Shopify and Stripe, then get AI insights. I built the chat onboarding, the component library, the app shell and the workflow builder's UI.",
-      outcomes: ["Zero-to-value onboarding with synthetic data", "A shell that gives the dashboard the screen", "Automations in plain language"],
+      outcomes: [
+        "Onboarding completion up about 50% (team estimate)",
+        "Chart engagement up about 40% (team estimate)",
+        "Automations in plain language",
+      ],
     },
     role: "Frontend Engineer",
     timeline: "Jan 2025 to Present",

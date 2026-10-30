@@ -225,9 +225,9 @@ Implemented in `components/macos/menu-bar.tsx` (design: `docs/superpowers/specs/
 - Background follows conditions: blue for clear or partly cloudy days, grey for overcast, rain, fog or snow, navy at night. It doesn't change with the site theme, matching Apple.
 - The widget streams in behind `<Suspense>`, and if the fetch fails it simply doesn't appear. Desktop shell only for now.
 
-- **World clock** (`components/macos/clock-widget.tsx`): medium widget below Weather, in the macOS World Clock style. Four analog faces in a row: "Accra" (`Africa/Accra`, the owner), "Local" (the visitor's browser timezone), "Berlin" (EU) and "New York" (US), each with its digital time underneath.
-  - Each face is dark between 6pm and 6am, with an orange second hand (hidden under reduced motion).
-  - Wall-clock math is `clockIn` in `lib/time.ts` (tests: `pnpm test`).
+- **Clock** (`components/macos/clock-widget.tsx`): medium widget, one analog face for Accra (`Africa/Accra`, the owner) beside its digital time and how far it is from the visitor's ("2 hours behind you", or "Same time as you" in Ghana). Four faces used to sit here; "Local" just repeated Accra for visitors in Ghana.
+  - The face is dark between 6pm and 6am, with an orange second hand (hidden under reduced motion).
+  - Wall-clock math is `clockIn` and `apart` in `lib/time.ts` (tests: `pnpm test`).
   - Renders in the browser only, using `useSyncExternalStore` with a null server snapshot. Follows the site theme.
 - **Spotify Now Playing** (`components/macos/spotify-widget.tsx`): medium widget below the clock. The album art sits on the left with the title and artist on the right, over a blurred copy of the art. A green "Now Playing" label with bouncing bars (still under reduced motion) shows while a track plays, and the whole card links to the track on Spotify.
   - Podcasts: a playing episode shows its art, the episode as the title and the show underneath, labelled "Listening to". Paused, it stays up as "Last Listened" while Spotify still reports it. Spotify's history has no episodes, so once Spotify drops it the card falls back to the last song.

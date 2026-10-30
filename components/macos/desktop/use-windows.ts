@@ -1,13 +1,14 @@
 import * as React from "react"
 
 import { finderState, newFinder } from "@/components/macos/use-finder"
-import { appById, openLink } from "@/lib/apps"
+import { appById } from "@/lib/apps"
 import { openTab, START_PAGE } from "@/lib/browser-tabs"
 import { docKey, type Doc } from "@/lib/case-studies"
 import { MACOS_SHELL } from "@/lib/shortcut"
+import { BEST_WORK } from "@/lib/tour"
 import { freshSession, loadWindows, saveWindows } from "@/lib/window-session"
 
-import { FINDER, restorable, SETTINGS, VIEWS, type Win } from "./views"
+import { FINDER, PAGES, restorable, SETTINGS, VIEWS, type Win } from "./views"
 
 const subscribeNothing = () => () => {}
 
@@ -27,7 +28,7 @@ function useWindows() {
     () => false
   )
   const [restored, setRestored] = React.useState(false)
-  // A new tab on the desktop opens the Renmo story, so the first screen shows the work (the name card says who this
+  // A new tab on the desktop opens the best work, so the first screen shows the work (the name card says who this
   // is); a refresh keeps what was open
   if (hydrated && !restored) {
     setRestored(true)
@@ -36,15 +37,20 @@ function useWindows() {
         ? [
             {
               id: 1,
-              app: FINDER,
+              app: PAGES,
               state: "open",
               minimizedAt: 0,
               cascade: 0,
               finder: newFinder(),
-              doc: { kind: "readme", slug: "renmo-flow" },
+              doc: { kind: "readme", slug: BEST_WORK },
             },
           ]
-        : loadWindows(restorable).map((w) => ({ ...w, restored: true }))
+        : loadWindows(restorable).map((w) => ({
+            ...w,
+            // Read Mes saved before they opened in Pages
+            app: w.doc?.kind === "readme" ? PAGES : w.app,
+            restored: true,
+          }))
     )
   }
   React.useEffect(() => {
@@ -64,6 +70,10 @@ function useWindows() {
     )
   const unhide = (app: string) =>
     setHidden((h) => (h.includes(app) ? h.filter((a) => a !== app) : h))
+  // A case-study file (Team, Screenshots) is a document, not a Finder window: Finder with only one open still opens
+  // a new window
+  const windowsOf = (app: string) =>
+    windows.filter((w) => w.app === app && !(app === FINDER && w.doc))
   const update = (id: number, change: (w: Win) => Win) =>
     setWindows((ws) => ws.map((w) => (w.id === id ? change(w) : w)))
 
@@ -93,7 +103,7 @@ function useWindows() {
   }
 
   // Opens a case-study file in its own window, or brings its window forward if it's already open (the screenshot
-  // viewer jumps to the image opened). Web pages belong to Links; the rest to Projects, so the Dock never changes
+  // viewer jumps to the image opened). Web pages belong to Links, Read Mes to Pages, the rest to Projects
   // Sites open as tabs in the one browser window
   function openDoc(file: Doc) {
     const open = windows.find((w) => w.doc && docKey(w.doc) === docKey(file))
@@ -103,7 +113,7 @@ function useWindows() {
       focus(open.id)
       return
     }
-    const app = doc.kind === "web" ? "links" : FINDER
+    const app = doc.kind === "web" ? "links" : doc.kind === "readme" ? PAGES : FINDER
     setWindows((ws) => [
       ...ws,
       {
@@ -163,15 +173,20 @@ function useWindows() {
   // A Dock click, like macOS: no windows opens one; otherwise its open windows come forward, and if they're all
   // minimized the last one minimized comes back
   function launch(app: string) {
-    const url = appById(app)?.url
-    if (url) {
-      openLink(url)
+    // A tool (Spotlight finds them too) shows where it lives: Finder's Applications
+    if (appById(app)?.tool) {
+      openWindow(FINDER, "applications")
       return
     }
-    const mine = windows.filter((w) => w.app === app)
+    const mine = windowsOf(app)
     // Links with no windows opens on its Start Page, which leads to the sites and their stories
     if (app === "links" && !mine.length) {
       openDoc({ kind: "web", slug: START_PAGE })
+      return
+    }
+    // Pages with no windows opens the best work's Read Me
+    if (app === PAGES && !mine.length) {
+      openDoc({ kind: "readme", slug: BEST_WORK })
       return
     }
     // Trash is the Bin in Finder, as on macOS: an open Bin window comes forward, otherwise a new one opens
@@ -189,7 +204,7 @@ function useWindows() {
       }
       return
     }
-    if (app !== FINDER && app !== SETTINGS && app !== "links" && !VIEWS[app]) {
+    if (app !== FINDER && app !== SETTINGS && app !== "links" && app !== PAGES && !VIEWS[app]) {
       return
     }
     unhide(app)
@@ -203,8 +218,31 @@ function useWindows() {
         ...ws.filter(forward),
       ])
     } else {
-      focus(mine.reduce((a, b) => (b.minimizedAt > a.minimizedAt ? b : a)).id)
+      // The windows minimized last come back together (a second Dock click minimizes an app's windows at once)
+      const last = Math.max(...mine.map((w) => w.minimizedAt))
+      const back = (w: Win) => mine.includes(w) && w.minimizedAt === last
+      setWindows((ws) => [
+        ...ws.filter((w) => !back(w)),
+        ...ws.filter(back).map((w) => ({ ...w, state: "open" as const })),
+      ])
     }
+  }
+
+  // A Dock click on the app in front minimizes its windows; otherwise it launches, as above
+  function dockClick(app: string) {
+    const mine = windowsOf(app)
+    if (!front || !mine.includes(front)) {
+      launch(app)
+      return
+    }
+    const minimizedAt = Date.now()
+    setWindows((ws) =>
+      ws.map((w) =>
+        mine.includes(w) && w.state === "open"
+          ? { ...w, state: "minimized", minimizedAt }
+          : w
+      )
+    )
   }
 
   return {
@@ -225,6 +263,7 @@ function useWindows() {
     hide,
     showAll,
     launch,
+    dockClick,
   }
 }
 

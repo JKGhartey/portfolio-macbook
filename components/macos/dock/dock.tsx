@@ -49,7 +49,7 @@ function Dock({
   const [menuOpen, setMenuOpen] = React.useState(false)
   const { dockSize, magnification } = useSettings()
   const maxSize = magnification ? dockSize * MAGNIFY : dockSize
-  const { hydrated, removed, visible, icons, isDefault, reorder, setRemoved } = useDockOrder(running, setAnnouncement)
+  const { hydrated, removed, visible, icons, leading, isDefault, reorder, setRemoved } = useDockOrder(running, setAnnouncement)
 
   React.useEffect(() => {
     setOpenRemoved(onOpen)
@@ -195,20 +195,28 @@ function Dock({
             ))}
           </AnimatePresence>
         </Reorder.Group>
+        {/* Transient apps sit after the kept ones and don't reorder, like a macOS app that isn't kept in the Dock */}
+        <AnimatePresence initial={false} mode="popLayout">
+          {icons.slice(visible.length, leading).map((app, i) => (
+            <motion.div key={app.id} layout="position" exit={poof} className="flex shrink-0">
+              {icon(app, visible.length + i)}
+            </motion.div>
+          ))}
+        </AnimatePresence>
         <div
           role="separator"
           aria-orientation="vertical"
           className="mx-1.5 my-1 w-px self-stretch bg-black/15 dark:bg-white/20"
         />
         <AnimatePresence key={`trailing-${hydrated}`} initial={false} mode="popLayout">
-          {icons.slice(visible.length).map((app, i) => (
+          {icons.slice(leading).map((app, i) => (
             <motion.div
               key={app.id}
               layout="position"
               exit={poof}
               className="flex shrink-0"
             >
-              {icon(app, visible.length + i)}
+              {icon(app, leading + i)}
             </motion.div>
           ))}
         </AnimatePresence>

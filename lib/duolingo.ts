@@ -21,12 +21,21 @@ function toStreak(profile: Profile, today: string): Streak | null {
   return { days: user.streak, doneToday: user.streakData.currentStreak?.endDate === today }
 }
 
-// The line under the number, like Duolingo's own widget
-function nudge({ doneToday }: Streak, hour: number) {
+// Duo's pose: half asleep in the sky, or dabbing angrily on red once the streak is at risk
+type Pose = "sleepy" | "angry"
+
+// The hour the widget turns red if the lesson isn't done: 9pm, Jerome's pick
+const AT_RISK_HOUR = 21
+
+// The line under the number and Duo's pose, like Duolingo's own widget
+function nudge({ doneToday }: Streak, hour: number): { line: string; pose: Pose } {
   if (doneToday) {
-    return "Done for today"
+    return { line: "Done for today", pose: "sleepy" }
   }
-  return hour < 12 ? "Early lesson?" : "Lesson time?"
+  if (hour >= AT_RISK_HOUR) {
+    return { line: "Save your streak!", pose: "angry" }
+  }
+  return { line: hour < 12 ? "Early lesson?" : "Lesson time?", pose: "sleepy" }
 }
 
 async function getStreak(): Promise<Streak | null> {
@@ -47,4 +56,4 @@ async function getStreak(): Promise<Streak | null> {
 }
 
 export { getStreak, nudge, profileUrl, TIME_ZONE, toStreak }
-export type { Streak }
+export type { Pose, Streak }

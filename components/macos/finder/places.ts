@@ -2,6 +2,8 @@ import type * as React from "react"
 import { Briefcase, Clock, FileText, FolderOpen, Laptop, Trash2 } from "lucide-react"
 
 import { RESUME_DOCS } from "@/components/apps/resume-docs"
+import { AppsGlyph } from "@/components/macos/spotlight/glyphs"
+import { TOOLS } from "@/lib/apps"
 import { folderLabel } from "@/lib/case-studies"
 import { PROFILE } from "@/lib/profile"
 
@@ -41,6 +43,13 @@ const FAVOURITES: Place[] = [
         href: l.url,
       })),
     ],
+  },
+  {
+    id: "applications",
+    label: "Applications",
+    icon: AppsGlyph,
+    // Only Cursor opens; the other tools are there to be seen
+    entries: TOOLS.map((app) => ({ name: app.title, icon: app.image!, kind: "Application", app: app.tool ? undefined : app.id })),
   },
 ]
 const LOCATIONS: Place[] = [

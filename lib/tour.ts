@@ -1,14 +1,17 @@
 // The guided tour: banners from "Jerome" in Messages that lead a first-time visitor from one stop to the next
 // (docs/superpowers/specs/2026-10-27-guided-tour-design.md). This is the trail itself; components/macos/tour drives it
 
-type Stop = "about" | "resume" | "renmo" | "projects" | "ai"
-type BannerId = "hello" | "renmo" | "more" | "ai" | "talk"
-// What a banner button or desktop file opens: an app id, or the Renmo story and Projects' Case Studies
-type Target = "about" | "resume" | "renmo" | "projects" | "notes" | "calendar" | "contact" | "cursor"
+type Stop = "about" | "resume" | "work" | "projects" | "ai"
+type BannerId = "hello" | "work" | "more" | "ai" | "talk"
+// What a banner button or desktop file opens: an app id, or the best work's Read Me and Projects' Case Studies
+type Target = "about" | "resume" | "work" | "projects" | "notes" | "calendar" | "contact" | "cursor"
 type Action = { label: string; open: Target | null } // null: Later, ends the trail
 type Banner = { id: BannerId; title: string; body?: string; actions: Action[] }
 // shown: banners offered this visit (each shows once); done: stops finished, in any order
 type Tour = { ended: boolean; shown: BannerId[]; done: Stop[] }
+
+// The case study the tour, the name card and a new tab lead with
+const BEST_WORK = "papermap"
 
 const START: Tour = { ended: false, shown: [], done: [] }
 
@@ -22,12 +25,12 @@ const BANNERS: Record<BannerId, Banner> = {
       { label: "Resume", open: "resume" },
     ],
   },
-  renmo: {
-    id: "renmo",
+  work: {
+    id: "work",
     title: "Want to see the work I'm proudest of?",
-    body: "One loan application, three apps, four people. And how I had an AI agent test all of it.",
+    body: "An AI data platform for small teams, and how chat onboarding lifted completion by about 50%.",
     actions: [
-      { label: "Open Renmo", open: "renmo" },
+      { label: "Open Papermap", open: "work" },
       { label: "Later", open: null },
     ],
   },
@@ -61,10 +64,10 @@ const BANNERS: Record<BannerId, Banner> = {
 }
 
 // The banner each stop leads to once it's finished. The resume skips About (it already says who I am) and goes
-// straight to the Renmo story
-const NEXT: Record<Stop, BannerId> = { about: "renmo", resume: "renmo", renmo: "more", projects: "ai", ai: "talk" }
+// straight to the best work
+const NEXT: Record<Stop, BannerId> = { about: "work", resume: "work", work: "more", projects: "ai", ai: "talk" }
 // Banners that send the visitor to a stop; one they've already finished is skipped for the stop after it
-const LEADS_TO: Partial<Record<BannerId, Stop>> = { renmo: "renmo", ai: "ai" }
+const LEADS_TO: Partial<Record<BannerId, Stop>> = { work: "work", ai: "ai" }
 
 function offer(tour: Tour, id: BannerId): { tour: Tour; banner: BannerId | null } {
   const stop = LEADS_TO[id]
@@ -72,7 +75,7 @@ function offer(tour: Tour, id: BannerId): { tour: Tour; banner: BannerId | null 
     return offer(tour, NEXT[stop])
   }
   // "That's the tour" only after there's been one: closing Notes straight from the Dock isn't the end of a tour
-  if (tour.ended || tour.shown.includes(id) || (id === "talk" && !tour.done.includes("renmo"))) {
+  if (tour.ended || tour.shown.includes(id) || (id === "talk" && !tour.done.includes("work"))) {
     return { tour, banner: null }
   }
   return { tour: { ...tour, shown: [...tour.shown, id] }, banner: id }
@@ -100,10 +103,10 @@ function replay(tour: Tour): { tour: Tour; banner: BannerId | null } {
 
 const APP_STOPS: Record<string, Stop> = { about: "about", resume: "resume", projects: "projects", notes: "ai" }
 
-// Which stop a window is: About, the Renmo story's Read Me, a Projects window, or Notes (it opens on the AI note)
+// Which stop a window is: About, the best work's Read Me, a Projects window, or Notes (it opens on the AI note)
 function stopOf(w: { app: string; doc?: { kind: string; slug: string } }): Stop | null {
   if (w.doc) {
-    return w.doc.kind === "readme" && w.doc.slug === "renmo-flow" ? "renmo" : null
+    return w.doc.kind === "readme" && w.doc.slug === BEST_WORK ? "work" : null
   }
   return APP_STOPS[w.app] ?? null
 }
@@ -164,5 +167,5 @@ function saveTour(storage: Pick<Storage, "setItem"> | undefined, tour: Tour) {
   } catch {}
 }
 
-export { BANNERS, bannerOf, counts, end, finish, firstVisit, loadTour, markVisited, nearBottom, offer, replay, saveTour, START, stopOf }
+export { BANNERS, BEST_WORK, bannerOf, counts, end, finish, firstVisit, loadTour, markVisited, nearBottom, offer, replay, saveTour, START, stopOf }
 export type { Action, Banner, BannerId, Stop, Target, Tour }

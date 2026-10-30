@@ -4,6 +4,7 @@ import { launchFromDock } from "@/components/macos/dock"
 import type { Windows } from "@/components/macos/desktop/use-windows"
 import type { Win } from "@/components/macos/desktop/views"
 import {
+  BEST_WORK,
   bannerOf,
   counts,
   end,
@@ -130,8 +131,8 @@ function useTour(desk: Windows) {
   }
 
   function open(target: Target) {
-    if (target === "renmo") {
-      desk.openDoc({ kind: "readme", slug: "renmo-flow" })
+    if (target === "work") {
+      desk.openDoc({ kind: "readme", slug: BEST_WORK })
     } else if (target === "projects") {
       desk.openWindow("projects", "case")
     } else {

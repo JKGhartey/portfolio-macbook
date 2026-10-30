@@ -26,10 +26,10 @@ function Desktop() {
   useApplySettings()
   const desk = useWindows()
   const tour = useTour(desk)
-  // The name card's "See my best work" (profile-widget.tsx) opens the Renmo story, as the tour does. Desktop is
+  // The name card's "See my best work" (profile-widget.tsx) opens the best work, as the tour does. Desktop is
   // mounted under the phone shells too, so it only answers while it's the one showing
   React.useEffect(() => {
-    const onWork = () => matchMedia(MACOS_SHELL).matches && tour.open("renmo")
+    const onWork = () => matchMedia(MACOS_SHELL).matches && tour.open("work")
     window.addEventListener(OPEN_WORK, onWork)
     return () => window.removeEventListener(OPEN_WORK, onWork)
   }, [tour])
@@ -106,52 +106,68 @@ function Desktop() {
         )}
       </AnimatePresence>
       <DesktopFiles onOpen={tour.open} />
-      {/* Rendered in a fixed order (raising a window must not move its DOM node and drop focus); z-index stacks them */}
-      {[...windows]
-        .sort((a, b) => a.id - b.id)
-        .map((w) => (
-          <Window
-            key={w.id}
-            appId={w.app}
-            title={titleOf(w)}
-            compact={VIEWS[w.app]?.compact && !w.doc}
-            state={w.state}
-            {...sizeOf(w)}
-            frame={w.frame}
-            restored={w.restored}
-            onFrame={(frame) => update(w.id, (x) => ({ ...x, frame }))}
-            zIndex={10 + windows.indexOf(w)}
-            focused={w.id === front?.id}
-            // Show All Windows shows only that app, like macOS
-            hidden={
-              hidden.includes(w.app) || (expose !== null && w.app !== expose)
-            }
-            cascade={w.cascade}
-            slot={slotOf(w)}
-            onFocus={() => focus(w.id)}
-            onClose={() => close(w.id)}
-            onMinimize={() => minimize(w.id)}
-          >
-            {/* contents: no box of its own. The tour watches the window's scrolling and measures it from here */}
-            <div className="contents" data-tour-window={w.id} onScrollCapture={(e) => tour.onScroll(w, e.target)}>
-              <WindowContent
-                w={w}
-                active={w.id === front?.id}
-                finder={stateOf(w)}
-                onOpenFile={desk.openDoc}
-                onOpenApp={desk.launch}
-                onDoc={(doc) => (doc ? update(w.id, (x) => ({ ...x, doc })) : close(w.id))}
-              />
-            </div>
-          </Window>
-        ))}
+      {/* Windows only ever show on the Mac, like the menu bar and Dock. Restored ones (sessionStorage is shared with
+          a phone-sized frame of the same tab) or ones left open while the browser shrinks stay out of the phone shells.
+          Rendered in a fixed order (raising a window must not move its DOM node and drop focus); z-index stacks them */}
+      <div className="hidden macos:contents">
+        {[...windows]
+          .sort((a, b) => a.id - b.id)
+          .map((w) => (
+            <Window
+              key={w.id}
+              appId={w.app}
+              title={titleOf(w)}
+              compact={VIEWS[w.app]?.compact && !w.doc}
+              state={w.state}
+              {...sizeOf(w)}
+              frame={w.frame}
+              restored={w.restored}
+              onFrame={(frame) => update(w.id, (x) => ({ ...x, frame }))}
+              zIndex={10 + windows.indexOf(w)}
+              focused={w.id === front?.id}
+              // Show All Windows shows only that app, like macOS
+              hidden={
+                hidden.includes(w.app) || (expose !== null && w.app !== expose)
+              }
+              cascade={w.cascade}
+              slot={slotOf(w)}
+              onFocus={() => focus(w.id)}
+              onClose={() => close(w.id)}
+              onMinimize={() => minimize(w.id)}
+            >
+              {/* contents: no box of its own. The tour watches the window's scrolling and measures it from here */}
+              <div
+                className="contents"
+                data-tour-window={w.id}
+                onScrollCapture={(e) => tour.onScroll(w, e.target)}
+              >
+                <WindowContent
+                  w={w}
+                  active={w.id === front?.id}
+                  finder={stateOf(w)}
+                  onOpenFile={desk.openDoc}
+                  onOpenApp={desk.launch}
+                  onDoc={(doc) =>
+                    doc ? update(w.id, (x) => ({ ...x, doc })) : close(w.id)
+                  }
+                />
+              </div>
+            </Window>
+          ))}
+      </div>
       <Dock
         running={[...new Set(windows.map((w) => w.app))]}
         // Messages has no window: it replays the tour, whose banners arrive from it
-        onOpen={(app) => (app === "messages" ? tour.replay() : desk.launch(app))}
+        onOpen={(app) =>
+          app === "messages" ? tour.replay() : desk.dockClick(app)
+        }
         menuFor={(app) => dockMenuFor(app, desk)}
       />
-      <TourBanner banner={tour.banner} onChoose={tour.choose} onDismiss={tour.dismiss} />
+      <TourBanner
+        banner={tour.banner}
+        onChoose={tour.choose}
+        onDismiss={tour.dismiss}
+      />
     </>
   )
 }

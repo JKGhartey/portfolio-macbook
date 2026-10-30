@@ -4,55 +4,50 @@ import * as React from "react"
 import { animate, motion, useMotionValue, useTransform } from "motion/react"
 import { Search as SearchIcon } from "lucide-react"
 
-import { About } from "@/components/apps/about"
-import { AskMe } from "@/components/apps/ask-me"
-import { Calendar } from "@/components/apps/calendar/calendar"
-import { Contact } from "@/components/apps/contact"
-import { Contacts } from "@/components/apps/contacts"
-import { Cursor } from "@/components/apps/cursor/cursor"
-import { Notes } from "@/components/apps/notes"
-import { Resume } from "@/components/apps/resume"
-import { Terminal } from "@/components/apps/terminal"
+import { AppContent } from "@/components/ios/app-content"
 import { AppIcon, iosTitle, OPENS } from "@/components/ios/app-icon"
 import { AppView } from "@/components/ios/app-view"
 import { ControlCenter } from "@/components/ios/control-center"
-import { FilesApp } from "@/components/ios/files-app"
-import { LinksApp } from "@/components/ios/links-app"
-import { Screen } from "@/components/ios/nav"
+import { IpadWindows, useIpadWindows } from "@/components/ios/ipad-windows"
 import { Search } from "@/components/ios/search"
-import { SettingsApp } from "@/components/ios/settings-app"
+import { ToolsFolder, ToolsFolderIcon } from "@/components/ios/tools-folder"
 import { StatusBar } from "@/components/ios/status-bar"
 import { OPEN_WORK } from "@/components/macos/profile-widget"
-import { appById as findApp, openLink, type App } from "@/lib/apps"
+import { appById as findApp, apps, type App } from "@/lib/apps"
 import type { Doc } from "@/lib/case-studies"
 import { deviceFor, paginate, rubberband, snapPage, type Tile } from "@/lib/ios"
 import { spring } from "@/lib/springs"
+import { BEST_WORK } from "@/lib/tour"
 import { cn } from "@/lib/utils"
 
-type Widgets = { profile: React.ReactNode; weather: React.ReactNode; clock: React.ReactNode; spotify: React.ReactNode; squares: React.ReactNode }
+type Widgets = { profile: React.ReactNode; clock: React.ReactNode; spotify: React.ReactNode }
 
-// What each device's home screen holds, in order. "widget:" tiles are the Mac's desktop widgets, two rows tall.
+// What each device's home screen holds, in order. "widget:" tiles are the Mac's desktop widgets, two rows tall;
+// "folder:tools" is the tools I use (tools-folder.tsx).
 // iPhone leaves the Mac-only tools (Terminal, Cursor) off; iPad keeps them and pins its widgets in a side column
 const LAYOUT = {
   iphone: {
-    tiles: ["widget:profile", "widget:weather", "about", "contacts", "projects", "resume", "notes", "calendar", "notion", "figma", "claude", "chatgpt", "widget:clock", "widget:spotify", "widget:squares", "chrome", "dia", "spotify", "discord"],
-    dock: ["contact", "links", "assistant", "settings"],
+    tiles: ["widget:profile", "about", "contacts", "resume", "notes", "calendar", "folder:tools", "widget:clock", "widget:spotify"],
+    // Four, like iOS. Projects sits here so the work is one tap away on every page
+    dock: ["projects", "contact", "links", "settings"],
     recent: [],
   },
   ipad: {
-    tiles: ["about", "contacts", "resume", "notes", "calendar", "notion", "terminal", "cursor", "figma", "claude", "chatgpt", "chrome", "dia", "spotify", "discord"],
+    tiles: ["about", "contacts", "resume", "notes", "calendar", "terminal", "cursor", "folder:tools"],
     dock: ["projects", "contact", "links", "assistant", "settings"],
     recent: ["resume"], // after the divider, like iPadOS's recent apps
   },
 }
-// Apps neither device shows; Search leaves them out too
+// Apps neither device shows; Search leaves them out too. The tools live in the Tools folder instead. Pages is the
+// Mac's: a Read Me opens in Files here
+const TOOL_IDS = apps.filter((app) => app.tool).map((app) => app.id)
 const HIDDEN = {
-  iphone: ["terminal", "cursor", "trash"],
-  ipad: ["trash"],
+  iphone: ["terminal", "cursor", "trash", "pages", ...TOOL_IDS],
+  ipad: ["trash", "pages", ...TOOL_IDS],
 }
 
 const appById = (id: string) => findApp(id) as App
-// Ask Me sits in both Docks only once it's live (ASK_ME_LIVE in lib/apps.ts)
+// Ask Me sits in the iPad's Dock only once it's live (ASK_ME_LIVE in lib/apps.ts)
 const inDock = (ids: string[]) => ids.filter((id) => findApp(id))
 
 // Which shell this screen gets (lib/ios.ts). The server can't know, so it renders nothing and the browser decides
@@ -123,24 +118,34 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
     }
   }, [pageX, settled])
 
+  // iPhone apps open full screen (`open`); iPad apps open in iPadOS 26 windows (components/ios/ipad-windows)
   const [open, setOpen] = React.useState<{ id: string; rect: DOMRect; question?: string; doc?: Doc } | null>(null)
-  // The name card's "See my best work" opens Files on the Renmo story, growing out of the button
+  const wm = useIpadWindows()
+  const openWindow = wm.open
+  // The name card's "See my best work" opens Files on the best work, growing out of the button on iPhone
   React.useEffect(() => {
-    const onWork = (e: Event) =>
-      setOpen({ id: "projects", rect: (e as CustomEvent<DOMRect>).detail, doc: { kind: "readme", slug: "renmo-flow" } })
+    const onWork = (e: Event) => {
+      const doc: Doc = { kind: "readme", slug: BEST_WORK }
+      if (ipad) {
+        openWindow("projects", { doc })
+      } else {
+        setOpen({ id: "projects", rect: (e as CustomEvent<DOMRect>).detail, doc })
+      }
+    }
     window.addEventListener(OPEN_WORK, onWork)
     return () => window.removeEventListener(OPEN_WORK, onWork)
-  }, [])
+  }, [ipad, openWindow])
   const [controlCenter, setControlCenter] = React.useState(false)
   const [search, setSearch] = React.useState(false)
+  const [folder, setFolder] = React.useState(false)
+  const closeFolder = React.useCallback(() => setFolder(false), []) // stable, so the folder's focus effect runs once
   const progress = useMotionValue(0) // the open app's, 0 (on its icon) → 1 (full screen)
   // The home screen zooms in behind an opening app and settles back as it closes, like iOS
   const homeScale = useTransform(progress, [0, 1], [1, 1.06])
 
   function launch(id: string, rect: DOMRect, question?: string) {
-    const url = findApp(id)?.url
-    if (url) {
-      openLink(url)
+    if (OPENS.has(id) && ipad) {
+      openWindow(id, question ? { question } : undefined)
     } else if (OPENS.has(id)) {
       setOpen({ id, rect, question })
     }
@@ -223,7 +228,7 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
     <>
       <motion.div
         {...handlers}
-        inert={!!open || controlCenter || search}
+        inert={!!open || controlCenter || search || folder}
         style={{ scale: homeScale }}
         className="fixed inset-0 z-[5] flex touch-none flex-col pb-[env(safe-area-inset-bottom)] text-white select-none [-webkit-touch-callout:none]"
       >
@@ -262,7 +267,11 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
                         </div>
                       ) : (
                         <div key={tile.id} className="flex items-center justify-center">
-                          <AppIcon app={appById(tile.id)} size={iconSize} onOpen={launch} />
+                          {tile.id === "folder:tools" ? (
+                            <ToolsFolderIcon size={iconSize} onOpen={() => setFolder(true)} />
+                          ) : (
+                            <AppIcon app={appById(tile.id)} size={iconSize} onOpen={launch} />
+                          )}
                         </div>
                       )
                     )}
@@ -315,36 +324,11 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
 
       {open && (
         <AppView key={open.id} title={iosTitle(appById(open.id))} rect={open.rect} progress={progress} ipad={ipad} onClosed={closed}>
-          {open.id === "projects" ? (
-            <FilesApp split={ipad} initial={open.doc} />
-          ) : open.id === "settings" ? (
-            <SettingsApp split={ipad} />
-          ) : open.id === "links" ? (
-            <LinksApp />
-          ) : open.id === "about" || open.id === "contacts" ? (
-            <Screen title={iosTitle(appById(open.id))}>{open.id === "about" ? <About /> : <Contacts />}</Screen>
-          ) : (
-            <Screen title={open.id === "contact" ? "New Message" : iosTitle(appById(open.id))} fill>
-              {open.id === "resume" ? (
-                <Resume />
-              ) : open.id === "notes" ? (
-                <Notes compact={!ipad} />
-              ) : open.id === "terminal" ? (
-                <Terminal />
-              ) : open.id === "cursor" ? (
-                <Cursor />
-              ) : open.id === "calendar" ? (
-                <Calendar />
-              ) : (
-                // Clear of the home indicator, so Send isn't under the swipe bar
-                <div className="h-full bg-white pb-[34px] dark:bg-[#1e1e1e]">
-                  {open.id === "assistant" ? <AskMe question={open.question} /> : <Contact />}
-                </div>
-              )}
-            </Screen>
-          )}
+          <AppContent id={open.id} wide={ipad} doc={open.doc} question={open.question} />
         </AppView>
       )}
+      {ipad && <IpadWindows wm={wm} inert={controlCenter || search || folder} />}
+      <ToolsFolder open={folder} ipad={ipad} onClose={closeFolder} />
       <ControlCenter open={controlCenter} onClose={() => setControlCenter(false)} />
       <Search open={search} hidden={HIDDEN[ipad ? "ipad" : "iphone"]} onClose={() => setSearch(false)} onOpen={launch} />
     </>

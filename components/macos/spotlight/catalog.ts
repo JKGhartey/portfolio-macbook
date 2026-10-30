@@ -33,9 +33,9 @@ const CATEGORIES: Record<string, string[]> = {
 // The Applications view's suggestion row: where a visitor to this portfolio most likely wants to go
 const SUGGESTED = ["projects", "about", "contact", "notes", "settings"]
 
-// Resume and Trash sit after the Dock divider; they're a document and a folder, not applications
+// Resume is a document and Trash a folder, not applications
 const APPLICATIONS = apps
-  .filter((app) => !app.trailing)
+  .filter((app) => !app.trailing && !app.transient)
   .sort((a, b) => a.title.localeCompare(b.title))
 
 // Tahoe marks the highlighted row with a soft grey pill, not the accent colour

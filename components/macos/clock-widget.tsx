@@ -5,16 +5,11 @@ import { motion, useReducedMotion } from "motion/react"
 
 import { useSettings } from "@/components/macos/settings"
 import { formatOptions } from "@/lib/settings"
-import { clockIn } from "@/lib/time"
+import { apart, clockIn } from "@/lib/time"
 import { cn } from "@/lib/utils"
 
-// Mine, the visitor's ("Local", filled in from the browser), then EU and US business time
-const CITIES = [
-  { label: "Accra", timeZone: "Africa/Accra" },
-  { label: "Local", timeZone: "" },
-  { label: "Berlin", timeZone: "Europe/Berlin" },
-  { label: "New York", timeZone: "America/New_York" },
-]
+// Mine. A visitor in another zone sees how far apart we are; one in Ghana sees "Same time as you"
+const HOME = { label: "Accra", timeZone: "Africa/Accra" }
 
 function subscribeToSeconds(onTick: () => void) {
   const id = setInterval(onTick, 1000)
@@ -34,58 +29,53 @@ function ClockWidget() {
   // System Settings' time zone, language and 24-hour time apply here too, like macOS widgets
   const settings = useSettings()
   const { locale, hour12 } = formatOptions(settings)
-  const localZone = now ? settings.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone : ""
 
   return (
     <section
-      aria-label="World clock"
+      aria-label={`Time in ${HOME.label}`}
       className="h-[170px] w-[364px] rounded-[22px] bg-white p-4 text-neutral-900 shadow-[inset_0_0_0_1px_rgb(0_0_0/0.06),0_10px_30px_rgb(0_0_0/0.25)] select-none dark:bg-[#2c2c2e] dark:text-white dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12),0_10px_30px_rgb(0_0_0/0.35)]"
     >
       {now && (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex h-full items-center justify-between">
-          {CITIES.map((city) => (
-            <City
-              key={city.label}
-              label={city.label}
-              timeZone={city.timeZone || localZone}
-              now={now}
-              locale={locale}
-              hour12={hour12}
-              showSeconds={!reduceMotion}
-            />
-          ))}
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex h-full items-center gap-5">
+          <Clock
+            now={now}
+            yours={settings.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone}
+            locale={locale}
+            hour12={hour12}
+            showSeconds={!reduceMotion}
+          />
         </motion.div>
       )}
     </section>
   )
 }
 
-function City({
-  label,
-  timeZone,
+function Clock({
   now,
+  yours,
   locale,
   hour12,
   showSeconds,
 }: {
-  label: string
-  timeZone: string
   now: Date
+  yours: string
   locale?: string
   hour12?: boolean
   showSeconds: boolean
 }) {
+  const { timeZone, label } = HOME
   const { hour, minute, second } = clockIn(timeZone, now)
   const time = new Intl.DateTimeFormat(locale, { timeZone, hour: "numeric", minute: "2-digit", hour12 }).format(now)
 
   return (
-    <div className="flex shrink-0 flex-col items-center gap-1.5">
+    <>
       <Face hour={hour} minute={minute} second={showSeconds ? second : undefined} label={`${label}, ${time}`} />
-      <div className="text-center leading-tight">
-        <p className="text-[0.8125rem] font-semibold">{label}</p>
-        <p className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400">{time}</p>
+      <div className="min-w-0 leading-tight">
+        <p className="text-[0.8125rem] font-semibold text-neutral-500 dark:text-neutral-400">{label}</p>
+        <p className="text-[2rem] font-semibold tracking-[-0.01em] tabular-nums">{time}</p>
+        <p className="mt-1 text-[0.8125rem] text-neutral-500 dark:text-neutral-400">{apart(timeZone, yours, now)}</p>
       </div>
-    </div>
+    </>
   )
 }
 
@@ -100,7 +90,7 @@ function Face({ hour, minute, second, label }: { hour: number; minute: number; s
       role="img"
       aria-label={label}
       className={cn(
-        "size-[72px] rounded-full",
+        "size-[138px] shrink-0 rounded-full",
         night
           ? "bg-[#1c1c1e] text-white shadow-[inset_0_0_0_1px_rgb(255_255_255/0.15)]"
           : "bg-white text-neutral-900 shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)]"

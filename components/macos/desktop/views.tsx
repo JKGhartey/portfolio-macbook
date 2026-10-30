@@ -19,6 +19,7 @@ import { docTitle, entryOf, project, type Doc } from "@/lib/case-studies"
 import type { Frame } from "@/lib/window-session"
 
 const FINDER = "projects"
+const PAGES = "pages" // case studies' Read Mes open in Pages; their other files in Projects
 const SETTINGS = "settings" // one window only, like System Settings: the Dock never opens a second
 // Apps whose one window shows a single view, titled the way macOS would title it
 const VIEWS: Record<string, { title: string; icon: string; width: number; height: number; chrome?: string; compact?: boolean; frameless?: boolean; view: React.ReactNode }> = {
@@ -81,4 +82,4 @@ const sizeOf = (w: Win) => ({
   height: w.doc ? DOC_SIZE[w.doc.kind].height : (VIEWS[w.app]?.height ?? 520),
 })
 
-export { FINDER, restorable, SETTINGS, sizeOf, titleOf, VIEWS, type Win }
+export { FINDER, PAGES, restorable, SETTINGS, sizeOf, titleOf, VIEWS, type Win }

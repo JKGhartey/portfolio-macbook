@@ -53,10 +53,11 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
+    // The desktop fills the screen and never scrolls, so a trackpad swipe mustn't rubber-band it either
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", inter.variable, nunitoSansHeading.variable)}
+      className={cn("antialiased", fontMono.variable, "font-sans", inter.variable, nunitoSansHeading.variable, "macos:overscroll-none")}
     >
       {/* Extensions (e.g. ColorZilla's cz-shortcut-listen) add attributes to body before hydration */}
       <body suppressHydrationWarning>

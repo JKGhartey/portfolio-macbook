@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react"
 
 import { OWNER, PROFILE } from "@/lib/profile"
 
-// The name card's button asks whichever shell is showing to open the best work (the Renmo story); the Desktop and
+// The name card's button asks whichever shell is showing to open the best work (lib/tour.ts BEST_WORK); the Desktop and
 // the home screen each listen for it. The button's rect lets the phone grow the app out of it
 const OPEN_WORK = "open-best-work"
 

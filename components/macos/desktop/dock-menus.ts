@@ -1,13 +1,17 @@
 import type { DockMenu, DockMenuItem } from "@/components/macos/dock"
 import { placeLabel } from "@/components/macos/finder"
+import { CASE_STUDIES, SIDE_PROJECTS } from "@/lib/case-studies"
 
 import type { Windows } from "./use-windows"
-import { FINDER, titleOf, type Win } from "./views"
+import { FINDER, PAGES, titleOf, type Win } from "./views"
 
-// An app icon's right-click menu: its windows, then (for Projects) Finder's commands and recent folders; Show All
-// Windows, Hide and Quit below
+// Every Read Me Pages can open: the case studies, then the side projects that have one
+const READ_MES = [...CASE_STUDIES, ...SIDE_PROJECTS.filter((p) => p.readme)]
+
+// An app icon's right-click menu: its windows, then (for Projects) Finder's commands and recent folders, (for Pages)
+// the Read Mes; Show All Windows, Hide and Quit below
 function dockMenuFor(app: string, desk: Windows): DockMenu {
-  const { windows, front, hidden, recents, focus, showAll, hide, openWindow, quit } = desk
+  const { windows, front, hidden, recents, focus, showAll, hide, openWindow, openDoc, quit } = desk
   const mine = windows.filter((w) => w.app === app)
   // macOS lists an app's windows by name: ✓ the front one, ◆ the minimized ones
   const list: DockMenuItem[] = [...mine]
@@ -52,6 +56,16 @@ function dockMenuFor(app: string, desk: Windows): DockMenu {
         onSelect: () => openWindow(FINDER, p.id),
       }))
     return { sections: [list, commands, folders], actions }
+  }
+  if (app === PAGES) {
+    const readMes = READ_MES.map((study) => ({
+      label: study.name,
+      onSelect: () => openDoc({ kind: "readme", slug: study.slug }),
+    }))
+    return {
+      sections: [list, readMes],
+      actions: mine.length ? [...actions, { label: "Quit", onSelect: () => quit(app) }] : [],
+    }
   }
   return mine.length
     ? {

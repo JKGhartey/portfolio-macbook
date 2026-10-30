@@ -35,7 +35,7 @@ function Search({
     : SUGGESTED.map((id) => shown.find((app) => app.id === id)!).filter(Boolean)
 
   function launch(id: string, rect: DOMRect) {
-    if (OPENS.has(id) || shown.find((app) => app.id === id)?.url) {
+    if (OPENS.has(id)) {
       onClose()
       onOpen(id, rect)
     }
