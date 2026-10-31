@@ -1,3 +1,4 @@
+import * as React from "react"
 import Image from "next/image"
 
 import { SummaryCard } from "@/components/case-study/summary-card"
@@ -6,6 +7,7 @@ import { cn } from "@/lib/utils"
 
 import { FOLDER_ICON, type Entry } from "./entries"
 import { EntryIcon } from "./entry-icon"
+import { PageThumb } from "./page-thumb"
 
 // Finder's Gallery view: the selected item large, every item in a strip underneath. A Read Me previews as its first
 // page, the summary card
@@ -73,6 +75,15 @@ function GalleryPreview({ entry }: { entry: Entry }) {
       </div>
     )
   }
+  // A side project's Read Me has no summary card: it shows its first page
+  if (doc && entry.file?.kind === "readme") {
+    return (
+      <div className="flex size-full flex-col items-center justify-center">
+        <FittedPage slug={doc.slug} />
+        {caption(entry.name, entry.kind)}
+      </div>
+    )
+  }
   // A side project's link has no screenshot yet: it shows its icon, below
   const src = entry.file?.kind === "image" ? entry.icon : screenshot
   if (src) {
@@ -102,6 +113,23 @@ function GalleryPreview({ entry }: { entry: Entry }) {
           ? study!.team[doc.member].role
           : (entry.comment ?? entry.item?.tags.join(", ") ?? entry.kind)
       )}
+    </div>
+  )
+}
+
+// A Read Me's first page, as tall as the preview area allows (the page is drawn at a pixel scale, so it's measured)
+function FittedPage({ slug }: { slug: string }) {
+  const ref = React.useRef<HTMLDivElement>(null)
+  const [height, setHeight] = React.useState(0)
+  React.useLayoutEffect(() => {
+    const el = ref.current!
+    const observer = new ResizeObserver(() => setHeight(el.clientHeight))
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+  return (
+    <div ref={ref} className="flex min-h-0 w-full flex-1 justify-center">
+      {height > 0 && <PageThumb slug={slug} height={Math.min(height, 560)} />}
     </div>
   )
 }
