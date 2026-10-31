@@ -1,6 +1,7 @@
 import { CASE_FOLDERS, SIDE_PROJECTS } from "@/lib/case-studies"
 
-// Every project is a folder (lib/case-studies.ts). `href` is what Share hands out
+// Every project is a folder (lib/case-studies.ts). `href` is what Share hands out: a side project's live site.
+// Case studies have no page of their own, so Share hands out this site
 type Item = { name: string; kind: "case" | "side"; tags: string[]; href?: string; comment?: string; slug: string }
 
 const ITEMS: Item[] = [
@@ -8,15 +9,11 @@ const ITEMS: Item[] = [
     name: s.name,
     kind: "case",
     tags: s.tags,
-    href: `https://jeromeghartey.vercel.app/work/${s.slug}`,
     comment: s.comment,
     slug: s.slug,
   })),
   ...SIDE_PROJECTS.map((p): Item => ({ name: p.name, kind: "side", tags: p.tags, href: p.site?.url, comment: p.comment, slug: p.slug })),
 ]
-
-// What Share / Copy Link hands out when no project is selected
-const PORTFOLIO_URL = "https://jeromeghartey.vercel.app"
 
 const SECTIONS = [
   { kind: "case", title: "Case Studies", noun: "Case Study" },
@@ -83,7 +80,6 @@ export {
   groupItems,
   GROUPINGS,
   ITEMS,
-  PORTFOLIO_URL,
   SECTIONS,
   TAG_COLORS,
   tagsOf,

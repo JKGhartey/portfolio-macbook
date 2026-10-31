@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
 import { fileEntry, itemEntry, type Entry } from "./entries"
 import { GalleryView } from "./gallery-view"
 import { IconItem } from "./icon-item"
-import { groupItems, ITEMS, PORTFOLIO_URL, type Group } from "./items"
+import { groupItems, ITEMS, type Group } from "./items"
 import { LIST_COLUMNS, ListRow } from "./list-row"
 import { PLACES, TOP } from "./places"
 import { Sidebar } from "./sidebar"
@@ -66,7 +66,8 @@ function Finder({
   // Share hands out the project when you're inside its folder (or its group's), else the selected project
   const top = study && (groupOf(study.slug) ?? study)
   const selectedItem = top ? (ITEMS.find((i) => i.slug === top.slug) ?? null) : (selectedEntry?.item ?? null)
-  const shareUrl = selectedItem?.href ?? PORTFOLIO_URL
+  // Finder only opens after hydration, so `location` is always there. The origin follows the domain at launch
+  const shareUrl = selectedItem?.href ?? location.origin
 
   async function copyLink() {
     try {

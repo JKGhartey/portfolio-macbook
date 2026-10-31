@@ -5,8 +5,6 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       // Album art for the Spotify widget
       { protocol: "https", hostname: "i.scdn.co", pathname: "/image/**" },
-      // Book covers for the reading widget, from Apple Books
-      { protocol: "https", hostname: "*.mzstatic.com", pathname: "/image/**" },
     ],
   },
   // The CV's old file name, in case it was shared before the title changed

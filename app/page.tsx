@@ -19,8 +19,6 @@ export default function Page() {
       {/* Desktop widgets stack down the left, like macOS; windows and the Dock render above them. On a short screen
           the ones that would reach the Dock wrap into a second column */}
       <div className="fixed top-12 left-6 hidden max-h-[calc(100svh-7.5rem)] flex-col flex-wrap gap-4 macos:flex">
-        {/* Weather, Reading and Duolingo are off the desktop so the work gets the attention; their widgets stay in
-            components/macos to bring back */}
         <ProfileWidget />
         <ClockWidget />
         {track && (

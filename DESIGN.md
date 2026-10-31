@@ -219,12 +219,6 @@ Implemented in `components/macos/menu-bar.tsx`. Real macOS is the spec.
 
 ### Widgets
 - **Name card** (`components/macos/profile-widget.tsx`): first in the column, a medium widget (364×170). Avatar, name (the page's `h1`), role and city, the one-line pitch (`PROFILE.pitch`), and a **See my best work** button. The test it's built for: after 5 seconds a visitor can say who this is, what he does and where to click. The button fires a window event (`OPEN_WORK`): the Desktop opens the Renmo Read Me as the tour does, and the phone and tablet open Files on it, growing out of the button, with Case Studies › Renmo › Renmo, end to end underneath for Back. On the iPhone the card is the first tile (`widget:profile`); on the iPad it heads the side column.
-- **Weather** (`components/macos/weather-widget.tsx`): macOS medium widget (364×170, 22px radius), fixed top-left. Left side: the visitor's city and current temperature. Right side: condition icon, condition and H/L. Bottom row: "Now" (the current reading) plus the next 5 hours, in the location's own timezone.
-- Location comes from Vercel's `x-vercel-ip-*` request headers, so there's no permission prompt. Coordinates are rounded to 2 decimals (~1km) so nearby visitors share a cached forecast. Falls back to Adenta locally or when the location is missing or invalid.
-- Data from Open-Meteo (no key, cached 15 min, 3s timeout). The `title` attribute carries the "Weather data by Open-Meteo.com" credit its license requires. °F for US visitors, °C elsewhere.
-- Background follows conditions: blue for clear or partly cloudy days, grey for overcast, rain, fog or snow, navy at night. It doesn't change with the site theme, matching Apple.
-- The widget streams in behind `<Suspense>`, and if the fetch fails it simply doesn't appear. Desktop shell only for now.
-
 - **Clock** (`components/macos/clock-widget.tsx`): medium widget, one analog face for Accra (`Africa/Accra`, where I live) beside its digital time and how far it is from the visitor's ("2 hours behind you", or "Same time as you" in Ghana). Four faces used to sit here; "Local" just repeated Accra for visitors in Ghana.
   - The face is dark between 6pm and 6am, with an orange second hand (hidden under reduced motion).
   - Wall-clock math is `clockIn` and `apart` in `lib/time.ts` (tests: `pnpm test`).
@@ -242,9 +236,6 @@ Implemented in `components/macos/menu-bar.tsx`. Real macOS is the spec.
     3. Exchange the code for a refresh token: `curl -u <ID>:<SECRET> -d grant_type=authorization_code -d code=<CODE> -d redirect_uri=http://127.0.0.1:3000/callback https://accounts.spotify.com/api/token`.
     4. Put `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` and `SPOTIFY_REFRESH_TOKEN` in `.env.local`, and add them on Vercel.
     - Refresh tokens expire after 180 days (the current one around 2027-04-26). After that the widget says "Not Playing" until steps 2 to 4 are run again.
-- **Small widgets** (`squares` in `app/page.tsx`): two half-width cards side by side under Spotify (`smallWidget` in `reading-widget.tsx`, each 50% minus half the 16px gap). On the iPhone they share one widget tile (`widget:squares`); on the iPad they join the side column. A card that renders nothing leaves the other at half width, not stretched.
-  - **Reading** (`reading-widget.tsx`, `lib/reading.ts`): the book's cover over a blurred copy, "Reading", then title and author. The book is set by hand in `lib/reading.ts` (Apple Books shares nothing); I change it when I start a new one. Cover and store link come from the iTunes Search API (ebooks), cached for a day; no match shows a book icon and no link. Covers come from `*.mzstatic.com`, allowed in `next.config.ts`.
-  - **Duolingo** (`duolingo-widget.tsx`, `lib/duolingo.ts`): modelled on Duolingo's own iOS widget. Sky gradient (`#5490e3` → `#94baea`) and pale text (`#e0ebfa`), both sampled from the real widget; Duolingo's rounded streak flame (with a drop cut out) and the streak centred, a nudge line, and Duo peeking from the bottom right. Duo (`public/widgets/duo.png`) is cut from a screenshot of my own Duolingo widget with the sky keyed out; Duolingo publishes no downloadable artwork. The nudge reads "Early lesson?" before noon Accra time, "Lesson time?" after, and "Done for today" once the streak's `endDate` is today. Read from Duolingo's public profile endpoint (unofficial, no login), cached for 15 minutes. If it fails the card is left out. Links to the profile.
 - Widgets live in one fixed column (`top-12 left-6`, 16px gap) in `app/page.tsx`, capped above the Dock. The full column needs a screen ~1034px tall; on a shorter one the widgets that would reach the Dock wrap into a second column, where windows (About, on load) may cover them. That's fine: they're personality, not the main focus.
 
 ### Finder (the Projects app; mock, `components/macos/finder.tsx`)
@@ -286,9 +277,9 @@ Implemented in `components/macos/menu-bar.tsx`. Real macOS is the spec.
 
 - Fill the real viewport. No fake phone frame. The status bar is decorative except for the clock (follows Language & Region and Date & Time); its glyphs open Control Center. Static glyphs, never fake readings.
 - **Home screen** (`home-screen.tsx`): the same icons as the Mac (`lib/apps.ts`), iOS names where they differ (System Settings → **Settings**). Projects keeps its name on iOS so the case studies are easy to find, though it works like the Files app. Icons are 60px (iPhone) / 68px (iPad) squircles; pressing dims and shrinks them.
-  - iPhone: 4 columns. Weather, Clock and Spotify widgets are tiles two rows tall (`paginate` in `lib/ios.ts`). Dock: Contact, Links, Ask Me (once live), Settings. Terminal, Cursor and Trash are left off.
+  - iPhone: 4 columns. Clock and Spotify widgets are tiles two rows tall (`paginate` in `lib/ios.ts`). Dock: Contact, Links, Ask Me (once live), Settings. Terminal, Cursor and Trash are left off.
   - iPad: widget column on the left, up to 6 columns of icons. Dock: Projects, Contact, Links, Ask Me (once live), Settings | Résumé (recent).
-  - Rows fit the measured area, so pages split on any screen. A widget that renders nothing (weather API failed) collapses and the icons close up.
+  - Rows fit the measured area, so pages split on any screen. A widget that renders nothing collapses and the icons close up.
   - Sideways swipe flips pages 1:1 with rubber-banding and momentum (`snapPage`, one page per flick). iOS 26's **Search pill** sits above the Dock and turns into page dots while you swipe.
   - Swipe down from the top-right corner → **Control Center** (`control-center.tsx`: Appearance for real, pretend connectivity toggles). Swipe down anywhere else, or tap the pill → **Search** (`search.tsx`: finds apps by name).
   - Only Files and Settings open; every other icon only answers the press (my call), as on the Mac.

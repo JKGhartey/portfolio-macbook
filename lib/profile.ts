@@ -11,7 +11,7 @@ const PROFILE = {
   whatsapp: "+233 20 521 2244",
   location: "Accra, Ghana",
   // The one line under the name on the desktop's name card
-  pitch: "I build fintech and AI products people trust.",
+  pitch: "I build fintech and AI products trusted by 2,000+ users.",
   avatar: "/avatar/notion-face.png",
   resume: "/resume/Jerome_Ghartey_Senior_Frontend_Engineer_CV.pdf",
   links: [

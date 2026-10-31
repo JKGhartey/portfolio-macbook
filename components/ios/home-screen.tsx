@@ -261,7 +261,7 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
                   >
                     {tiles.map((tile) =>
                       tile.rows ? (
-                        // A widget's slot closes up if it renders nothing (the weather API failed)
+                        // A widget's slot closes up if it renders nothing
                         <div key={tile.id} className="col-span-full row-span-2 flex items-center empty:hidden *:w-full">
                           {widgetNode(tile.id)}
                         </div>
