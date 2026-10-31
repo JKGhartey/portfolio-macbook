@@ -4,7 +4,7 @@ Aviris UI is a React component library I built in early 2025, on top of shadcn/u
 
 ![The Aviris UI landing page](/case-studies/aviris-ui/aviris-ui-home.png)
 
-> The link in this folder opens the landing page. The docs and templates apps are in the repo but were never deployed, so the landing page's "Explore Components" and "View Templates" buttons lead nowhere yet.
+> The link in this folder opens the landing page. "Explore Components" opens the live docs site, with every component, its examples and props table. The templates app is a landing page so far, with starters coming soon.
 
 The stack: **React, TypeScript, Next.js, Tailwind CSS, shadcn/ui on Radix UI, Framer Motion, Turborepo**.
 
