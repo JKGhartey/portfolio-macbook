@@ -4,7 +4,6 @@ import { launchFromDock } from "@/components/macos/dock"
 import type { Windows } from "@/components/macos/desktop/use-windows"
 import type { Win } from "@/components/macos/desktop/views"
 import {
-  BEST_WORK,
   bannerOf,
   counts,
   end,
@@ -14,6 +13,7 @@ import {
   markVisited,
   nearBottom,
   offer,
+  READMES,
   replay,
   saveTour,
   START,
@@ -137,7 +137,7 @@ function useTour(desk: Windows) {
   }
 
   function open(target: Target) {
-    const readme = { work: BEST_WORK, renmo: "renmo-flow", balliq: "balliq" }[target as string]
+    const readme = READMES[target]
     if (readme) {
       desk.openDoc({ kind: "readme", slug: readme })
     } else if (target === "projects") {

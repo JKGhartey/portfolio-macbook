@@ -3,8 +3,9 @@
 import * as React from "react"
 import Image from "next/image"
 
+import { PageThumb } from "@/components/macos/finder/page-thumb"
+import { READMES, type Target } from "@/lib/tour"
 import { cn } from "@/lib/utils"
-import type { Target } from "@/lib/tour"
 
 // The guided tour's stops, as files on the desktop for anyone who skips the banners
 const FILES: { label: string; icon: string; open: Target }[] = [
@@ -36,17 +37,21 @@ function DesktopFiles({ onOpen }: { onOpen: (target: Target) => void }) {
             onBlur={() => setSelected(null)}
             className="group flex w-[84px] flex-col items-center gap-1 outline-none"
           >
-            {/* The icon files hold square art at the top: crop to it, as the Dock does */}
-            <Image
-              src={file.icon}
-              alt=""
-              width={56}
-              height={73}
-              className={cn(
-                "size-14 rounded-md object-cover object-top drop-shadow-[0_1px_2px_rgb(0_0_0/0.35)]",
-                selected === file.open && "bg-black/25"
+            {/* A case study shows its Read Me's first page, as Finder does. The other icon files hold square art at
+                the top: crop to it, as the Dock does */}
+            <span className={cn("flex size-14 items-center justify-center rounded-md", selected === file.open && "bg-black/25")}>
+              {READMES[file.open] ? (
+                <PageThumb slug={READMES[file.open]!} height={52} />
+              ) : (
+                <Image
+                  src={file.icon}
+                  alt=""
+                  width={56}
+                  height={73}
+                  className="size-14 object-cover object-top drop-shadow-[0_1px_2px_rgb(0_0_0/0.35)]"
+                />
               )}
-            />
+            </span>
             <span
               className={cn(
                 "line-clamp-2 rounded px-1 text-center text-[0.75rem] leading-tight font-medium text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.6)] group-focus-visible:ring-2 group-focus-visible:ring-tint",

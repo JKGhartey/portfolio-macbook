@@ -14,6 +14,9 @@ type Tour = { ended: boolean; shown: BannerId[]; done: Stop[] }
 // The case study the tour, the name card and a new tab lead with
 const BEST_WORK = "papermap"
 
+// The targets that open a case study's Read Me, and which one
+const READMES: Partial<Record<Target, string>> = { work: BEST_WORK, renmo: "renmo-flow", balliq: "balliq" }
+
 const START: Tour = { ended: false, shown: [], done: [] }
 
 const BANNERS: Record<BannerId, Banner> = {
@@ -176,5 +179,5 @@ function saveTour(storage: Pick<Storage, "setItem"> | undefined, tour: Tour) {
   } catch {}
 }
 
-export { BANNERS, BEST_WORK, bannerOf, counts, end, finish, firstVisit, loadTour, markVisited, nearBottom, offer, replay, saveTour, START, stopOf }
+export { BANNERS, BEST_WORK, bannerOf, counts, end, finish, firstVisit, loadTour, markVisited, nearBottom, offer, READMES, replay, saveTour, START, stopOf }
 export type { Action, Banner, BannerId, Stop, Target, Tour }
