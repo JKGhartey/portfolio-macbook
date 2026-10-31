@@ -137,10 +137,9 @@ function useTour(desk: Windows) {
   }
 
   function open(target: Target) {
-    if (target === "work") {
-      desk.openDoc({ kind: "readme", slug: BEST_WORK })
-    } else if (target === "renmo") {
-      desk.openDoc({ kind: "readme", slug: "renmo-flow" })
+    const readme = { work: BEST_WORK, renmo: "renmo-flow", balliq: "balliq" }[target as string]
+    if (readme) {
+      desk.openDoc({ kind: "readme", slug: readme })
     } else if (target === "projects") {
       desk.openWindow("projects", "case")
     } else {

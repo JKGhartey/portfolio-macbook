@@ -23,7 +23,7 @@ const ME: Me = {
     ...SIDE_PROJECTS.map((p) => ({
       name: p.name,
       title: p.tags.join(", "),
-      url: p.site.url,
+      url: p.site?.url,
     })),
   ],
 }

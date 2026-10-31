@@ -28,7 +28,7 @@ type SideProject = {
   slug: string
   name: string
   tags: string[]
-  site: Site
+  site?: Site // none while the site is offline
   comment?: string // List view's Comments column
   readme?: true // has a write-up in content/projects/<slug>.md (components/case-study/content.ts)
   screenshots?: Screenshot[]
@@ -231,11 +231,11 @@ const SIDE_PROJECTS: SideProject[] = [
     comment: "Admin frontend for AI visa assessments · 2025–now",
     readme: true,
     screenshots: shots("beyondh1b", ["beyondh1b-cover.png", "hero.png", "about-page.png", "assesment.png", "documents.png"]),
-    // Deployment disabled (HTTP 402) on 2026-10-26: show the screenshot until it's back, then set embeddable
-    site: site("https://beyondh1b.com", null, false, "/case-studies/beyondh1b/hero.png"),
+    // No site link while beyondh1b.com is paused (HTTP 402 since 2026-10-26; the Read Me says so). When it's back:
+    // site: site("https://beyondh1b.com", null, false, "/case-studies/beyondh1b/hero.png"),
   },
-  { slug: "aviris-ui", name: "Aviris UI", tags: ["React", "TypeScript"], site: site("https://aviris-ui.vercel.app", "Aviris", true) },
-  { slug: "quube", name: "Quube Landing Page", tags: ["Next.js", "Landing Page"], site: site("https://www.quube.tech", "We Turn Imagination Into Working Software | Quube", true) },
+  { slug: "aviris-ui", name: "Aviris UI", tags: ["React", "TypeScript"], comment: "My component library on shadcn/ui, with a CLI and docs site", site: site("https://aviris-ui.vercel.app", "Aviris", true) },
+  { slug: "quube", name: "Quube Landing Page", tags: ["Next.js", "Landing Page"], comment: "Marketing site for a software studio · 2025", site: site("https://www.quube.tech", "We Turn Imagination Into Working Software | Quube", true) },
 ]
 
 const GROUPS: Group[] = [

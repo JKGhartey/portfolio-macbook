@@ -13,6 +13,7 @@ const FILES: { label: string; icon: string; open: Target }[] = [
   { label: "Case Studies", icon: "/icons/Folder.png", open: "projects" },
   { label: "Papermap", icon: "/icons/Pages.png", open: "work" },
   { label: "Renmo", icon: "/icons/Pages.png", open: "renmo" },
+  { label: "BalliQ", icon: "/icons/Pages.png", open: "balliq" },
   { label: "How I work with AI", icon: "/icons/Notes.png", open: "notes" },
   { label: "Resume.pdf", icon: "/icons/Preview.png", open: "resume" },
 ]

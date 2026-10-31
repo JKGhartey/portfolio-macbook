@@ -1,1 +1,1 @@
-Jerome Ghartey's portfolio: a macOS desktop with the About Me window open beside weather, clock, Spotify, reading and Duolingo widgets
+Jerome Ghartey's portfolio: a macOS desktop with his name card (Senior Frontend Engineer, Accra), a clock and Spotify widget, and the Papermap case study open

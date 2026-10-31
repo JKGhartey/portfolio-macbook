@@ -3,9 +3,9 @@
 
 type Stop = "about" | "resume" | "work" | "projects" | "ai"
 type BannerId = "hello" | "work" | "more" | "ai" | "talk"
-// What a banner button or desktop file opens: an app id, or the best work's Read Me, Renmo's end-to-end Read Me and
+// What a banner button or desktop file opens: an app id, a case study's Read Me ("work" is the best work's) or
 // Projects' Case Studies
-type Target = "about" | "resume" | "work" | "renmo" | "projects" | "notes" | "calendar" | "contact" | "cursor"
+type Target = "about" | "resume" | "work" | "renmo" | "balliq" | "projects" | "notes" | "calendar" | "contact" | "cursor"
 type Action = { label: string; open: Target | null } // null: Later, ends the trail
 type Banner = { id: BannerId; title: string; body?: string; actions: Action[] }
 // shown: banners offered this visit (each shows once); done: stops finished, in any order

@@ -26,6 +26,8 @@ Each app is a reasonable product on its own. The difficulty is that they share o
 
 Super Admin is an internal tool, so nobody outside Renmo will ever log into it. In this flow it's the middle of the story: it's where an application is reviewed, where the field visit is scheduled, and where the final decision is made.
 
+It's also the biggest of the three apps: five departments, six user roles and 270+ page and component files, each a workflow someone at Renmo uses every day.
+
 ![Super Admin, where the admin reviews and schedules](/case-studies/renmo/flow-admin-review.png)
 
 ![Scheduling the verification officer's route](/case-studies/renmo/flow-route-planner.png)

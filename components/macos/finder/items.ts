@@ -1,7 +1,7 @@
 import { CASE_FOLDERS, SIDE_PROJECTS } from "@/lib/case-studies"
 
 // Every project is a folder (lib/case-studies.ts). `href` is what Share hands out
-type Item = { name: string; kind: "case" | "side"; tags: string[]; href: string; comment?: string; slug: string }
+type Item = { name: string; kind: "case" | "side"; tags: string[]; href?: string; comment?: string; slug: string }
 
 const ITEMS: Item[] = [
   ...CASE_FOLDERS.map((s): Item => ({
@@ -12,7 +12,7 @@ const ITEMS: Item[] = [
     comment: s.comment,
     slug: s.slug,
   })),
-  ...SIDE_PROJECTS.map((p): Item => ({ name: p.name, kind: "side", tags: p.tags, href: p.site.url, comment: p.comment, slug: p.slug })),
+  ...SIDE_PROJECTS.map((p): Item => ({ name: p.name, kind: "side", tags: p.tags, href: p.site?.url, comment: p.comment, slug: p.slug })),
 ]
 
 // What Share / Copy Link hands out when no project is selected

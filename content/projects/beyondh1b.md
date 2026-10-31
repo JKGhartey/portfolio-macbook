@@ -1,6 +1,8 @@
 ## What I Was Brought In to Build
 
-[BeyondH1B](https://beyondh1b.com) is a SaaS platform that streamlines U.S. visa eligibility assessments for immigration law firms, corporations, and individuals. The traditional intake process (collecting documents, analyzing eligibility across multiple visa categories, scoring legal criteria) is slow, manual, and expensive. BeyondH1B puts AI at the center of it.
+> The BeyondH1B site is offline for now, so there's no live link. The screenshots below show the product as it shipped.
+
+BeyondH1B is a SaaS platform that streamlines U.S. visa eligibility assessments for immigration law firms, corporations, and individuals. The traditional intake process (collecting documents, analyzing eligibility across multiple visa categories, scoring legal criteria) is slow, manual, and expensive. BeyondH1B puts AI at the center of it.
 
 I led the frontend alongside Jeremiah Longmantey and Simeon Nortey, with Paa Kwesi Oppong driving the backend. I owned the architecture, the design system, and the core product features: multi-tenant organization management, AI-powered applicant assessments, real-time progress UX, admin prompt controls, analytics dashboards, auth flows, and onboarding.
 
