@@ -53,3 +53,7 @@ The agent plays the client, the admin and the officer on one application, with t
 ## What I Owned
 
 As Tech Lead I set how the frontends are built and how they hand off to each other, reviewed the team's work against that standard, and drove the end-to-end testing that made sure an application actually gets from "apply" to "approved".
+
+## What It Changed
+
+The apps at either end of this flow moved the numbers the team watches. Work on Renmo Client's navigation, car financing and income updates contributed to about a 35% rise in user retention. The rebuilt Super Admin dashboard cut the time it takes to reach a decision by about 40%, and reporting delays by about 50%. Those are the team's estimates, not controlled tests.

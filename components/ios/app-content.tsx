@@ -1,5 +1,7 @@
 "use client"
 
+import * as React from "react"
+
 import { About } from "@/components/apps/about"
 import { AskMe } from "@/components/apps/ask-me"
 import { Calendar } from "@/components/apps/calendar/calendar"
@@ -10,6 +12,7 @@ import { Notes } from "@/components/apps/notes"
 import { Resume } from "@/components/apps/resume"
 import { Terminal } from "@/components/apps/terminal"
 import { iosTitle } from "@/components/ios/app-icon"
+import { CloseApp } from "@/components/ios/app-view"
 import { FilesApp } from "@/components/ios/files-app"
 import { LinksApp } from "@/components/ios/links-app"
 import { Screen } from "@/components/ios/nav"
@@ -21,6 +24,8 @@ import type { Doc } from "@/lib/case-studies"
 // their sidebar and Notes its full layout; `doc` opens Files on that file, `question` starts Ask Me with it
 function AppContent({ id, wide, doc, question }: { id: string; wide: boolean; doc?: Doc; question?: string }) {
   const title = iosTitle(appById(id) as App)
+  // Mail's compose sheet has a Cancel; elsewhere the home swipe is the way out
+  const close = React.use(CloseApp)
   if (id === "projects") {
     return <FilesApp split={wide} initial={doc} />
   }
@@ -34,7 +39,7 @@ function AppContent({ id, wide, doc, question }: { id: string; wide: boolean; do
     return <Screen title={title}>{id === "about" ? <About /> : <Contacts />}</Screen>
   }
   return (
-    <Screen title={id === "contact" ? "New Message" : title} fill>
+    <Screen title={id === "contact" ? "New Message" : title} onCancel={id === "contact" ? (close ?? undefined) : undefined} fill>
       {id === "resume" ? (
         <Resume />
       ) : id === "notes" ? (

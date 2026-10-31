@@ -3,8 +3,9 @@
 
 type Stop = "about" | "resume" | "work" | "projects" | "ai"
 type BannerId = "hello" | "work" | "more" | "ai" | "talk"
-// What a banner button or desktop file opens: an app id, or the best work's Read Me and Projects' Case Studies
-type Target = "about" | "resume" | "work" | "projects" | "notes" | "calendar" | "contact" | "cursor"
+// What a banner button or desktop file opens: an app id, or the best work's Read Me, Renmo's end-to-end Read Me and
+// Projects' Case Studies
+type Target = "about" | "resume" | "work" | "renmo" | "projects" | "notes" | "calendar" | "contact" | "cursor"
 type Action = { label: string; open: Target | null } // null: Later, ends the trail
 type Banner = { id: BannerId; title: string; body?: string; actions: Action[] }
 // shown: banners offered this visit (each shows once); done: stops finished, in any order
@@ -118,10 +119,18 @@ const nearBottom = (scrollTop: number, clientHeight: number, scrollHeight: numbe
 // either is still reading, and the resume's pages can't be measured
 const counts = (stop: Stop, how: "close" | "scroll" | "idle") => how === "close" || (stop !== "projects" && stop !== "resume")
 
-// A banner as shown on this trail. The last one's third button offers more work to anyone who took the AI note
-// first and never opened Projects; everyone else gets the site's source
-function bannerOf(tour: Tour, id: BannerId): Banner {
+// A banner as shown on this trail. The best work's banner says so when its window is already open (a new tab starts
+// on it), rather than offering to open it. The last one's third button offers more work to anyone who took the AI
+// note first and never opened Projects; everyone else gets the site's source
+function bannerOf(tour: Tour, id: BannerId, workOpen = false): Banner {
   const banner = BANNERS[id]
+  if (id === "work" && workOpen) {
+    return {
+      ...banner,
+      title: "The work I'm proudest of is already open",
+      actions: [{ label: "Show Papermap", open: "work" }, banner.actions[1]],
+    }
+  }
   if (id !== "talk" || tour.done.includes("projects")) {
     return banner
   }

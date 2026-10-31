@@ -1,6 +1,6 @@
 ## Technical Lead · RenMo, Inc.
 
-_Jul 2025 – now · Accra, Ghana · Hybrid_
+_Jul 2025 – now · Accra, Ghana · Hybrid · Full-time_
 
 - Lead end-to-end development of five production web apps serving 2,000+ users and 50+ partner companies across a rent and employee-benefits ecosystem, from design through deployment.
 - Led the new unified Admin Platform for rent, payments and personal-item shopping. Its five dashboards, built in Next.js and TypeScript on REST APIs, filter by date, customer type and officer, and cut reporting time by 50%.

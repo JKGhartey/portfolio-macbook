@@ -47,11 +47,17 @@ function useTour(desk: Windows) {
     tour.current = t
     saveTour(store("sessionStorage"), t)
   }, [])
+  // Read through a ref so step stays stable for the effects below, which run after this one
+  const windows = React.useRef(desk.windows)
+  React.useEffect(() => {
+    windows.current = desk.windows
+  }, [desk.windows])
   const step = React.useCallback(
     (r: ReturnType<typeof finish>) => {
       save(r.tour)
       if (r.banner) {
-        setBanner(bannerOf(r.tour, r.banner))
+        const workOpen = windows.current.some((w) => stopOf(w) === "work")
+        setBanner(bannerOf(r.tour, r.banner, workOpen))
       }
     },
     [save]
@@ -133,6 +139,8 @@ function useTour(desk: Windows) {
   function open(target: Target) {
     if (target === "work") {
       desk.openDoc({ kind: "readme", slug: BEST_WORK })
+    } else if (target === "renmo") {
+      desk.openDoc({ kind: "readme", slug: "renmo-flow" })
     } else if (target === "projects") {
       desk.openWindow("projects", "case")
     } else {

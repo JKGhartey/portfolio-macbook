@@ -2,7 +2,7 @@
 
 BalliQ is a football trivia game for iOS and Android: rapid-fire questions across four solo modes, a daily challenge, party games with friends, and a leaderboard to climb. It's live on the [App Store](https://apps.apple.com/us/app/balliq/id6798430369) and [Google Play](https://play.google.com/store/apps/details?id=com.balliqgame.balliq).
 
-I was the lead mobile and web developer: I built most of the Flutter app's screens and the [balliqgame.com](https://www.balliqgame.com) landing page. Nana built the real-time live sessions and much of the daily challenge on Supabase, and Leslie contributed to gameplay.
+I co-founded BalliQ as a side project and was its lead mobile and web developer: I built most of the Flutter app's screens and the [balliqgame.com](https://www.balliqgame.com) landing page. Nana built the real-time live sessions and much of the daily challenge on Supabase, and Leslie contributed to gameplay.
 
 ![The landing page, with the app in three phones](/case-studies/balliq/balliq-landing.png)
 

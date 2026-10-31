@@ -12,6 +12,10 @@ import {
 import { StatusBar } from "@/components/ios/status-bar"
 import { spring } from "@/lib/springs"
 
+// Closes the full-screen app the way the home swipe does, for a screen's own Cancel. Null in an iPad window, which
+// has its own controls
+const CloseApp = React.createContext<(() => void) | null>(null)
+
 const mix = (from: number, to: number, t: number) => from + (to - from) * t
 
 // A full-screen app. `progress` runs 0 (shrunk onto its icon) → 1 (full screen) and drives everything, so the
@@ -58,6 +62,7 @@ function AppView({
       animate(progress, 0, reduceMotion ? { duration: 0.15 } : { ...spring.momentum, velocity }).then(onClosed),
     [progress, reduceMotion, onClosed]
   )
+  const cancel = React.useCallback(() => void close(), [close])
 
   React.useEffect(() => {
     ref.current?.focus()
@@ -81,7 +86,9 @@ function AppView({
       className="fixed inset-0 z-30 flex flex-col overflow-hidden bg-[#f2f2f7] text-foreground outline-none dark:bg-black"
     >
       <StatusBar ipad={ipad} />
-      <div className="relative min-h-0 flex-1">{children}</div>
+      <div className="relative min-h-0 flex-1">
+        <CloseApp value={cancel}>{children}</CloseApp>
+      </div>
       {/* Swipe up to go home, 1:1 with the finger; a tap works too, for discoverability and keyboards */}
       <motion.button
         type="button"
@@ -107,4 +114,4 @@ function AppView({
   )
 }
 
-export { AppView }
+export { AppView, CloseApp }

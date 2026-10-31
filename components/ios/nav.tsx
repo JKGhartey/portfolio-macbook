@@ -61,19 +61,22 @@ function Navigation({
   )
 }
 
-// A screen with a large title that collapses into the bar as the content scrolls under it, and a back button.
+// A screen with a large title that collapses into the bar as the content scrolls under it, and a back button (or a
+// Cancel, for a compose sheet).
 // `fill`: the content owns the whole area below the bar and its own scrolling (a document, an image viewer), so the
 // title stays in the bar
 function Screen({
   title,
   back,
   onBack,
+  onCancel,
   fill,
   children,
 }: {
   title: string
   back?: string
   onBack?: () => void
+  onCancel?: () => void
   fill?: boolean
   children: React.ReactNode
 }) {
@@ -95,6 +98,15 @@ function Screen({
           >
             <ChevronLeft aria-hidden className="size-7" strokeWidth={2.25} />
             <span className="-ml-0.5 max-w-22 truncate">{back}</span>
+          </button>
+        )}
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            className="flex h-11 min-w-11 items-center px-2 text-[1.0625rem] text-tint outline-none focus-visible:ring-2 focus-visible:ring-tint"
+          >
+            Cancel
           </button>
         )}
         <p

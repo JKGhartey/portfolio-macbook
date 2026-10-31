@@ -73,7 +73,7 @@ const CASE_STUDIES: CaseStudy[] = [
     name: "Papermap",
     title: "Building the frontend for an AI-powered data platform for small teams",
     tags: ["B2B SaaS", "Data/AI"],
-    comment: "Frontend for an AI data platform · 2025–now",
+    comment: "Frontend for an AI data platform · contract, 2025–now",
     summary: {
       text: "Papermap helps small businesses without data teams connect Excel, Shopify and Stripe, then get AI insights. I built the chat onboarding, the component library, the app shell and the workflow builder's UI.",
       outcomes: [
@@ -82,7 +82,7 @@ const CASE_STUDIES: CaseStudy[] = [
         "Automations in plain language",
       ],
     },
-    role: "Frontend Engineer",
+    role: "Frontend Engineer (Contract)",
     timeline: "Jan 2025 to Present",
     team: [
       me("Frontend Engineer"),
@@ -120,7 +120,7 @@ const CASE_STUDIES: CaseStudy[] = [
     title: "One loan application, three apps, four people",
     tags: ["FinTech", "Web App"],
     // The guided tour's Renmo stop (lib/tour.ts)
-    comment: "One application across three apps · 2025–now",
+    comment: "One application across three apps · full-time, 2025–now",
     summary: {
       text: "A Renmo application passes through a client, an admin and a verification officer in three separate apps before it's approved. As frontend Tech Lead I owned how it hands off between them, then had an AI agent play every role to test it.",
       outcomes: ["One flow across three apps and four roles", "Handoff bugs found by an agent playing each role", "User manual written from the finished run"],
@@ -192,15 +192,15 @@ const CASE_STUDIES: CaseStudy[] = [
     name: "BalliQ",
     title: "Building a football trivia game for iOS and Android, and the site that launched it",
     tags: ["Mobile App", "Landing Page"],
-    comment: "Football trivia app and landing page · 2025–now",
+    comment: "Football trivia app I co-founded · side project, 2025–now",
     summary: {
-      text: "BalliQ is a football trivia game: four solo modes, a daily challenge, party games and a leaderboard. As lead mobile and web developer I built most of the Flutter app's screens and the balliqgame.com landing page.",
+      text: "BalliQ is a football trivia game: four solo modes, a daily challenge, party games and a leaderboard. As co-founder and lead mobile and web developer, on the side, I built most of the Flutter app's screens and the balliqgame.com landing page.",
       outcomes: ["Live on the App Store and Google Play", "Fully localised into French, 584 strings", "Light and warm dark themes on every screen"],
     },
-    role: "Lead Mobile & Web Developer",
+    role: "Co-founder, Lead Mobile & Web Developer",
     timeline: "Dec 2025 to Present",
     team: [
-      me("Lead Mobile & Web Developer"),
+      me("Co-founder, Lead Mobile & Web Developer"),
       { initials: "NM", name: "Nana Yaw Kwakye Mensah", role: "Developer" },
       { initials: "LY", name: "Leslie Yahans", role: "Developer" },
     ],
@@ -236,12 +236,6 @@ const SIDE_PROJECTS: SideProject[] = [
   },
   { slug: "aviris-ui", name: "Aviris UI", tags: ["React", "TypeScript"], site: site("https://aviris-ui.vercel.app", "Aviris", true) },
   { slug: "quube", name: "Quube Landing Page", tags: ["Next.js", "Landing Page"], site: site("https://www.quube.tech", "We Turn Imagination Into Working Software | Quube", true) },
-  { slug: "revita", name: "Revita Shop", tags: ["React", "E-commerce"], site: site("https://revita-plum.vercel.app", "Revita - Fresh & Natural Juices", true) },
-  { slug: "ecommerce-admin", name: "E-Commerce Admin", tags: ["Next.js", "E-commerce"], site: site("https://ecommerce-admin-app-admin.vercel.app", "Create Next App", true) },
-  { slug: "travel", name: "Travel Website", tags: ["Next.js"], site: site("https://travel-website-jkghartey.vercel.app", null, false) },
-  { slug: "saas-landing", name: "SaaS Landing Page", tags: ["Next.js", "Landing Page"], site: site("https://saas-landing-page-five-plum.vercel.app", "Modern Design Tool Landing Page", true) },
-  { slug: "attio-landing", name: "Attio CRM Landing", tags: ["Next.js", "Landing Page"], site: site("https://attio-landing-seven.vercel.app", "Attio", true) },
-  { slug: "luxe-booking", name: "Luxe Booking", tags: ["Next.js"], site: site("https://nextjsairclone.vercel.app", "Luxe", true) },
 ]
 
 const GROUPS: Group[] = [

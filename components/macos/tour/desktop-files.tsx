@@ -12,6 +12,7 @@ const FILES: { label: string; icon: string; open: Target }[] = [
   // Every case study one double-click away, for anyone who'd rather browse than take the tour
   { label: "Case Studies", icon: "/icons/Folder.png", open: "projects" },
   { label: "Papermap", icon: "/icons/Pages.png", open: "work" },
+  { label: "Renmo", icon: "/icons/Pages.png", open: "renmo" },
   { label: "How I work with AI", icon: "/icons/Notes.png", open: "notes" },
   { label: "Resume.pdf", icon: "/icons/Preview.png", open: "resume" },
 ]

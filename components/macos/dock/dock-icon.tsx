@@ -84,6 +84,8 @@ function DockIcon({
       type="button"
       data-dock-id={app.id} // windows read this icon's position to open from / minimize into it
       tabIndex={tabIndex}
+      // Named here, not by the tooltip: tools that skip invisible text would leave the button unnamed
+      aria-label={[app.title, app.badge !== undefined && `${app.badge} new`, running && "open"].filter(Boolean).join(", ")}
       aria-keyshortcuts={movable ? "Alt+ArrowLeft Alt+ArrowRight" : undefined}
       onFocus={onFocus}
       onClick={launch}
@@ -134,16 +136,11 @@ function DockIcon({
           className="absolute -bottom-[3px] left-1/2 size-1 -translate-x-1/2 rounded-full bg-black/60 dark:bg-white/60"
         />
       )}
-      <span className="material-tooltip pointer-events-none absolute bottom-full left-1/2 mb-3 -translate-x-1/2 rounded-[10px] px-3 py-1 text-[0.875rem] leading-5 whitespace-nowrap text-foreground opacity-0 transition-opacity duration-100 group-hover:opacity-100 group-focus-visible:opacity-100 group-data-menu-open:opacity-0!">
+      <span
+        aria-hidden
+        className="material-tooltip pointer-events-none absolute bottom-full left-1/2 mb-3 -translate-x-1/2 rounded-[10px] px-3 py-1 text-[0.875rem] leading-5 whitespace-nowrap text-foreground opacity-0 transition-opacity duration-100 group-hover:opacity-100 group-focus-visible:opacity-100 group-data-menu-open:opacity-0!">
         {app.title}
-        {app.badge !== undefined && (
-          <span className="sr-only">, {app.badge} new</span>
-        )}
-        {running && <span className="sr-only">, open</span>}
-        <span
-          aria-hidden
-          className="material-tooltip-caret absolute top-full left-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45"
-        />
+        <span className="material-tooltip-caret absolute top-full left-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45" />
       </span>
     </motion.button>
   )
