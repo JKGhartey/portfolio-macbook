@@ -45,9 +45,9 @@ type App = {
   transient?: true
 }
 
-// Ask Me (components/apps/ask-me.tsx) and the "Ask" rows in Spotlight and iOS Search stay out of sight until
-// app/api/ask answers with a model: until then every question would end in "isn't connected yet"
-const ASK_ME_LIVE = false
+// Ask Me (components/apps/ask-me.tsx) and the "Ask" rows in Spotlight and iOS Search. Off hides them all; on, they need
+// AI_GATEWAY_API_KEY set (app/api/ask), or every question ends in "email this question"
+const ASK_ME_LIVE = true
 
 // The Dock only holds apps that open something on this site; the tools I use (tool: true) sit in Finder's Applications
 const apps: App[] = [

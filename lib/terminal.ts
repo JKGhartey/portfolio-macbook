@@ -35,7 +35,7 @@ function run(line: string, me: Me): string[] | "clear" {
     case "help":
       return pad(HELP)
     case "whoami":
-      return [`${me.name} — ${me.role}, ${me.location}`, "", me.bio]
+      return [`${me.name} · ${me.role}, ${me.location}`, "", me.bio]
     case "skills":
       return pad(Object.entries(me.skills))
     case "experience":

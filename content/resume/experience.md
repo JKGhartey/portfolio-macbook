@@ -1,4 +1,4 @@
-## Technical Lead · RenMo, Inc.
+## Technical Lead · Renmo Homes
 
 _Jul 2025 – now · Accra, Ghana · Hybrid · Full-time_
 
@@ -9,7 +9,7 @@ _Jul 2025 – now · Accra, Ghana · Hybrid · Full-time_
 
 **Skills:** React · Next.js · TypeScript · Tailwind CSS · REST APIs · Code review · Technical leadership
 
-## Full Stack Engineer · RenMo, Inc.
+## Full Stack Engineer · Renmo Homes
 
 _Mar 2025 – Jul 2025 · Accra, Ghana_
 

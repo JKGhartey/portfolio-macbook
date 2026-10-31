@@ -16,7 +16,7 @@ const SUGGESTIONS = [
 ]
 
 // The Ask Me app: a chat with an assistant that answers as me, from my CV and case studies (app/api/ask).
-// Replies stream in as plain text. While no model is connected the route answers 503, and the question goes by email.
+// Replies stream in as plain text. When the route can't answer (no key, too many questions, an outage) the question goes by email.
 // `question` is asked as soon as it opens: iOS Search hands over what you typed
 function AskMe({ question }: { question?: string }) {
   const [messages, setMessages] = React.useState<Message[]>([])
@@ -83,7 +83,8 @@ function AskMe({ question }: { question?: string }) {
           <div className="mx-auto flex max-w-[420px] flex-col items-center pt-6 text-center">
             <h2 className="text-[1.25rem] font-bold">Ask me anything</h2>
             <p className="mt-1 text-[0.875rem] text-neutral-500 dark:text-neutral-400">
-              About my work, how I build, or what I&apos;m looking for. Answers come from my CV and case studies.
+              About my work, how I build, or what I&apos;m looking for. An AI answers for me, from my CV, case studies
+              and notes.
             </p>
             <ul className="mt-5 flex w-full flex-col gap-2">
               {SUGGESTIONS.map((s) => (

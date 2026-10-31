@@ -161,10 +161,14 @@ function useTour(desk: Windows) {
     save(end(tour.current))
   }, [save])
 
+  // A banner that slid away unanswered, like a macOS notification: the trail goes on, and the next stop's banner
+  // still comes. Only Later or the X ends it
+  const hide = React.useCallback(() => setBanner(null), [])
+
   // Messages in the Dock: the banners come from there, so it brings the next one back
   const replayTour = () => step(replay(tour.current))
 
-  return { banner, open, choose, dismiss, onScroll, replay: replayTour }
+  return { banner, open, choose, dismiss, hide, onScroll, replay: replayTour }
 }
 
 export { useTour }

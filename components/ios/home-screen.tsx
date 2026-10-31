@@ -9,10 +9,11 @@ import { AppIcon, iosTitle, OPENS } from "@/components/ios/app-icon"
 import { AppView } from "@/components/ios/app-view"
 import { ControlCenter } from "@/components/ios/control-center"
 import { IpadWindows, useIpadWindows } from "@/components/ios/ipad-windows"
+import { ReadMeIcon } from "@/components/ios/read-me-icon"
 import { Search } from "@/components/ios/search"
 import { ToolsFolder, ToolsFolderIcon } from "@/components/ios/tools-folder"
 import { StatusBar } from "@/components/ios/status-bar"
-import { OPEN_WORK } from "@/components/macos/profile-widget"
+import { OPEN_FROM_CARD, type CardOpen } from "@/components/macos/profile-widget"
 import { appById as findApp, apps, type App } from "@/lib/apps"
 import type { Doc } from "@/lib/case-studies"
 import { deviceFor, paginate, rubberband, snapPage, type Tile } from "@/lib/ios"
@@ -22,18 +23,22 @@ import { cn } from "@/lib/utils"
 
 type Widgets = { profile: React.ReactNode; clock: React.ReactNode; spotify: React.ReactNode }
 
+// The case studies' Read Mes, one tap away as on the Mac's desktop (desktop-files.tsx), not only inside Files
+const READ_MES: Record<string, string> = { "readme:papermap": "Papermap", "readme:renmo-flow": "Renmo", "readme:balliq": "BalliQ" }
+const WORK = Object.keys(READ_MES)
+
 // What each device's home screen holds, in order. "widget:" tiles are the Mac's desktop widgets, two rows tall;
-// "folder:tools" is the tools I use (tools-folder.tsx).
+// "folder:tools" is the tools I use (tools-folder.tsx); "readme:" tiles are READ_MES.
 // iPhone leaves the Mac-only tools (Terminal, Cursor) off; iPad keeps them and pins its widgets in a side column
 const LAYOUT = {
   iphone: {
-    tiles: ["widget:profile", "about", "contacts", "resume", "notes", "calendar", "folder:tools", "widget:clock", "widget:spotify"],
+    tiles: ["widget:profile", ...WORK, "about", "contacts", "resume", "notes", "calendar", "folder:tools", "widget:clock", "widget:spotify"],
     // Four, like iOS. Projects sits here so the work is one tap away on every page
     dock: ["projects", "contact", "links", "settings"],
     recent: [],
   },
   ipad: {
-    tiles: ["about", "contacts", "resume", "notes", "calendar", "terminal", "cursor", "folder:tools"],
+    tiles: [...WORK, "about", "contacts", "resume", "notes", "calendar", "terminal", "cursor", "folder:tools"],
     dock: ["projects", "contact", "links", "assistant", "settings"],
     recent: ["resume"], // after the divider, like iPadOS's recent apps
   },
@@ -122,19 +127,33 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
   const [open, setOpen] = React.useState<{ id: string; rect: DOMRect; question?: string; doc?: Doc } | null>(null)
   const wm = useIpadWindows()
   const openWindow = wm.open
-  // The name card's "See my best work" opens Files on the best work, growing out of the button on iPhone
-  React.useEffect(() => {
-    const onWork = (e: Event) => {
-      const doc: Doc = { kind: "readme", slug: BEST_WORK }
+  // A Read Me opens in Files, growing out of what was tapped on iPhone
+  const openReadMe = React.useCallback(
+    (slug: string, rect: DOMRect) => {
+      const doc: Doc = { kind: "readme", slug }
       if (ipad) {
         openWindow("projects", { doc })
       } else {
-        setOpen({ id: "projects", rect: (e as CustomEvent<DOMRect>).detail, doc })
+        setOpen({ id: "projects", rect, doc })
+      }
+    },
+    [ipad, openWindow]
+  )
+  // The name card's buttons: the best work, Contact or the resume, growing out of the button on iPhone
+  React.useEffect(() => {
+    const onCard = (e: Event) => {
+      const { open, rect } = (e as CustomEvent<CardOpen>).detail
+      if (open === "work") {
+        openReadMe(BEST_WORK, rect)
+      } else if (ipad) {
+        openWindow(open)
+      } else {
+        setOpen({ id: open, rect })
       }
     }
-    window.addEventListener(OPEN_WORK, onWork)
-    return () => window.removeEventListener(OPEN_WORK, onWork)
-  }, [ipad, openWindow])
+    window.addEventListener(OPEN_FROM_CARD, onCard)
+    return () => window.removeEventListener(OPEN_FROM_CARD, onCard)
+  }, [openReadMe, ipad, openWindow])
   const [controlCenter, setControlCenter] = React.useState(false)
   const [search, setSearch] = React.useState(false)
   const [folder, setFolder] = React.useState(false)
@@ -151,7 +170,7 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
     }
   }
   const closed = React.useCallback(() => {
-    const id = open?.id
+    const id = open?.doc ? `readme:${open.doc.slug}` : open?.id
     setOpen(null)
     // Focus goes back to the icon that launched it (DESIGN.md §8)
     requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-ios-icon="${id}"]`)?.focus({ preventScroll: true }))
@@ -269,6 +288,13 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
                         <div key={tile.id} className="flex items-center justify-center">
                           {tile.id === "folder:tools" ? (
                             <ToolsFolderIcon size={iconSize} onOpen={() => setFolder(true)} />
+                          ) : READ_MES[tile.id] ? (
+                            <ReadMeIcon
+                              slug={tile.id.slice("readme:".length)}
+                              label={READ_MES[tile.id]}
+                              size={iconSize}
+                              onOpen={openReadMe}
+                            />
                           ) : (
                             <AppIcon app={appById(tile.id)} size={iconSize} onOpen={launch} />
                           )}

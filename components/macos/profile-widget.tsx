@@ -5,11 +5,21 @@ import { ArrowRight } from "lucide-react"
 
 import { OWNER, PROFILE } from "@/lib/profile"
 
-// The name card's button asks whichever shell is showing to open the best work (lib/tour.ts BEST_WORK); the Desktop and
-// the home screen each listen for it. The button's rect lets the phone grow the app out of it
-const OPEN_WORK = "open-best-work"
+// The name card's buttons ask whichever shell is showing to open something: the best work (lib/tour.ts BEST_WORK),
+// Contact or the resume. The Desktop and the home screen each listen for it. The button's rect lets the phone grow
+// the app out of it
+const OPEN_FROM_CARD = "open-from-name-card"
+type CardOpen = { open: "work" | "contact" | "resume"; rect: DOMRect }
 
-// Who this is, first in the widget column: the widgets alone don't say whose Mac it is, or where the work is
+function openFromCard(open: CardOpen["open"], button: HTMLElement) {
+  window.dispatchEvent(new CustomEvent<CardOpen>(OPEN_FROM_CARD, { detail: { open, rect: button.getBoundingClientRect() } }))
+}
+
+const secondary =
+  "flex h-8 items-center rounded-full bg-black/[0.06] px-3.5 text-[0.8125rem] font-semibold outline-none hover:bg-black/[0.1] focus-visible:ring-2 focus-visible:ring-tint/60 focus-visible:ring-offset-2 dark:bg-white/[0.12] dark:hover:bg-white/[0.18]"
+
+// Who this is, first in the widget column: the widgets alone don't say whose Mac it is, where the work is, or how to
+// reach me
 function ProfileWidget() {
   return (
     <section
@@ -32,18 +42,24 @@ function ProfileWidget() {
         </div>
       </div>
       <p className="line-clamp-2 text-[0.9375rem] leading-snug font-medium">{PROFILE.pitch}</p>
-      <button
-        type="button"
-        onClick={(e) =>
-          window.dispatchEvent(new CustomEvent(OPEN_WORK, { detail: e.currentTarget.getBoundingClientRect() }))
-        }
-        className="flex h-8 w-fit items-center gap-1.5 rounded-full bg-tint px-3.5 text-[0.8125rem] font-semibold text-white outline-none hover:brightness-110 focus-visible:ring-2 focus-visible:ring-tint/60 focus-visible:ring-offset-2"
-      >
-        See my best work
-        <ArrowRight aria-hidden className="size-3.5" strokeWidth={2.5} />
-      </button>
+      <div className="flex gap-1.5">
+        <button
+          type="button"
+          onClick={(e) => openFromCard("work", e.currentTarget)}
+          className="flex h-8 items-center gap-1.5 rounded-full bg-tint px-3.5 text-[0.8125rem] font-semibold text-white outline-none hover:brightness-110 focus-visible:ring-2 focus-visible:ring-tint/60 focus-visible:ring-offset-2"
+        >
+          See my best work
+          <ArrowRight aria-hidden className="size-3.5" strokeWidth={2.5} />
+        </button>
+        <button type="button" onClick={(e) => openFromCard("contact", e.currentTarget)} className={secondary}>
+          Contact
+        </button>
+        <button type="button" onClick={(e) => openFromCard("resume", e.currentTarget)} className={secondary}>
+          CV
+        </button>
+      </div>
     </section>
   )
 }
 
-export { OPEN_WORK, ProfileWidget }
+export { OPEN_FROM_CARD, ProfileWidget, type CardOpen }

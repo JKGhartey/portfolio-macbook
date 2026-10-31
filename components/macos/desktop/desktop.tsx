@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "motion/react"
 
 import { Dock } from "@/components/macos/dock"
 import { MenuBar } from "@/components/macos/menu-bar/menu-bar"
-import { OPEN_WORK } from "@/components/macos/profile-widget"
+import { OPEN_FROM_CARD, type CardOpen } from "@/components/macos/profile-widget"
 import { projectsMenus } from "@/components/macos/projects-menus"
 import { useApplySettings } from "@/components/macos/settings"
 import { finderState, newFinder } from "@/components/macos/use-finder"
@@ -26,12 +26,12 @@ function Desktop() {
   useApplySettings()
   const desk = useWindows()
   const tour = useTour(desk)
-  // The name card's "See my best work" (profile-widget.tsx) opens the best work, as the tour does. Desktop is
-  // mounted under the phone shells too, so it only answers while it's the one showing
+  // The name card's buttons (profile-widget.tsx) open the best work, Contact or the resume, as the tour does.
+  // Desktop is mounted under the phone shells too, so it only answers while it's the one showing
   React.useEffect(() => {
-    const onWork = () => matchMedia(MACOS_SHELL).matches && tour.open("work")
-    window.addEventListener(OPEN_WORK, onWork)
-    return () => window.removeEventListener(OPEN_WORK, onWork)
+    const onCard = (e: Event) => matchMedia(MACOS_SHELL).matches && tour.open((e as CustomEvent<CardOpen>).detail.open)
+    window.addEventListener(OPEN_FROM_CARD, onCard)
+    return () => window.removeEventListener(OPEN_FROM_CARD, onCard)
   }, [tour])
   const { windows, hidden, expose, front, setExpose, update, stateOf, openWindow, focus, minimize, close, hide } = desk
   const finders = windows
@@ -167,6 +167,7 @@ function Desktop() {
         banner={tour.banner}
         onChoose={tour.choose}
         onDismiss={tour.dismiss}
+        onExpire={tour.hide}
       />
     </>
   )

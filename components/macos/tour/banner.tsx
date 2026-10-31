@@ -8,17 +8,18 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { spring } from "@/lib/springs"
 import type { Action, Banner } from "@/lib/tour"
 
-type Props = { banner: Banner | null; onChoose: (action: Action) => void; onDismiss: () => void }
+// onDismiss: the X, which ends the tour. onExpire: the banner slid away by itself, which doesn't
+type Props = { banner: Banner | null; onChoose: (action: Action) => void; onDismiss: () => void; onExpire: () => void }
 
 // A Messages notification from "Jerome", top right under the menu bar near the screen's edge, like macOS's: it covers
 // the desktop files' top while it shows, as macOS's does. It never takes focus. The live
 // region stays mounted so screen readers hear each banner as it arrives
-function TourBanner({ banner, onChoose, onDismiss }: Props) {
+function TourBanner({ banner, onChoose, onDismiss, onExpire }: Props) {
   return (
     <div role="status" aria-live="polite" className="pointer-events-none fixed top-[42px] right-2.5 z-[36] hidden w-[340px] macos:flex">
       <AnimatePresence>
         {/* Keyed, so each banner starts with fresh hover and focus: a clicked banner never sees its pointerleave */}
-        {banner && <Card key={banner.id} banner={banner} onChoose={onChoose} onDismiss={onDismiss} />}
+        {banner && <Card key={banner.id} banner={banner} onChoose={onChoose} onDismiss={onDismiss} onExpire={onExpire} />}
       </AnimatePresence>
     </div>
   )
@@ -26,7 +27,7 @@ function TourBanner({ banner, onChoose, onDismiss }: Props) {
 
 // One banner. It slides away after 8s of being seen: the timer waits while the pointer or keyboard focus is on it,
 // and while the tab is in the background
-function Card({ banner, onChoose, onDismiss }: Props & { banner: Banner }) {
+function Card({ banner, onChoose, onDismiss, onExpire }: Props & { banner: Banner }) {
   const reduceMotion = useReducedMotion()
   const [hovered, setHovered] = React.useState(false)
   const [focused, setFocused] = React.useState(false)
@@ -39,16 +40,16 @@ function Card({ banner, onChoose, onDismiss }: Props & { banner: Banner }) {
     () => false
   )
 
-  // The latest onDismiss, so the desktop re-rendering (a window drag) doesn't restart the timer
-  const dismiss = React.useRef(onDismiss)
+  // The latest onExpire, so the desktop re-rendering (a window drag) doesn't restart the timer
+  const expire = React.useRef(onExpire)
   React.useEffect(() => {
-    dismiss.current = onDismiss
+    expire.current = onExpire
   })
   React.useEffect(() => {
     if (hovered || focused || !visible) {
       return
     }
-    const timer = setTimeout(() => dismiss.current(), 8000)
+    const timer = setTimeout(() => expire.current(), 8000)
     return () => clearTimeout(timer)
   }, [hovered, focused, visible])
 

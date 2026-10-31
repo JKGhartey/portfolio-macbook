@@ -194,15 +194,15 @@ const CASE_STUDIES: CaseStudy[] = [
     tags: ["Mobile App", "Landing Page"],
     comment: "Football trivia app I co-founded · side project, 2025–now",
     summary: {
-      text: "BalliQ is a football trivia game: four solo modes, a daily challenge, party games and a leaderboard. As co-founder and lead mobile and web developer, on the side, I built most of the Flutter app's screens and the balliqgame.com landing page.",
+      text: "BalliQ is a football trivia game: four solo modes, a daily challenge, party games and a leaderboard. As co-founder and lead frontend developer, on the side, I built most of the Flutter app's screens and the balliqgame.com landing page.",
       outcomes: ["Live on the App Store and Google Play", "Fully localised into French, 584 strings", "Light and warm dark themes on every screen"],
     },
-    role: "Co-founder, Lead Mobile & Web Developer",
+    role: "Co-founder, Lead Frontend Developer (Flutter & Web)",
     timeline: "Dec 2025 to Present",
     team: [
-      me("Co-founder, Lead Mobile & Web Developer"),
-      { initials: "NM", name: "Nana Yaw Kwakye Mensah", role: "Developer" },
-      { initials: "LY", name: "Leslie Yahans", role: "Developer" },
+      me("Co-founder, Lead Frontend Developer (Flutter & Web)"),
+      { initials: "NM", name: "Nana Yaw Kwakye Mensah", role: "Database Engineer" },
+      { initials: "LY", name: "Leslie Yahans", role: "Founder & CEO" },
     ],
     screenshots: shots("balliq", [
       "balliq-landing.png",

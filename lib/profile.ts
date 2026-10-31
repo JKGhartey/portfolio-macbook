@@ -26,8 +26,8 @@ const PROFILE = {
   },
   // From LinkedIn, latest first, for Terminal's `experience`. The full history is content/resume/experience.md
   experience: [
-    { role: "Technical Lead", company: "RenMo, Inc.", period: "Jul 2025 – now" },
-    { role: "Full Stack Engineer", company: "RenMo, Inc.", period: "Mar 2025 – Jul 2025" },
+    { role: "Technical Lead", company: "Renmo Homes", period: "Jul 2025 – now" },
+    { role: "Full Stack Engineer", company: "Renmo Homes", period: "Mar 2025 – Jul 2025" },
     { role: "Frontend Engineer", company: "Papermap", period: "Jan 2025 – now" },
     { role: "Frontend Developer", company: "Symliq Developers", period: "Jan 2024 – Dec 2024" },
     { role: "Frontend Engineer, Gen AI", company: "Katterodt LLC", period: "May 2022 – Mar 2025" },
