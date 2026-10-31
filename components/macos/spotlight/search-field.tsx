@@ -78,7 +78,7 @@ function SearchField({ s, inputRef }: { s: SpotlightState; inputRef: React.RefOb
           <AppIcon app={top} size={32} />
         ) : (
           !ask && (
-            // ponytail: decorative; there's no dictation to hand the voice to
+            // Trade-off: decorative; there's no dictation to hand the voice to
             <Mic
               aria-hidden
               className="size-6 text-neutral-500"

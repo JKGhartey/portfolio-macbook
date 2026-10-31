@@ -9,7 +9,7 @@ const row = "flex min-h-11 items-center gap-2 border-b border-black/[0.07] px-5 
 const label = "shrink-0 text-neutral-500 dark:text-neutral-400"
 
 // The Contact app, in either shell: a Mail-style compose sheet. Send hands the draft to the visitor's mail app.
-// ponytail: mailto, no server; add an email API route if visitors without a mail app matter
+// Trade-off: mailto, no server; add an email API route if visitors without a mail app matter
 function Contact() {
   // Filled in so a visitor only has to write the message; they can still change it
   const [subject, setSubject] = React.useState("Hello from your portfolio")

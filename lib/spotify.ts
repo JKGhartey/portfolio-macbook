@@ -44,7 +44,7 @@ function toTrack(item: SpotifyTrack, playing: boolean): Track {
 
 // A paused episode stays up while Spotify still reports it. Its history has no episodes, so once Spotify drops it
 // the widget falls back to the last song.
-// ponytail: no storage, so the episode is lost once Spotify drops it; save the last one seen if that matters
+// Trade-off: no storage, so the episode is lost once Spotify drops it; save the last one seen if that matters
 function toEpisode(item: SpotifyEpisode, playing: boolean): Track {
   return {
     title: item.name,
@@ -62,7 +62,7 @@ const spotifyConnected = () =>
   Boolean(process.env.SPOTIFY_CLIENT_ID && process.env.SPOTIFY_CLIENT_SECRET && process.env.SPOTIFY_REFRESH_TOKEN)
 
 // Access tokens last an hour; keep one per server instance instead of minting one per request
-// ponytail: per-instance cache, so each cold start mints its own token; fine at portfolio traffic
+// Trade-off: per-instance cache, so each cold start mints its own token; fine at portfolio traffic
 let token: { value: string; expires: number } | null = null
 
 async function getAccessToken() {

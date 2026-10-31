@@ -8,7 +8,7 @@ import { searchMenus, type AppMenu } from "@/lib/menus"
 import { BarMenu } from "./bar-menu"
 import { ROW, SEPARATOR } from "./styles"
 
-// macOS Help: a search field over the active app's menus, then a way to reach the owner
+// macOS Help: a search field over the active app's menus, then a way to reach me
 function HelpMenu({ menus }: { menus: AppMenu[] }) {
   const [query, setQuery] = React.useState("")
   const inputRef = React.useRef<HTMLInputElement>(null)

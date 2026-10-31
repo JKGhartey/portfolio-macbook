@@ -25,7 +25,7 @@ function SettingsApp({ split }: { split: boolean }) {
 
   const list = (
     <Screen title="Settings">
-      {/* Where the Apple Account sits: the portfolio's owner */}
+      {/* Where the Apple Account sits: me */}
       <List>
         <li className="flex items-center gap-3 px-4 py-2.5">
           <Image

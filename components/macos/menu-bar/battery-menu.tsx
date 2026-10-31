@@ -89,7 +89,7 @@ function BatteryMenu() {
               ))}
             </div>
             <div className={SEPARATOR} />
-            {/* ponytail: nothing here measures energy, so no app is ever named */}
+            {/* Trade-off: nothing here measures energy, so no app is ever named */}
             <p className={HEADING}>No Apps Using Significant Energy</p>
             <div className={SEPARATOR} />
             <Popover.Close

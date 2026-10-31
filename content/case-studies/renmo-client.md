@@ -8,7 +8,7 @@ At Renmo I built two frontends: the internal operations platform and a client-fa
 - **Buy Now, Pay Later (BPM)**: financing for personal items and essentials.
 - **Drive Now, Pay Later**: car financing with flexible monthly repayments.
 
-I joined as a frontend engineer and took on the role of **Tech Lead for the frontend team and the BPM unit**, responsible for the codebase, the architectural decisions, and the standard the rest of the team builds to.
+I joined in March 2025 as a full stack engineer and became **Tech Lead for the frontend team and the BPM unit** in July 2025, responsible for the codebase, the architectural decisions, and the standard the rest of the team builds to.
 
 *The customer-facing web app: marketing site, listings, applications, verification, payments, and dashboard, for 2,000+ users across Ghana.*
 

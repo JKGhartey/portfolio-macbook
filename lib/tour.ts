@@ -1,5 +1,5 @@
-// The guided tour: banners from "Jerome" in Messages that lead a first-time visitor from one stop to the next
-// (docs/superpowers/specs/2026-10-27-guided-tour-design.md). This is the trail itself; components/macos/tour drives it
+// The guided tour: banners from me in Messages that lead a first-time visitor from one stop to the next.
+// This is the trail itself; components/macos/tour drives it
 
 type Stop = "about" | "resume" | "work" | "projects" | "ai"
 type BannerId = "hello" | "work" | "more" | "ai" | "talk"

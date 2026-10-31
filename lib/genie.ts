@@ -64,7 +64,7 @@ function quadMatrix(
 function createGenie(surface: HTMLElement, win: Rect, icon: Rect) {
   const width = win.right - win.left
   const height = win.bottom - win.top
-  // ponytail: every strip is a full clone, ~2ms each before the first frame (Finder, dev build). 24 keeps the curves smooth
+  // Trade-off: every strip is a full clone, ~2ms each before the first frame (Finder, dev build). 24 keeps the curves smooth
   // and the start under ~3 frames; rasterize once to a canvas/WebGL mesh if windows get much heavier
   const count = Math.min(24, Math.max(12, Math.round(height / 22)))
   const strip = height / count

@@ -7,7 +7,7 @@ import { CalendarTile } from "@/components/macos/dock/calendar-tile"
 import type { App } from "@/lib/apps"
 import { cn } from "@/lib/utils"
 
-// Only these open, as on the Mac; every other icon just answers the press (the owner's decision)
+// Only these open, as on the Mac; every other icon just answers the press (my call)
 const OPENS = new Set(["projects", "settings", "about", "contacts", "resume", "contact", "notes", "terminal", "cursor", "assistant", "calendar", "links"])
 
 // iOS names for the Mac's apps. Projects keeps its name (it holds the case studies, and "Files" hid them) though

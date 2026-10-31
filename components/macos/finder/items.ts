@@ -24,7 +24,7 @@ const SECTIONS = [
 ] as const
 
 // macOS Finder's tags: color names in Finder's order. Light values are Apple's system colors; dark values were
-// sampled from a Tahoe Finder screenshot. Each color quietly stands for one of the owner's tech tags (hover hint)
+// sampled from a Tahoe Finder screenshot. Each color quietly stands for one of my tech tags (hover hint)
 const TAG_COLORS = [
   { color: "Red", tech: "Next.js", dot: "bg-[#FF3B30] dark:bg-[#FF695E]" },
   { color: "Orange", tech: "E-commerce", dot: "bg-[#FF9500] dark:bg-[#FFC12C]" },

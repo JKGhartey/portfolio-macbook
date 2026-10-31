@@ -1,6 +1,6 @@
 // Just enough Markdown for the case-study write-ups (content/case-studies/*.md): headings, paragraphs, lists, quotes,
 // images, rules, code fences and the ```colors palette fence. Anything else stays visible as paragraph text.
-// ponytail: hand-rolled for a fixed subset; swap for a real parser if the write-ups need tables or nesting
+// Trade-off: hand-rolled for a fixed subset; swap for a real parser if the write-ups need tables or nesting
 
 type Inline =
   | { type: "text"; text: string }

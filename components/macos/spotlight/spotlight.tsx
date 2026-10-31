@@ -12,7 +12,7 @@ import { ScopeList } from "./scope-list"
 import { SearchField } from "./search-field"
 import { useSpotlight } from "./use-spotlight"
 
-// ponytail: only apps are searchable; Files, Actions and Clipboard open empty until projects, actions and a
+// Trade-off: only apps are searchable; Files, Actions and Clipboard open empty until projects, actions and a
 // clipboard history exist to search
 function Spotlight({
   open,

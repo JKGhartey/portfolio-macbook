@@ -23,7 +23,7 @@ function sourceTree(files: SourceFile[]): SourceFolder {
 }
 
 // Just enough colour to read TypeScript: comments, strings, keywords, numbers, calls, capitalised names. One line at
-// a time, so a template string spanning lines loses its colour after the first. ponytail: swap for Shiki if the
+// a time, so a template string spanning lines loses its colour after the first. Trade-off: swap for Shiki if the
 // viewer ever needs real grammar
 const TOKEN =
   /(\/\/.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)|\b(import|export|from|const|let|function|return|if|else|for|of|in|type|async|await|new|switch|case|default|true|false|null|undefined|while|break|typeof|as|satisfies)\b|\b(\d+(?:\.\d+)?)\b|([A-Za-z_$][\w$]*(?=\())|\b([A-Z][\w$]*)\b/g

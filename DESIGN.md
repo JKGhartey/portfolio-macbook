@@ -8,9 +8,9 @@ A personal portfolio that **is an operating system**: a macOS-style desktop on l
 - Toolbars that float over content, made of grouped capsule buttons, with large bold titles.
 - Content that scrolls under a soft blurred edge instead of a hairline divider.
 
-The Sonoma wallpaper is a deliberate exception, chosen by the owner (§10).
+The Sonoma wallpaper is a deliberate exception, my call (§10).
 
-Source of truth for motion and material rules: the `apple-design` skill (`~/.claude/skills/apple-design/SKILL.md`). This doc applies those rules to this project.
+This is the brief my coding agents work from, and the one I check their work against (the "How I work with AI" note in Notes explains how). Motion and material rules come from an Apple design skill I give them; this doc applies those rules to this project.
 
 ---
 
@@ -186,9 +186,9 @@ Bounce appears **only** when the user's gesture carried momentum. Something that
 ```
 
 ### Menu bar
-Implemented in `components/macos/menu-bar.tsx` (design: `docs/superpowers/specs/2026-10-26-menu-bar-design.md`). Real macOS is the spec.
-- **Look (owner's decision, 2026-10-26, from a Tahoe screenshot):** 34px tall, full width, **transparent** (no material). White 13px system text with a soft shadow, the same in both themes because the wallpaper behind it is the same. macOS shell only.
-- **Left:** the owner's **j g monogram** (`jg-mark.tsx`, never the Apple logo), then the active app's name in bold, then its menus. The j g menu has About This Portfolio (a draggable "About This Mac"-style panel: name, role, built-with), Sleep (black until a click or key), Restart… (mark, then reload) and Shut Down… (black with a dim mark; a click or key starts it up with no reload). A waking press never clicks what's underneath.
+Implemented in `components/macos/menu-bar.tsx`. Real macOS is the spec.
+- **Look (my call, 2026-10-26, from a Tahoe screenshot):** 34px tall, full width, **transparent** (no material). White 13px system text with a soft shadow, the same in both themes because the wallpaper behind it is the same. macOS shell only.
+- **Left:** my **j g monogram** (`jg-mark.tsx`, never the Apple logo), then the active app's name in bold, then its menus. The j g menu has About This Portfolio (a draggable "About This Mac"-style panel: name, role, built-with), Sleep (black until a click or key), Restart… (mark, then reload) and Shut Down… (black with a dim mark; a click or key starts it up with no reload). A waking press never clicks what's underneath.
 - **The bar follows the active app.** Menus are data (`lib/menus.ts`). Projects' menus (`projects-menus.ts`) are laid out like Finder's but say **Projects** (§10). Items with a real action work and stay in sync with the window's toolbar through `useFinder()`. Items macOS has that mean nothing here are greyed. Only Projects opens windows today, so it's always the active app.
 - **Help** is a search over the active app's menus, as on macOS (typing filters items; picking runs one), then Contact (opens the Contact app via the Dock).
 - **Menus** open on pointer-down. Once one is open, hovering the others switches instantly. Arrows, Return and Esc work (Base UI `Menubar`). The open title gets a translucent pill. Rows look like the Finder toolbar menus: 24px, `#0a63d6` highlight, greyed at 40%, a check column where items are checkable, shortcuts dimmed on the right.
@@ -225,7 +225,7 @@ Implemented in `components/macos/menu-bar.tsx` (design: `docs/superpowers/specs/
 - Background follows conditions: blue for clear or partly cloudy days, grey for overcast, rain, fog or snow, navy at night. It doesn't change with the site theme, matching Apple.
 - The widget streams in behind `<Suspense>`, and if the fetch fails it simply doesn't appear. Desktop shell only for now.
 
-- **Clock** (`components/macos/clock-widget.tsx`): medium widget, one analog face for Accra (`Africa/Accra`, the owner) beside its digital time and how far it is from the visitor's ("2 hours behind you", or "Same time as you" in Ghana). Four faces used to sit here; "Local" just repeated Accra for visitors in Ghana.
+- **Clock** (`components/macos/clock-widget.tsx`): medium widget, one analog face for Accra (`Africa/Accra`, where I live) beside its digital time and how far it is from the visitor's ("2 hours behind you", or "Same time as you" in Ghana). Four faces used to sit here; "Local" just repeated Accra for visitors in Ghana.
   - The face is dark between 6pm and 6am, with an orange second hand (hidden under reduced motion).
   - Wall-clock math is `clockIn` and `apart` in `lib/time.ts` (tests: `pnpm test`).
   - Renders in the browser only, using `useSyncExternalStore` with a null server snapshot. Follows the site theme.
@@ -243,8 +243,8 @@ Implemented in `components/macos/menu-bar.tsx` (design: `docs/superpowers/specs/
     4. Put `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` and `SPOTIFY_REFRESH_TOKEN` in `.env.local`, and add them on Vercel.
     - Refresh tokens expire after 180 days (the current one around 2027-04-26). After that the widget says "Not Playing" until steps 2 to 4 are run again.
 - **Small widgets** (`squares` in `app/page.tsx`): two half-width cards side by side under Spotify (`smallWidget` in `reading-widget.tsx`, each 50% minus half the 16px gap). On the iPhone they share one widget tile (`widget:squares`); on the iPad they join the side column. A card that renders nothing leaves the other at half width, not stretched.
-  - **Reading** (`reading-widget.tsx`, `lib/reading.ts`): the book's cover over a blurred copy, "Reading", then title and author. The book is set by hand in `lib/reading.ts` (Apple Books shares nothing); Jerome tells Claude when he starts a new one. Cover and store link come from the iTunes Search API (ebooks), cached for a day; no match shows a book icon and no link. Covers come from `*.mzstatic.com`, allowed in `next.config.ts`.
-  - **Duolingo** (`duolingo-widget.tsx`, `lib/duolingo.ts`): modelled on Duolingo's own iOS widget. Sky gradient (`#5490e3` → `#94baea`) and pale text (`#e0ebfa`), both sampled from the real widget; Duolingo's rounded streak flame (with a drop cut out) and the streak centred, a nudge line, and Duo peeking from the bottom right. Duo (`public/widgets/duo.png`) is cut from a screenshot of Jerome's own Duolingo widget with the sky keyed out; Duolingo publishes no downloadable artwork. The nudge reads "Early lesson?" before noon Accra time, "Lesson time?" after, and "Done for today" once the streak's `endDate` is today. Read from Duolingo's public profile endpoint (unofficial, no login), cached for 15 minutes. If it fails the card is left out. Links to the profile.
+  - **Reading** (`reading-widget.tsx`, `lib/reading.ts`): the book's cover over a blurred copy, "Reading", then title and author. The book is set by hand in `lib/reading.ts` (Apple Books shares nothing); I change it when I start a new one. Cover and store link come from the iTunes Search API (ebooks), cached for a day; no match shows a book icon and no link. Covers come from `*.mzstatic.com`, allowed in `next.config.ts`.
+  - **Duolingo** (`duolingo-widget.tsx`, `lib/duolingo.ts`): modelled on Duolingo's own iOS widget. Sky gradient (`#5490e3` → `#94baea`) and pale text (`#e0ebfa`), both sampled from the real widget; Duolingo's rounded streak flame (with a drop cut out) and the streak centred, a nudge line, and Duo peeking from the bottom right. Duo (`public/widgets/duo.png`) is cut from a screenshot of my own Duolingo widget with the sky keyed out; Duolingo publishes no downloadable artwork. The nudge reads "Early lesson?" before noon Accra time, "Lesson time?" after, and "Done for today" once the streak's `endDate` is today. Read from Duolingo's public profile endpoint (unofficial, no login), cached for 15 minutes. If it fails the card is left out. Links to the profile.
 - Widgets live in one fixed column (`top-12 left-6`, 16px gap) in `app/page.tsx`, capped above the Dock. The full column needs a screen ~1034px tall; on a shorter one the widgets that would reach the Dock wrap into a second column, where windows (About, on load) may cover them. That's fine: they're personality, not the main focus.
 
 ### Finder (the Projects app; mock, `components/macos/finder.tsx`)
@@ -254,7 +254,7 @@ Implemented in `components/macos/menu-bar.tsx` (design: `docs/superpowers/specs/
   - **Favourites:** Case Studies, Side Projects, Résumé.
   - **Locations:** Jerome's MacBook, Bin.
   - **Tags:** exactly as Finder shows them. Color names in Finder's order (Red, Orange, Yellow, Green, Blue, Purple, Grey), then "All Tags…" with Finder's glyph: two heavily overlapping rings, the left one in front, with the back ring masked so only its right arc shows. Dark dot colors were sampled from a Tahoe screenshot; light mode uses Apple's system colors.
-    - Each color quietly maps to one of the owner's tech tags, shown as a hover hint and to screen readers: Red Next.js, Orange E-commerce, Yellow Landing Page, Green B2B SaaS, Blue React, Purple TypeScript, Grey FinTech. Clicking a tag filters to those projects.
+    - Each color quietly maps to one of my tech tags, shown as a hover hint and to screen readers: Red Next.js, Orange E-commerce, Yellow Landing Page, Green B2B SaaS, Blue React, Purple TypeScript, Grey FinTech. Clicking a tag filters to those projects.
     - Tags are not drawn on the folders themselves.
   - Locations and "All Tags…" icons are grey; Favourites and Recents are accent blue.
   - Above the sidebar items, a blurred, masked scroll edge lets items fade out under the traffic lights.
@@ -291,7 +291,7 @@ Implemented in `components/macos/menu-bar.tsx` (design: `docs/superpowers/specs/
   - Rows fit the measured area, so pages split on any screen. A widget that renders nothing (weather API failed) collapses and the icons close up.
   - Sideways swipe flips pages 1:1 with rubber-banding and momentum (`snapPage`, one page per flick). iOS 26's **Search pill** sits above the Dock and turns into page dots while you swipe.
   - Swipe down from the top-right corner → **Control Center** (`control-center.tsx`: Appearance for real, pretend connectivity toggles). Swipe down anywhere else, or tap the pill → **Search** (`search.tsx`: finds apps by name).
-  - Only Files and Settings open; every other icon only answers the press (owner's decision), as on the Mac.
+  - Only Files and Settings open; every other icon only answers the press (my call), as on the Mac.
 - **App launch** (`app-view.tsx`): one `progress` value (0 = on the icon, 1 = full screen) drives a non-uniform scale from the icon's rect, compensated corner radii and a fade over the icon. The home screen zooms to 1.06 behind it. Go home by swiping up on the home indicator (1:1, velocity first, then 25% travel) or tapping it; Esc too. Focus returns to the icon.
 - **Inside an app** (`nav.tsx`): large title that collapses into the bar on scroll; inset grouped lists. iPhone pushes the detail from the right (list slides 30% left under it); iPad shows list and detail side by side. No edge-swipe back: Safari owns that edge.
   - **Projects** (`files-app.tsx`, styled as iOS Files): Finder's places (Recents, Favourites, Tags) and projects; a project opens live in a new tab. iPad shows projects as an icon grid.
@@ -335,9 +335,9 @@ Window/app state (open apps, z-order, focused id, minimized, positions) lives in
 
 ## 10. Legal / originality guardrails
 
-- **Dock icons (owner's decision, 2026-10-26):** real macOS app icons or community macOS-style icons may be used. They live in `public/icons/<App Name>.png` (144×188 Figma exports with the icon in the top 144px square) and are wired via `image` in `lib/apps.ts`. This is a known copyright/trademark risk: a DMCA notice could take the site down. To back out, delete the `image` fields and the gradient tiles return. Note: macosicons.com's terms (checked 2026-10-26) only allow use "on your own devices". Publishing one on this site needs the creator's permission, unless that icon carries its own license.
-- **Case-study file icons (owner's decision, 2026-10-26):** `public/icons/Document.png`, `Contact Card.png`, `Web Link.png` and `Preview.png` are the real Tahoe icons, exported on the owner's Mac with `NSWorkspace.icon(forFile:)` (1024px squares, not the 144×188 Dock exports). Same risk and back-out as the Dock icons.
-- **Wallpaper (owner's decision, 2026-10-26):** macOS Sonoma. The light and dark frames were taken from `/System/Library/Desktop Pictures/Sonoma.heic`, center-cropped to 16:10 and saved as `public/wallpapers/sonoma-{light,dark}.webp` (2880×1800). Same Apple-artwork risk as the icons.
+- **Dock icons (my call, 2026-10-26):** real macOS app icons or community macOS-style icons may be used. They live in `public/icons/<App Name>.png` (144×188 Figma exports with the icon in the top 144px square) and are wired via `image` in `lib/apps.ts`. This is a known copyright/trademark risk: a DMCA notice could take the site down. To back out, delete the `image` fields and the gradient tiles return. Note: macosicons.com's terms (checked 2026-10-26) only allow use "on your own devices". Publishing one on this site needs the creator's permission, unless that icon carries its own license.
+- **Case-study file icons (my call, 2026-10-26):** `public/icons/Document.png`, `Contact Card.png`, `Web Link.png` and `Preview.png` are the real Tahoe icons, exported on my Mac with `NSWorkspace.icon(forFile:)` (1024px squares, not the 144×188 Dock exports). Same risk and back-out as the Dock icons.
+- **Wallpaper (my call, 2026-10-26):** macOS Sonoma. The light and dark frames were taken from `/System/Library/Desktop Pictures/Sonoma.heic`, center-cropped to 16:10 and saved as `public/wallpapers/sonoma-{light,dark}.webp` (2880×1800). Same Apple-artwork risk as the icons.
 - Still no Apple logo and no SF Symbols assets copied as images.
 - Don't name UI after Apple products in visible copy ("Finder", "Safari" etc. are fine as internal component names; user-facing labels use our own names like "Projects" and "Links").
 - The site must not be mistakable for an actual Apple login or system prompt. No fake permission dialogs, no password fields styled like system auth.
@@ -346,6 +346,5 @@ Window/app state (open apps, z-order, focused id, minimized, positions) lives in
 
 ## 11. Open questions
 
-- Owner name, bio, project list and résumé PDF (fill `content/`).
 - Should Terminal ship in v1 or later?
 - Custom accent color, or stay with system blue?

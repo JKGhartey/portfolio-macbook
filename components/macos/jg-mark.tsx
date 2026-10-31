@@ -1,6 +1,6 @@
 import * as React from "react"
 
-// The owner's mark: a lowercase j and g drawn as one single-colour monogram, in place of Apple's logo
+// My mark: a lowercase j and g drawn as one single-colour monogram, in place of Apple's logo
 function JgMark(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg

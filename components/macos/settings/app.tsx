@@ -181,7 +181,7 @@ function SettingsApp() {
             />
           </label>
 
-          {/* Where the Apple Account sits: the portfolio's owner */}
+          {/* Where the Apple Account sits: me */}
           <div className="mb-3 flex items-center gap-2.5 px-1.5 py-1">
             <Image
               src="/avatar/notion-face.png"

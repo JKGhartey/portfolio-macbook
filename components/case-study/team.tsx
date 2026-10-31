@@ -5,7 +5,7 @@ import * as React from "react"
 import type { CaseStudy } from "@/lib/case-studies"
 import { cn } from "@/lib/utils"
 
-// Who built it, as a contact list: initials avatar, name, role. The owner comes first, marked "me". `member` is the
+// Who built it, as a contact list: initials avatar, name, role. I come first, marked "me". `member` is the
 // person whose card was opened: highlighted and scrolled into view, like Contacts selecting a card
 function Team({ study, member }: { study: CaseStudy; member?: number }) {
   const selectedRef = React.useRef<HTMLLIElement>(null)

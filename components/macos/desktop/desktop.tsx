@@ -67,7 +67,7 @@ function Desktop() {
 
   return (
     <>
-      {/* ponytail: the menu bar always shows Projects' menus, even with System Settings in front; give Settings its own if it needs them */}
+      {/* Trade-off: the menu bar always shows Projects' menus, even with System Settings in front; give Settings its own if it needs them */}
       <MenuBar
         menus={projectsMenus({
           // With no window open the menus still need a state to read; a fresh one greys out the window items

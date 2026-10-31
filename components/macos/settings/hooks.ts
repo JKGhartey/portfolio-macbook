@@ -14,7 +14,7 @@ function useSettings() {
 }
 
 // Paints the accent, wallpaper and Dock hiding on <html> for globals.css. Defaults need no attribute
-// ponytail: applied after hydration, so a non-default accent or wallpaper flashes on load; an inline head script fixes it if it shows
+// Trade-off: applied after hydration, so a non-default accent or wallpaper flashes on load; an inline head script fixes it if it shows
 function useApplySettings() {
   const { accent, wallpaper, autohide } = useSettings()
   React.useEffect(() => {

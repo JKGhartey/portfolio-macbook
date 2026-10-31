@@ -18,7 +18,7 @@ const navButton =
 // popover like Calendar's; its buttons open the visitor's Google Calendar or Outlook with the event filled in and
 // me as the guest, so saving it there sends me the invite. Days are my days (Accra, UTC); times show in the
 // visitor's time zone (System Settings). Booked calls show on the grid until reload; clicking one opens it to delete.
-// ponytail: no availability check against my real calendar; add a free/busy API if double-booking happens
+// Trade-off: no availability check against my real calendar; add a free/busy API if double-booking happens
 function Calendar() {
   const { locale, timeZone, hour12 } = formatOptions(useSettings())
   const [now] = React.useState(() => Date.now())

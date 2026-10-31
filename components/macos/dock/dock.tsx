@@ -146,7 +146,7 @@ function Dock({
         onPointerLeave={() => mouseX.set(Infinity)}
         // z-35: above every window (z 10+) and the About panel (30), like macOS's Dock; below the menu bar (40),
         // the Genie strips (40, a minimizing window pours over the Dock) and menus (50).
-        // ponytail: windows stack 10 + index, so past ~25 open windows they'd climb over the Dock; cap the window range if that ever matters
+        // Trade-off: windows stack 10 + index, so past ~25 open windows they'd climb over the Dock; cap the window range if that ever matters
         // Full screen or auto-hide (the tucked: variant): slides below the screen edge; a 6px strip along the bottom edge (::before) brings it back on hover,
         // ::after keeps it while the pointer sits in the 4px gap under it, and it stays while focused or its menu is open
         // Hidden until hydrated: the server only knows the default size, so it would show and then shrink to the visitor's

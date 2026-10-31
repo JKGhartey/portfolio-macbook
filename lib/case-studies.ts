@@ -126,7 +126,7 @@ const CASE_STUDIES: CaseStudy[] = [
       outcomes: ["One flow across three apps and four roles", "Handoff bugs found by an agent playing each role", "User manual written from the finished run"],
     },
     role: "Tech Lead (Frontend & BPM)",
-    timeline: "Mar 2025 to Present",
+    timeline: "Mar 2025 to Present, Tech Lead since Jul 2025",
     team: RENMO_TEAM,
     // One application (#214) followed through all three apps
     screenshots: shots("renmo", [
@@ -149,7 +149,7 @@ const CASE_STUDIES: CaseStudy[] = [
       outcomes: ["Live for 2,000+ users across Ghana", "Three pre-qualification and verification flows", "Mixpanel on every key funnel step"],
     },
     role: "Tech Lead (Frontend & BPM)",
-    timeline: "2025 to Present",
+    timeline: "Mar 2025 to Present, Tech Lead since Jul 2025",
     team: RENMO_TEAM,
     screenshots: shots("renmo", [
       "client-dashboard.png",
@@ -175,7 +175,7 @@ const CASE_STUDIES: CaseStudy[] = [
       outcomes: ["270+ page and component files, no rewrites", "One role config drives every sidebar and route guard", "Operations dashboard rebuilt off Power BI"],
     },
     role: "Tech Lead (Frontend & BPM)",
-    timeline: "2025 to Present",
+    timeline: "Mar 2025 to Present, Tech Lead since Jul 2025",
     team: RENMO_TEAM,
     screenshots: shots("renmo", [
       "operations-dashboard.png",

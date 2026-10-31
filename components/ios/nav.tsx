@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
 
 // iOS navigation for Files and Settings. On iPhone the detail pushes over the list from the right (the list slides
 // a third of the way left under it); on iPad they sit side by side, like a split view.
-// ponytail: no edge-swipe back; Safari owns that edge for its own history. The back button does it
+// Trade-off: no edge-swipe back; Safari owns that edge for its own history. The back button does it
 function Navigation({
   split,
   list,

@@ -236,7 +236,7 @@ function RoundToggle({
   )
 }
 
-// ponytail: always "Not Playing"; the Spotify track is fetched server-side for the desktop widget, pass it down if this should show it
+// Trade-off: always "Not Playing"; the Spotify track is fetched server-side for the desktop widget, pass it down if this should show it
 function NowPlaying() {
   return (
     <section

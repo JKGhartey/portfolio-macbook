@@ -9,7 +9,7 @@ Every repo I work in has an instructions file the agent reads before it touches 
 - **Root cause before a fix.** A bug report names a symptom. The agent has to find where the problem actually starts, and fix it once there, not in every place it shows up.
 - **Don't over-split.** No one-line files and no wrappers that only pass props through. A split should make each file easier to read.
 
-Agents follow rules like these far more consistently than they follow taste. So I write the taste down.
+Agents follow rules like these far more consistently than they follow taste. So I write the taste down. For this site, that's DESIGN.md: the brief my agents build from and the one I review them against. Open Cursor in the Dock to read it next to the code.
 
 ## Agents as QA testers
 
