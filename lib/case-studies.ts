@@ -234,8 +234,24 @@ const SIDE_PROJECTS: SideProject[] = [
     // No site link while beyondh1b.com is paused (HTTP 402 since 2026-10-26; the Read Me says so). When it's back:
     // site: site("https://beyondh1b.com", null, false, "/case-studies/beyondh1b/hero.png"),
   },
-  { slug: "aviris-ui", name: "Aviris UI", tags: ["React", "TypeScript"], comment: "My component library on shadcn/ui, with a CLI and docs site", site: site("https://aviris-ui.vercel.app", "Aviris", true) },
-  { slug: "quube", name: "Quube Landing Page", tags: ["Next.js", "Landing Page"], comment: "Marketing site for a software studio · 2025", site: site("https://www.quube.tech", "We Turn Imagination Into Working Software | Quube", true) },
+  {
+    slug: "aviris-ui",
+    name: "Aviris UI",
+    tags: ["React", "TypeScript"],
+    comment: "My component library on shadcn/ui, with a CLI and docs site",
+    readme: true,
+    screenshots: shots("aviris-ui", ["aviris-ui-home.png", "why-aviris.png", "features.png", "templates.png"]),
+    site: site("https://aviris-ui.vercel.app", "Aviris", true),
+  },
+  {
+    slug: "quube",
+    name: "Quube Landing Page",
+    tags: ["Next.js", "Landing Page"],
+    comment: "Marketing site for a software studio · 2025",
+    readme: true,
+    screenshots: shots("quube", ["quube-home.jpg", "selected-work.jpg", "services.jpg", "process.jpg", "pricing.jpg", "case-study-page.jpg"]),
+    site: site("https://www.quube.tech", "We Turn Imagination Into Working Software | Quube", true),
+  },
 ]
 
 const GROUPS: Group[] = [
