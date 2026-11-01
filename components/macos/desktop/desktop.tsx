@@ -7,7 +7,6 @@ import { Dock } from "@/components/macos/dock"
 import { MenuBar } from "@/components/macos/menu-bar/menu-bar"
 import { OPEN_FROM_CARD, type CardOpen } from "@/components/macos/profile-widget"
 import { projectsMenus } from "@/components/macos/projects-menus"
-import { useApplySettings } from "@/components/macos/settings"
 import { finderState, newFinder } from "@/components/macos/use-finder"
 import { TourBanner } from "@/components/macos/tour/banner"
 import { DesktopFiles } from "@/components/macos/tour/desktop-files"
@@ -23,7 +22,6 @@ import { FINDER, sizeOf, titleOf, VIEWS, type Win } from "./views"
 import { WindowContent } from "./window-content"
 
 function Desktop() {
-  useApplySettings()
   const desk = useWindows()
   const tour = useTour(desk)
   // The name card's buttons (profile-widget.tsx) open the best work, Contact or the resume, as the tour does.

@@ -3,6 +3,8 @@
 import * as React from "react"
 import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes"
 
+import { useApplySettings } from "@/components/macos/settings"
+
 function ThemeProvider({
   children,
   ...props
@@ -16,6 +18,7 @@ function ThemeProvider({
       {...props}
     >
       <ThemeHotkey />
+      <SettingsMarks />
       {children}
     </NextThemesProvider>
   )
@@ -32,6 +35,13 @@ function isTypingTarget(target: EventTarget | null) {
     target.tagName === "TEXTAREA" ||
     target.tagName === "SELECT"
   )
+}
+
+// Settings ▸ Appearance and Wallpaper, marked on <html> for the CSS. Here rather than in a shell: the hidden shell is
+// never hydrated (components/hydrate-when.tsx), and these apply to both
+function SettingsMarks() {
+  useApplySettings()
+  return null
 }
 
 function ThemeHotkey() {
