@@ -13,7 +13,7 @@ function Resume() {
       <object data={`${PROFILE.resume}#view=FitH&navpanes=0`} type="application/pdf" aria-label="Resume" className="size-full">
         <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
           <p className="text-[0.9375rem] text-neutral-500 dark:text-neutral-400">This browser can&apos;t show the PDF here.</p>
-          <a href={PROFILE.resume} target="_blank" rel="noreferrer" className={`${capsule} bg-tint text-white`}>
+          <a href={PROFILE.resume} target="_blank" rel="noreferrer" className={`${capsule} bg-selection text-white`}>
             Open Resume
           </a>
         </div>

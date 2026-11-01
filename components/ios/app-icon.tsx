@@ -30,7 +30,6 @@ function AppIcon({
     <button
       type="button"
       data-ios-icon={app.id}
-      aria-label={app.badge ? `${iosTitle(app)}, ${app.badge} new` : iosTitle(app)}
       onClick={(event) => onOpen(app.id, event.currentTarget.firstElementChild!.getBoundingClientRect())}
       className="group flex min-w-0 flex-col items-center gap-1 outline-none"
     >
@@ -64,11 +63,18 @@ function AppIcon({
           </span>
         )}
       </span>
-      {label && (
-        <span className="max-w-full truncate px-0.5 text-[0.75rem] leading-tight font-medium tracking-[0.01em] text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.45)]">
-          {iosTitle(app)}
-        </span>
-      )}
+      {/* The button's name comes from its text, not aria-label: Calendar's visible date would otherwise have to be
+          repeated in the label. Dock icons keep the name for screen readers only */}
+      <span
+        className={
+          label
+            ? "max-w-full truncate px-0.5 text-[0.75rem] leading-tight font-medium tracking-[0.01em] text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.45)]"
+            : "sr-only"
+        }
+      >
+        {iosTitle(app)}
+      </span>
+      {app.badge && <span className="sr-only">, {app.badge} new</span>}
     </button>
   )
 }

@@ -46,7 +46,7 @@ function ProfileWidget() {
         <button
           type="button"
           onClick={(e) => openFromCard("work", e.currentTarget)}
-          className="flex h-8 items-center gap-1.5 rounded-full bg-tint px-3.5 text-[0.8125rem] font-semibold text-white outline-none hover:brightness-110 focus-visible:ring-2 focus-visible:ring-tint/60 focus-visible:ring-offset-2"
+          className="flex h-8 items-center gap-1.5 rounded-full bg-selection px-3.5 text-[0.8125rem] font-semibold text-white outline-none hover:brightness-110 focus-visible:ring-2 focus-visible:ring-tint/60 focus-visible:ring-offset-2"
         >
           See my best work
           <ArrowRight aria-hidden className="size-3.5" strokeWidth={2.5} />

@@ -84,8 +84,6 @@ function DockIcon({
       type="button"
       data-dock-id={app.id} // windows read this icon's position to open from / minimize into it
       tabIndex={tabIndex}
-      // Named here, not by the tooltip: tools that skip invisible text would leave the button unnamed
-      aria-label={[app.title, app.badge !== undefined && `${app.badge} new`, running && "open"].filter(Boolean).join(", ")}
       aria-keyshortcuts={movable ? "Alt+ArrowLeft Alt+ArrowRight" : undefined}
       onFocus={onFocus}
       onClick={launch}
@@ -94,6 +92,11 @@ function DockIcon({
       // While its menu is open the icon stays darkened, like a held press, and its name tooltip steps aside
       data-menu-open={menuOpen || undefined}
     >
+      {/* The button's name. Not the tooltip, which tools that skip invisible text would miss, and not aria-label,
+          which would have to repeat the Calendar icon's visible date to pass label-in-name checks */}
+      <span className="sr-only">
+        {[app.title, app.badge !== undefined && `${app.badge} new`, running && "open"].filter(Boolean).join(", ")}
+      </span>
       {app.id === "calendar" ? (
         <CalendarTile />
       ) : app.image ? (

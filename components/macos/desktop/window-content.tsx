@@ -1,6 +1,6 @@
-import { ImageViewer } from "@/components/case-study/image-viewer"
+import dynamic from "next/dynamic"
+
 import { ReadMe } from "@/components/case-study/read-me"
-import { Team } from "@/components/case-study/team"
 import { DocWindow } from "@/components/macos/doc-window"
 import { Finder } from "@/components/macos/finder"
 import { SettingsApp } from "@/components/macos/settings"
@@ -9,6 +9,10 @@ import { caseStudy, entryOf, type Doc } from "@/lib/case-studies"
 
 import { BrowserTabs } from "./browser-tabs"
 import { SETTINGS, titleOf, VIEWS, type Win } from "./views"
+
+// A case study's screenshots and team load on first open. The Read Me stays eager: a new tab opens on one
+const ImageViewer = dynamic(() => import("@/components/case-study/image-viewer").then((m) => m.ImageViewer))
+const Team = dynamic(() => import("@/components/case-study/team").then((m) => m.Team))
 
 // What a window shows: a case-study file, System Settings, an app's one view, or a Projects (Finder) window.
 // `onDoc(null)` closes a case-study file's window (the browser's last tab)

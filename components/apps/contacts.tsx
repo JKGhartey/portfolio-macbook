@@ -51,7 +51,7 @@ function Contacts() {
       <a
         href={`data:text/vcard;charset=utf-8,${encodeURIComponent(vcard(OWNER.name, OWNER.role))}`}
         download={`${OWNER.name}.vcf`}
-        className="mx-auto mt-6 flex h-9 w-fit items-center gap-1.5 rounded-full bg-tint px-4 text-[0.875rem] font-medium text-white outline-none focus-visible:ring-2 focus-visible:ring-tint focus-visible:ring-offset-2"
+        className="mx-auto mt-6 flex h-9 w-fit items-center gap-1.5 rounded-full bg-selection px-4 text-[0.875rem] font-medium text-white outline-none focus-visible:ring-2 focus-visible:ring-tint focus-visible:ring-offset-2"
       >
         <UserPlus aria-hidden className="size-4" />
         Add to Contacts

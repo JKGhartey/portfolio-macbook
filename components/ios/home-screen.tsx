@@ -55,7 +55,9 @@ const appById = (id: string) => findApp(id) as App
 // Ask Me sits in the iPad's Dock only once it's live (ASK_ME_LIVE in lib/apps.ts)
 const inDock = (ids: string[]) => ids.filter((id) => findApp(id))
 
-// Which shell this screen gets (lib/ios.ts). The server can't know, so it renders nothing and the browser decides
+// Which shell this screen gets (lib/ios.ts). The server can't know, so it guesses the iPhone: the home screen's
+// first page is then in the HTML instead of waiting on JavaScript. GUESS hides it on a Mac or a tablet-sized screen
+// (the same tests as deviceFor) until the browser decides
 function subscribeToViewport(onChange: () => void) {
   window.addEventListener("resize", onChange)
   return () => window.removeEventListener("resize", onChange)
@@ -64,16 +66,22 @@ const useDevice = () =>
   React.useSyncExternalStore(
     subscribeToViewport,
     () => deviceFor(window.innerWidth, window.innerHeight, matchMedia("(pointer: fine)").matches),
-    () => null
+    () => "guess" as const
   )
+const GUESS = "contents macos:hidden [@media(min-width:600px)_and_(min-height:600px)]:hidden"
 
-// The phone and tablet shells (DESIGN.md §7). Renders nothing on the Mac, where Desktop takes over
+// The phone and tablet shells (DESIGN.md §7). Renders nothing on the Mac, where Desktop takes over. The wrapper stays
+// put when the guess is confirmed, so the iPhone's home screen isn't remounted
 function HomeScreen({ widgets }: { widgets: Widgets }) {
   const device = useDevice()
-  if (!device || device === "macos") {
+  if (device === "macos") {
     return null
   }
-  return <Home key={device} ipad={device === "ipad"} widgets={widgets} />
+  return (
+    <div className={device === "guess" ? GUESS : "contents"}>
+      <Home key={device === "ipad" ? "ipad" : "iphone"} ipad={device === "ipad"} widgets={widgets} />
+    </div>
+  )
 }
 
 function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
@@ -95,7 +103,13 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
   const tiles: Tile[] = layout.tiles
     .filter((id) => !id.startsWith("widget:") || widgets[id.slice("widget:".length) as keyof Widgets] != null)
     .map((id) => (id.startsWith("widget:") ? { id, rows: 2 } : { id }))
-  const pages = paginate(tiles, cols, rows)
+  // Before the area is measured (the server's render and hydration), the iPhone gets page one in CSS alone: auto-fill
+  // makes floor(height / 96) rows, the count paginate() uses, and tiles past the last row are clipped. Measuring then
+  // restyles the same nodes, so nothing is repainted and nothing moves. The iPad waits for its measurement, as before
+  // The widgets after the name card wait for the measurement too: one half-clipped at the bottom would flash, and
+  // when it does fit it lands below the icons, which moves nothing
+  const unmeasured = ipad ? [] : [tiles.filter((tile) => !tile.rows || tile === tiles[0])]
+  const pages = area ? paginate(tiles, cols, rows) : unmeasured
 
   const [page, setPage] = React.useState(0)
   const current = Math.min(page, pages.length - 1)
@@ -242,6 +256,26 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
   }
 
   const widgetNode = (id: string) => widgets[id.slice("widget:".length) as keyof Widgets]
+  // One page's tiles: the measured pages and the unmeasured first page draw them alike
+  const renderTiles = (pageTiles: Tile[]) =>
+    pageTiles.map((tile) =>
+      tile.rows ? (
+        // A widget's slot closes up if it renders nothing
+        <div key={tile.id} className="col-span-full row-span-2 flex items-center empty:hidden *:w-full">
+          {widgetNode(tile.id)}
+        </div>
+      ) : (
+        <div key={tile.id} className="flex items-center justify-center">
+          {tile.id === "folder:tools" ? (
+            <ToolsFolderIcon size={iconSize} onOpen={() => setFolder(true)} />
+          ) : READ_MES[tile.id] ? (
+            <ReadMeIcon slug={tile.id.slice("readme:".length)} label={READ_MES[tile.id]} size={iconSize} onOpen={openReadMe} />
+          ) : (
+            <AppIcon app={appById(tile.id)} size={iconSize} onOpen={launch} />
+          )}
+        </div>
+      )
+    )
 
   return (
     <>
@@ -266,45 +300,28 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
           )}
 
           <div ref={areaRef} role="region" aria-label="Home Screen" className="relative min-w-0 flex-1 overflow-hidden">
-            {area && (
-              <motion.div style={{ x: pageX }} className="flex h-full">
-                {pages.map((tiles, i) => (
-                  <div
-                    key={i}
-                    aria-label={`Page ${i + 1} of ${pages.length}`}
-                    role="group"
-                    // Tabbing onto an icon on another page brings that page over
-                    onFocus={() => i !== current && goTo(i)}
-                    style={{ width, gridTemplateColumns: `repeat(${cols}, 1fr)`, gridTemplateRows: `repeat(${rows}, 1fr)` }}
-                    className={cn("grid h-full shrink-0", !ipad && "px-4")}
-                  >
-                    {tiles.map((tile) =>
-                      tile.rows ? (
-                        // A widget's slot closes up if it renders nothing
-                        <div key={tile.id} className="col-span-full row-span-2 flex items-center empty:hidden *:w-full">
-                          {widgetNode(tile.id)}
-                        </div>
-                      ) : (
-                        <div key={tile.id} className="flex items-center justify-center">
-                          {tile.id === "folder:tools" ? (
-                            <ToolsFolderIcon size={iconSize} onOpen={() => setFolder(true)} />
-                          ) : READ_MES[tile.id] ? (
-                            <ReadMeIcon
-                              slug={tile.id.slice("readme:".length)}
-                              label={READ_MES[tile.id]}
-                              size={iconSize}
-                              onOpen={openReadMe}
-                            />
-                          ) : (
-                            <AppIcon app={appById(tile.id)} size={iconSize} onOpen={launch} />
-                          )}
-                        </div>
-                      )
-                    )}
-                  </div>
-                ))}
-              </motion.div>
-            )}
+            <motion.div style={{ x: pageX }} className="flex h-full">
+              {pages.map((tiles, i) => (
+                <div
+                  key={i}
+                  aria-label={`Page ${i + 1} of ${pages.length}`}
+                  role="group"
+                  // Tabbing onto an icon on another page brings that page over
+                  onFocus={() => i !== current && goTo(i)}
+                  style={{
+                    width: area ? width : "100%",
+                    gridTemplateColumns: `repeat(${cols}, 1fr)`,
+                    gridTemplateRows: area ? `repeat(${rows}, 1fr)` : "repeat(auto-fill, minmax(96px, 1fr))",
+                    // Unmeasured, tiles past the last row go in zero-height rows (and are clipped), so they don't take
+                    // the space the real rows stretch into
+                    gridAutoRows: area ? undefined : 0,
+                  }}
+                  className={cn("grid h-full shrink-0", !ipad && "px-4", !area && "*:overflow-hidden")}
+                >
+                  {renderTiles(tiles)}
+                </div>
+              ))}
+            </motion.div>
           </div>
         </div>
 

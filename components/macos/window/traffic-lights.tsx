@@ -38,9 +38,10 @@ function TrafficLights({
   onClose: () => void
   onMinimize: (event: React.MouseEvent) => void
 }) {
-  // Glyphs appear when hovering the group, like macOS
+  // Glyphs appear when hovering the group, like macOS. Trade-off: 12px apart, not macOS's 8px, so each light's centre
+  // sits 24px from the next and they pass WCAG 2.5.8's target spacing. Title bars start at 78px (compact) / 92px
   return (
-    <div className={`group/lights absolute z-20 flex gap-2 ${compact ? "top-2.5 left-2.5" : "top-5 left-5"}`}>
+    <div className={`group/lights absolute z-20 flex gap-3 ${compact ? "top-2.5 left-2.5" : "top-5 left-5"}`}>
       <button
         type="button"
         aria-label="Close"

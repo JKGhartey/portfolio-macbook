@@ -78,7 +78,7 @@ function Contact() {
         <button
           type="submit"
           disabled={!body.trim()}
-          className="ml-auto flex h-9 items-center gap-1.5 rounded-full bg-tint px-4 text-[0.875rem] font-medium text-white outline-none focus-visible:ring-2 focus-visible:ring-tint focus-visible:ring-offset-2 disabled:opacity-40"
+          className="ml-auto flex h-9 items-center gap-1.5 rounded-full bg-selection px-4 text-[0.875rem] font-medium text-white outline-none focus-visible:ring-2 focus-visible:ring-tint focus-visible:ring-offset-2 disabled:opacity-40"
         >
           <Send aria-hidden className="size-4" />
           Send

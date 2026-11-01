@@ -116,7 +116,7 @@ function BookingForm({
       <div className="flex gap-2">
         <Popover.Close
           onClick={() => book(googleUrl)}
-          className="h-9 flex-1 rounded-full bg-tint font-medium text-white outline-none focus-visible:ring-2 focus-visible:ring-tint focus-visible:ring-offset-2"
+          className="h-9 flex-1 rounded-full bg-selection font-medium text-white outline-none focus-visible:ring-2 focus-visible:ring-tint focus-visible:ring-offset-2"
         >
           Google Calendar
         </Popover.Close>

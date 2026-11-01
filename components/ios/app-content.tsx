@@ -1,24 +1,19 @@
 "use client"
 
 import * as React from "react"
+import dynamic from "next/dynamic"
 
-import { About } from "@/components/apps/about"
-import { AskMe } from "@/components/apps/ask-me"
-import { Calendar } from "@/components/apps/calendar/calendar"
-import { Contact } from "@/components/apps/contact"
-import { Contacts } from "@/components/apps/contacts"
-import { Cursor } from "@/components/apps/cursor/cursor"
-import { Notes } from "@/components/apps/notes"
-import { Resume } from "@/components/apps/resume"
-import { Terminal } from "@/components/apps/terminal"
+import { About, AskMe, Calendar, Contact, Contacts, Cursor, Notes, Resume, Terminal } from "@/components/apps/lazy"
 import { iosTitle } from "@/components/ios/app-icon"
 import { CloseApp } from "@/components/ios/app-view"
-import { FilesApp } from "@/components/ios/files-app"
-import { LinksApp } from "@/components/ios/links-app"
 import { Screen } from "@/components/ios/nav"
-import { SettingsApp } from "@/components/ios/settings-app"
 import { appById, type App } from "@/lib/apps"
 import type { Doc } from "@/lib/case-studies"
+
+// iOS's own apps load on first open, like the shared ones in components/apps/lazy.ts
+const FilesApp = dynamic(() => import("@/components/ios/files-app").then((m) => m.FilesApp))
+const LinksApp = dynamic(() => import("@/components/ios/links-app").then((m) => m.LinksApp))
+const SettingsApp = dynamic(() => import("@/components/ios/settings-app").then((m) => m.SettingsApp))
 
 // What an open app shows, on the iPhone's full screen and in an iPad window alike. `wide` gives Files and Settings
 // their sidebar and Notes its full layout; `doc` opens Files on that file, `question` starts Ask Me with it

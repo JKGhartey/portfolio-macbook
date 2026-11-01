@@ -32,7 +32,7 @@ function Browser({ project, active = true }: { project: { name: string; site: Si
         href={site.url}
         target="_blank"
         rel="noopener"
-        className="flex items-center gap-1 rounded-full bg-tint px-4 py-1.5 text-[0.8125rem] font-medium text-white outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+        className="flex items-center gap-1 rounded-full bg-selection px-4 py-1.5 text-[0.8125rem] font-medium text-white outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
       >
         Open {site.label}
         <ArrowUpRight aria-hidden className="size-4" />

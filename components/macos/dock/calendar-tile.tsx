@@ -28,7 +28,7 @@ function CalendarTile({ className }: { className?: string }) {
         className
       )}
     >
-      <span className="text-[18cqw] font-medium text-[#FF3B30]">{part("weekday")}</span>
+      <span className="text-[18cqw] font-medium text-[#D9311F]">{part("weekday")}</span>
       <span className="mt-[2cqw] text-[54cqw] font-light tracking-tight text-neutral-900">{part("day")}</span>
     </span>
   )

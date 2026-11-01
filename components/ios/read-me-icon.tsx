@@ -19,7 +19,6 @@ function ReadMeIcon({
     <button
       type="button"
       data-ios-icon={`readme:${slug}`}
-      aria-label={`${label} Read Me`}
       onClick={(event) => onOpen(slug, event.currentTarget.firstElementChild!.getBoundingClientRect())}
       className="group flex min-w-0 flex-col items-center gap-1 outline-none"
     >
@@ -31,6 +30,8 @@ function ReadMeIcon({
       </span>
       <span className="max-w-full truncate px-0.5 text-[0.75rem] leading-tight font-medium tracking-[0.01em] text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.45)]">
         {label}
+        {/* Named from its text, not aria-label: the page preview's text counts as visible, so a label wouldn't match */}
+        <span className="sr-only"> Read Me</span>
       </span>
     </button>
   )

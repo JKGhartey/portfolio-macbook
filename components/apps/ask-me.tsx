@@ -107,7 +107,7 @@ function AskMe({ question }: { question?: string }) {
               key={i}
               className={cn(
                 "max-w-[80%] rounded-[18px] px-3.5 py-2 text-[0.9375rem] leading-snug whitespace-pre-wrap",
-                m.role === "user" ? "self-end bg-tint text-white" : "self-start bg-black/[0.06] dark:bg-white/[0.1]"
+                m.role === "user" ? "self-end bg-selection text-white" : "self-start bg-black/[0.06] dark:bg-white/[0.1]"
               )}
             >
               {m.offline ? (

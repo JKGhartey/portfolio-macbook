@@ -106,7 +106,7 @@ function StartPage({
         <div className="flex gap-2">
           <a
             href={mailto("Hello from your portfolio")}
-            className="flex h-8 items-center rounded-full bg-tint px-4 text-[0.8125rem] font-semibold text-white outline-none active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-tint focus-visible:ring-offset-2"
+            className="flex h-8 items-center rounded-full bg-selection px-4 text-[0.8125rem] font-semibold text-white outline-none active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-tint focus-visible:ring-offset-2"
           >
             Email me
           </a>

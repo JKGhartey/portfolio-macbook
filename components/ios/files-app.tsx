@@ -5,6 +5,7 @@ import Image from "next/image"
 import { ArrowUpRight } from "lucide-react"
 
 import { Browser } from "@/components/case-study/browser"
+import { ImagePager } from "@/components/case-study/image-pager"
 import { ImageViewer } from "@/components/case-study/image-viewer"
 import { ReadMe } from "@/components/case-study/read-me"
 import { Team } from "@/components/case-study/team"
@@ -191,7 +192,11 @@ function FileView({ doc, split, onDoc }: { doc: Doc; split: boolean; onDoc: (doc
     case "team":
       return <Team study={caseStudy(doc.slug)!} member={doc.member} />
     case "images":
-      return <ImageViewer study={study} index={doc.image ?? 0} active onIndex={(image) => onDoc({ ...doc, image })} />
+      return split ? (
+        <ImageViewer study={study} index={doc.image ?? 0} active onIndex={(image) => onDoc({ ...doc, image })} />
+      ) : (
+        <ImagePager study={study} index={doc.image ?? 0} onIndex={(image) => onDoc({ ...doc, image })} />
+      )
     case "web":
       return <Browser project={project(doc.slug)!} />
   }

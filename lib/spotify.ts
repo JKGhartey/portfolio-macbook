@@ -93,17 +93,53 @@ async function getAccessToken() {
 }
 
 async function spotifyGet(path: string, access: string) {
-  return fetch(`https://api.spotify.com/v1/me/player/${path}`, {
+  const res = await fetch(`https://api.spotify.com/v1/me/player/${path}`, {
     headers: { Authorization: `Bearer ${access}` },
-    // Clients poll every 10s; this keeps it to one Spotify call per 10s however many people are looking
-    next: { revalidate: 10 },
     signal: AbortSignal.timeout(3000),
   })
+  if (res.status === 429) {
+    // Spotify's quota is spent: it says how long to stay away (seconds), sometimes hours
+    throw Object.assign(new Error("Spotify: too many requests"), { retryAfter: Number(res.headers.get("Retry-After")) || 60 })
+  }
+  return res
 }
 
-// The current track (playing or paused), else the last one played. null only when there's no history at all.
-// Throws when Spotify can't be reached, so callers can keep what they last showed.
-async function getTrack(): Promise<Track | null> {
+// What Spotify last said, remembered for 30s per server instance, so however many tabs poll, Spotify is asked at most
+// twice every 30s. Its quota is small, and Next's fetch cache can't help: it skips 204s (nothing playing) and keys on
+// each instance's token. After a 429, Spotify isn't asked again until its Retry-After has passed
+let last: { track: Track | null; at: number } | null = null
+let quietUntil = 0
+
+// The current track (playing or paused), else the last one played. null only when there's no history at all. When
+// Spotify can't answer, the last track is served as no longer playing; it throws only if there's never been one
+async function getTrack(now = Date.now()): Promise<Track | null> {
+  if (last && now - last.at < 30_000) {
+    return last.track
+  }
+  if (now < quietUntil) {
+    return stale()
+  }
+  try {
+    const track = await askSpotify()
+    last = { track, at: now }
+    return track
+  } catch (error) {
+    const retryAfter = (error as { retryAfter?: number }).retryAfter
+    if (retryAfter) {
+      quietUntil = now + retryAfter * 1000
+    }
+    return stale(error)
+  }
+}
+
+function stale(error: unknown = new Error("Spotify asked to back off")) {
+  if (!last) {
+    throw error
+  }
+  return last.track && { ...last.track, playing: false }
+}
+
+async function askSpotify(): Promise<Track | null> {
   const access = await getAccessToken()
 
   const now = await spotifyGet("currently-playing?additional_types=episode", access)

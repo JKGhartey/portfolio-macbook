@@ -99,13 +99,14 @@
     --tint: #0A84FF;
 }
 
-/* Non-blue accents (lib/settings.ts). One tint in both modes; selection is the tint darkened so white text reads on it */
+/* Non-blue accents (lib/settings.ts). One tint in both modes; selection is the tint darkened until white text on it
+   passes WCAG AA (4.5:1). Text on an accent fill uses bg-selection; bg-tint is for icons and rings */
 :root[data-accent="purple"] { --tint: #A550A7; --selection: #8c3e8e; }
 :root[data-accent="pink"] { --tint: #F74F9E; --selection: #c93a7d; }
 :root[data-accent="red"] { --tint: #FF5257; --selection: #d03a3f; }
-:root[data-accent="orange"] { --tint: #F7821B; --selection: #c7660c; }
-:root[data-accent="yellow"] { --tint: #FFC600; --selection: #b38900; }
-:root[data-accent="green"] { --tint: #62BA46; --selection: #3f8f2a; }
+:root[data-accent="orange"] { --tint: #F7821B; --selection: #b55d0b; }
+:root[data-accent="yellow"] { --tint: #FFC600; --selection: #937000; }
+:root[data-accent="green"] { --tint: #62BA46; --selection: #3a8427; }
 :root[data-accent="graphite"] { --tint: #8C8C8C; --selection: #6b6b6b; }
 :root[data-accent] { --primary: var(--tint); }
 

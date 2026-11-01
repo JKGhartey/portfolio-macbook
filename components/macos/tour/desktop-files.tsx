@@ -55,7 +55,7 @@ function DesktopFiles({ onOpen }: { onOpen: (target: Target) => void }) {
             <span
               className={cn(
                 "line-clamp-2 rounded px-1 text-center text-[0.75rem] leading-tight font-medium text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.6)] group-focus-visible:ring-2 group-focus-visible:ring-tint",
-                selected === file.open && "bg-tint [text-shadow:none]"
+                selected === file.open && "bg-selection [text-shadow:none]"
               )}
             >
               {file.label}

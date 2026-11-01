@@ -38,8 +38,11 @@ function Dock({
   const reduceMotion = useReducedMotion()
   const [active, setActive] = React.useState(0)
   const itemsRef = React.useRef<(HTMLButtonElement | null)[]>([])
-  const groupRef = React.useRef<HTMLDivElement>(null)
   const dragged = React.useRef(false)
+  // Magnification holds still while an icon is dragged: icons resizing under the moving cursor would shift the
+  // dragged one off the pointer and leave Motion's swap points measured against stale positions
+  const dragging = React.useRef(false)
+  const lastX = React.useRef(Infinity)
   const [announcement, setAnnouncement] = React.useState("")
   // Right-click target: an app's icon, or null for the Dock itself (Reset Dock). Kept after closing so the
   // menu doesn't swap contents while it fades out
@@ -140,10 +143,18 @@ function Dock({
         }}
         onPointerMove={(event) => {
           if (!reduceMotion && event.pointerType === "mouse") {
-            mouseX.set(event.clientX)
+            lastX.current = event.clientX
+            if (!dragging.current) {
+              mouseX.set(event.clientX)
+            }
           }
         }}
-        onPointerLeave={() => mouseX.set(Infinity)}
+        onPointerLeave={() => {
+          lastX.current = Infinity
+          if (!dragging.current) {
+            mouseX.set(Infinity)
+          }
+        }}
         // z-35: above every window (z 10+) and the About panel (30), like macOS's Dock; below the menu bar (40),
         // the Genie strips (40, a minimizing window pours over the Dock) and menus (50).
         // Trade-off: windows stack 10 + index, so past ~25 open windows they'd climb over the Dock; cap the window range if that ever matters
@@ -159,7 +170,6 @@ function Dock({
         <Reorder.Group
           // Remount once the saved order and size are read, so icons start there instead of animating from the defaults
           key={String(hydrated)}
-          ref={groupRef}
           as="div"
           axis="x"
           values={visible}
@@ -184,10 +194,23 @@ function Dock({
                 value={app.id}
                 tabIndex={-1} // focus stays on the button inside; the toolbar's roving focus handles the keyboard
                 layout="position" // magnification animates size, so only spring positions
-                transition={reduceMotion ? { duration: 0 } : spring.move}
+                // Neighbours step aside quickly, like the macOS Dock
+                transition={reduceMotion ? { duration: 0 } : spring.snappy}
                 exit={poof}
-                dragConstraints={groupRef}
-                onDragStart={() => (dragged.current = true)}
+                // No dragConstraints: a ref constraint makes Motion watch the icon and the Dock with ResizeObservers,
+                // and every magnification resize then stops the snap back home and leaves the icon stuck off its slot
+                // On release the icon keeps its throw velocity and settles critically damped into its slot
+                // (Motion's default, stiffness 200 / damping 40, is overdamped and drags out the landing)
+                dragTransition={{ bounceStiffness: 500, bounceDamping: 45 }}
+                onDragStart={() => {
+                  dragged.current = true
+                  dragging.current = true
+                }}
+                // Picks magnification back up wherever the pointer is now
+                onDragEnd={() => {
+                  dragging.current = false
+                  mouseX.set(lastX.current)
+                }}
                 className="flex shrink-0"
               >
                 {icon(app, i)}

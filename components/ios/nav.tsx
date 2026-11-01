@@ -167,7 +167,7 @@ function ListRow({
   const Trailing = trailing
   const className = cn(
     "flex min-h-11 w-full items-center gap-3 px-4 py-1.5 text-left outline-none focus-visible:bg-black/5 active:bg-black/10 dark:focus-visible:bg-white/10 dark:active:bg-white/15",
-    selected && "bg-tint text-white active:bg-tint dark:active:bg-tint"
+    selected && "bg-selection text-white active:bg-selection dark:active:bg-selection"
   )
   const body = (
     <>
