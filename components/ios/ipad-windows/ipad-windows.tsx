@@ -57,7 +57,9 @@ function IpadWindows({ wm, inert }: { wm: ReturnType<typeof useIpadWindows>; ine
                   onToggleFull={() => wm.toggleFull(w.id)}
                   onFrame={(frame) => wm.setFrame(w.id, frame)}
                 >
-                  <AppContent key={w.rev} id={w.app} wide={w.full || w.frame.width >= WIDE} doc={w.doc} question={w.question} />
+                  <React.Suspense fallback={null}>
+                    <AppContent key={w.rev} id={w.app} wide={w.full || w.frame.width >= WIDE} doc={w.doc} question={w.question} />
+                  </React.Suspense>
                 </IpadWindow>
               )
             })}

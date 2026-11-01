@@ -367,7 +367,10 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
 
       {open && (
         <AppView key={open.id} title={iosTitle(appById(open.id))} rect={open.rect} progress={progress} ipad={ipad} onClosed={closed}>
-          <AppContent id={open.id} wide={ipad} doc={open.doc} question={open.question} />
+          {/* An app's code loads on first open; this keeps that wait inside the app, not the whole home screen */}
+          <React.Suspense fallback={null}>
+            <AppContent id={open.id} wide={ipad} doc={open.doc} question={open.question} />
+          </React.Suspense>
         </AppView>
       )}
       {ipad && <IpadWindows wm={wm} inert={controlCenter || search || folder} />}

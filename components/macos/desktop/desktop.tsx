@@ -139,16 +139,19 @@ function Desktop() {
                 data-tour-window={w.id}
                 onScrollCapture={(e) => tour.onScroll(w, e.target)}
               >
-                <WindowContent
-                  w={w}
-                  active={w.id === front?.id}
-                  finder={stateOf(w)}
-                  onOpenFile={desk.openDoc}
-                  onOpenApp={desk.launch}
-                  onDoc={(doc) =>
-                    doc ? update(w.id, (x) => ({ ...x, doc })) : close(w.id)
-                  }
-                />
+                {/* An app's code loads on first open; this keeps that wait inside its window, not the whole desktop */}
+                <React.Suspense fallback={null}>
+                  <WindowContent
+                    w={w}
+                    active={w.id === front?.id}
+                    finder={stateOf(w)}
+                    onOpenFile={desk.openDoc}
+                    onOpenApp={desk.launch}
+                    onDoc={(doc) =>
+                      doc ? update(w.id, (x) => ({ ...x, doc })) : close(w.id)
+                    }
+                  />
+                </React.Suspense>
               </div>
             </Window>
           ))}
