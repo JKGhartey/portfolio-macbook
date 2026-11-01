@@ -105,7 +105,8 @@ function DockIcon({
           alt=""
           width={IMAGE_SIZE}
           height={IMAGE_SIZE}
-          loading="eager"
+          // Lazy, the default: eager made React preload every Dock icon in <head>, on phones too (where the Dock is
+          // hidden), and on a slow connection those downloads held up the stylesheet the first paint waits for
           draggable={false}
           // Icons are Figma exports with blank space under the art: show only the top square.
           // drop-shadow (not box-shadow) so non-squircle art like Trash gets a shadow that follows its shape
