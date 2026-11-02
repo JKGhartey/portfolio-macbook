@@ -2,12 +2,12 @@
 
 import * as React from "react"
 import { animate, motion, useMotionValue, useTransform } from "motion/react"
-import { Search as SearchIcon } from "lucide-react"
 
 import { AppContent } from "@/components/ios/app-content"
 import { AppIcon, iosTitle, OPENS } from "@/components/ios/app-icon"
 import { AppView } from "@/components/ios/app-view"
 import { ControlCenter } from "@/components/ios/control-center"
+import { Dock } from "@/components/ios/dock"
 import { IpadWindows, useIpadWindows } from "@/components/ios/ipad-windows"
 import { ReadMeIcon } from "@/components/ios/read-me-icon"
 import { Search } from "@/components/ios/search"
@@ -168,6 +168,8 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
     window.addEventListener(OPEN_FROM_CARD, onCard)
     return () => window.removeEventListener(OPEN_FROM_CARD, onCard)
   }, [openReadMe, ipad, openWindow])
+  const dockRef = React.useRef<HTMLDivElement>(null)
+  const [dockCovered, setDockCovered] = React.useState(false)
   const [controlCenter, setControlCenter] = React.useState(false)
   const [search, setSearch] = React.useState(false)
   const [folder, setFolder] = React.useState(false)
@@ -277,6 +279,23 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
       )
     )
 
+  const dock = (
+    <Dock
+      ref={dockRef}
+      ipad={ipad}
+      apps={inDock(layout.dock).map(appById)}
+      recent={layout.recent.map(appById)}
+      iconSize={iconSize}
+      pages={pages.length}
+      current={current}
+      paging={paging}
+      covered={dockCovered}
+      inert={controlCenter || search || folder}
+      onSearch={() => setSearch(true)}
+      onOpen={launch}
+    />
+  )
+
   return (
     <>
       <motion.div
@@ -326,44 +345,8 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
           </div>
         </div>
 
-        {/* iOS 26's Search pill sits where the page dots were; it shows the dots while you swipe */}
-        <div className="flex h-12 shrink-0 items-center justify-center">
-          <button
-            type="button"
-            onClick={() => setSearch(true)}
-            aria-label="Search"
-            className="material-dock flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[0.8125rem] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-white"
-          >
-            {paging && pages.length > 1 ? (
-              <span className="flex gap-2 px-1">
-                {pages.map((_, i) => (
-                  <span key={i} className={cn("size-[7px] rounded-full", i === current ? "bg-white" : "bg-white/40")} />
-                ))}
-              </span>
-            ) : (
-              <>
-                <SearchIcon aria-hidden className="size-3.5" strokeWidth={2.75} />
-                Search
-              </>
-            )}
-          </button>
-        </div>
-
-        <nav
-          aria-label="Dock"
-          className={cn(
-            "material-dock mb-2 flex shrink-0 items-center",
-            ipad ? "mx-auto mb-4 gap-5 rounded-[32px] px-4 py-3.5" : "mx-3 justify-around rounded-[36px] py-4"
-          )}
-        >
-          {inDock(layout.dock).map((id) => (
-            <AppIcon key={id} app={appById(id)} size={iconSize} label={false} onOpen={launch} />
-          ))}
-          {layout.recent.length > 0 && <span aria-hidden className="h-12 w-px bg-white/40" />}
-          {layout.recent.map((id) => (
-            <AppIcon key={id} app={appById(id)} size={iconSize} label={false} onOpen={launch} />
-          ))}
-        </nav>
+        {/* The iPad's Dock floats above its windows (rendered below); this keeps its place in the column */}
+        {ipad ? <div aria-hidden className="h-[160px] shrink-0" /> : dock}
       </motion.div>
 
       {open && (
@@ -374,7 +357,8 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
           </React.Suspense>
         </AppView>
       )}
-      {ipad && <IpadWindows wm={wm} inert={controlCenter || search || folder} />}
+      {ipad && <IpadWindows wm={wm} inert={controlCenter || search || folder} dockRef={dockRef} onDockCovered={setDockCovered} />}
+      {ipad && dock}
       <ToolsFolder open={folder} ipad={ipad} onClose={closeFolder} />
       <ControlCenter open={controlCenter} onClose={() => setControlCenter(false)} />
       <Search open={search} hidden={HIDDEN[ipad ? "ipad" : "iphone"]} onClose={() => setSearch(false)} onOpen={launch} />

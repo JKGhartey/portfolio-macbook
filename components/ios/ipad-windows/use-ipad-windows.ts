@@ -1,7 +1,7 @@
 import * as React from "react"
 
 import type { Doc } from "@/lib/case-studies"
-import { openFrame, type Area, type Frame } from "@/lib/ipad-windows"
+import { DOCK_ZONE, openFrame, type Area, type Frame } from "@/lib/ipad-windows"
 
 // One iPad window. `rev` bumps when the app is reopened onto something new (a doc), so its content starts over there
 type IpadWin = {
@@ -41,7 +41,9 @@ function useIpadWindows() {
         )
       }
       const id = Math.max(0, ...ws.map((w) => w.id)) + 1
-      return [...ws, { id, app, frame: openFrame(areaRef.current, ws.length), full: false, minimized: false, rev: 0, ...opening }]
+      // A new window opens above the Dock; it only covers the Dock once you take it there
+      const room = { ...areaRef.current, height: areaRef.current.height - DOCK_ZONE }
+      return [...ws, { id, app, frame: openFrame(room, ws.length), full: false, minimized: false, rev: 0, ...opening }]
     })
   }, [])
 

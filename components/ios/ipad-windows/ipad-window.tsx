@@ -3,7 +3,7 @@
 import * as React from "react"
 import { motion, useReducedMotion } from "motion/react"
 
-import { clampFrame, type Area, type Frame } from "@/lib/ipad-windows"
+import { shownFrame, type Area, type Frame } from "@/lib/ipad-windows"
 import { spring } from "@/lib/springs"
 import { cn } from "@/lib/utils"
 
@@ -16,12 +16,7 @@ const LIGHTS = [
   { id: "full", color: "bg-[#28C840]" },
 ] as const
 
-// A frame from before a rotation or resize is never bigger than the area it's shown in; where it sits only has to
-// keep its strip reachable, so a window dragged low hangs off the edge at its full size
-const fit = (frame: Frame, area: Area) =>
-  clampFrame({ ...frame, width: Math.min(frame.width, area.width), height: Math.min(frame.height, area.height) }, area)
-
-// One iPadOS 26 window: drag it by the top strip, resize it from the bottom-right grabber, close, minimize or fill
+// One iPadOS 26 window: drag it by the top strip, resize it from the bottom-right grabber (in full screen too), close, minimize or fill
 // the screen from the lights. Any press brings it to the front. Its pointer events stop here, so a drag inside a
 // window never pages or pulls down the home screen behind it
 function IpadWindow({
@@ -36,6 +31,7 @@ function IpadWindow({
   onMinimize,
   onToggleFull,
   onFrame,
+  onLive,
   children,
 }: {
   title: string
@@ -49,12 +45,13 @@ function IpadWindow({
   onMinimize: () => void
   onToggleFull: () => void
   onFrame: (frame: Frame) => void
+  onLive: (frame: Frame | null) => void
   children: React.ReactNode
 }) {
   const reduceMotion = useReducedMotion()
   const ref = React.useRef<HTMLDivElement>(null)
-  const shown = full ? { x: 0, y: 0, ...area } : fit(frame, area)
-  const { live, move, resize } = useWindowGestures(shown, area, onFrame)
+  const shown = shownFrame(frame, full, area)
+  const { live, move, resize } = useWindowGestures(shown, area, onFrame, onLive)
   const f = live ?? shown
 
   React.useEffect(() => ref.current?.focus({ preventScroll: true }), [])
@@ -111,14 +108,13 @@ function IpadWindow({
 
       <div className="relative min-h-0 flex-1">{children}</div>
 
-      {!full && (
-        // The corner grabber: an arc hugging the rounded corner, with a target big enough for a thumb
-        <div {...resize} aria-hidden className="absolute right-0 bottom-0 z-10 flex size-9 touch-none items-end justify-end p-1.5">
-          <svg viewBox="0 0 16 16" className="size-4 fill-none stroke-black/35 stroke-[2.5] dark:stroke-white/40" strokeLinecap="round">
-            <path d="M14 3v1a10 10 0 0 1-10 10H3" />
-          </svg>
-        </div>
-      )}
+      {/* The corner grabber: an arc hugging the rounded corner, with a target big enough for a thumb. It stays in full
+          screen too: resizing from there takes the window out of it, as dragging the strip does */}
+      <div {...resize} aria-hidden className="absolute right-0 bottom-0 z-10 flex size-9 touch-none items-end justify-end p-1.5">
+        <svg viewBox="0 0 16 16" className="size-4 fill-none stroke-black/35 stroke-[2.5] dark:stroke-white/40" strokeLinecap="round">
+          <path d="M14 3v1a10 10 0 0 1-10 10H3" />
+        </svg>
+      </div>
     </motion.div>
   )
 }
