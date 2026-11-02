@@ -13,8 +13,12 @@ type IpadWin = {
   rev: number
   doc?: Doc
   question?: string
+  resume?: boolean
 }
-type Opening = { doc?: Doc; question?: string }
+// What a window opens onto: a file (Files, Preview), Resume.pdf (Preview) or a question (Ask Me)
+type Opening = { doc?: Doc; question?: string; resume?: boolean }
+// Reopening onto something new replaces what the window had, rather than adding to it
+const NOTHING: Opening = { doc: undefined, question: undefined, resume: undefined }
 
 // The iPad's window manager: every window back to front (the last is in front). One window per app, like most iPad
 // apps: opening an app that's already open brings its window back and forward
@@ -34,7 +38,7 @@ function useIpadWindows() {
     setWindows((ws) => {
       const mine = ws.find((w) => w.app === app)
       if (mine) {
-        const next = { ...mine, minimized: false, ...(opening && { ...opening, rev: mine.rev + 1 }) }
+        const next = { ...mine, minimized: false, ...(opening && { ...NOTHING, ...opening, rev: mine.rev + 1 }) }
         return toFront(
           ws.map((w) => (w.id === mine.id ? next : w)),
           mine.id
@@ -61,4 +65,4 @@ function useIpadWindows() {
   }
 }
 
-export { useIpadWindows, type IpadWin }
+export { useIpadWindows, type IpadWin, type Opening }

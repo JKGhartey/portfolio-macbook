@@ -4,18 +4,12 @@ import * as React from "react"
 import Image from "next/image"
 import { ArrowUpRight } from "lucide-react"
 
-import { Browser } from "@/components/case-study/browser"
-import { ImagePager } from "@/components/case-study/image-pager"
-import { ImageViewer } from "@/components/case-study/image-viewer"
-import { ReadMe } from "@/components/case-study/read-me"
-import { Team } from "@/components/case-study/team"
 import { List, ListRow, Navigation, Screen } from "@/components/ios/nav"
+import { FileView, fileTitle } from "@/components/ios/preview-app"
 import { FAVOURITES, groupItems, ITEMS, TAGS, TOP, type Item, type Place } from "@/components/macos/finder"
 import {
-  caseStudy,
   entryOf,
   docKey,
-  docTitle,
   filesOf,
   folderId,
   folderLabel,
@@ -37,9 +31,6 @@ const SECTIONS: { header?: string; places: Place[] }[] = [
 const PLACES = SECTIONS.flatMap((s) => s.places)
 const itemsIn = (place: Place) => ITEMS.filter(place.filter ?? (() => false))
 
-// The back button already names the case study, so files are titled by their own name, as in Files
-const FILE_TITLES: Partial<Record<Doc["kind"], string>> = { readme: "Read Me", team: "Team" }
-
 const FILE_ICONS: Record<Exclude<CaseFile["kind"], "image" | "folder">, string> = {
   readme: "/icons/Document.png",
   contact: "/icons/Contact Card.png",
@@ -48,8 +39,9 @@ const FILE_ICONS: Record<Exclude<CaseFile["kind"], "image" | "folder">, string> 
 
 // Projects, as the iOS Files app: Browse lists the places, a place lists its projects. Every project is a folder: a
 // case study holds Read Me, Screenshots/, Team/ and its site, whose files open full screen; a side project its site.
-// Each level pushes over the last (nested Navigations). iPad shows Browse as a sidebar beside the place, as icons
-function FilesApp({ split, initial }: { split: boolean; initial?: Doc }) {
+// Each level pushes over the last (nested Navigations). iPad shows Browse as a sidebar beside the place, as icons,
+// and hands files to Preview (`onPreview`) instead of opening them here, as iPadOS 26 does
+function FilesApp({ split, initial, onPreview }: { split: boolean; initial?: Doc; onPreview?: (doc: Doc) => void }) {
   // On iPad a place is always showing, like iPadOS Files; on iPhone Browse is the start. Opened on a case study's file
   // (the name card's "See my best work"), it starts in Case Studies with the file's folders pushed, so back walks out
   const [placeId, setPlaceId] = React.useState<string | null>(initial ? "case" : split ? "recents" : null)
@@ -154,7 +146,12 @@ function FilesApp({ split, initial }: { split: boolean; initial?: Doc }) {
                 leading={<FileIcon file={file} />}
               />
             ) : (
-              <ListRow key={file.name} label={file.name} onSelect={() => setDoc(file.doc)} leading={<FileIcon file={file} />} />
+              <ListRow
+                key={file.name}
+                label={file.name}
+                onSelect={() => (onPreview ? onPreview(file.doc) : setDoc(file.doc))}
+                leading={<FileIcon file={file} />}
+              />
             )
           )}
         </List>
@@ -164,8 +161,8 @@ function FilesApp({ split, initial }: { split: boolean; initial?: Doc }) {
 
   const study = doc && entryOf(doc.slug)!
   const fileScreen = study && doc && (
-    <Screen fill title={FILE_TITLES[doc.kind] ?? docTitle(doc)} back={folderLabel(folders.at(-1)!)!} onBack={() => setDoc(null)}>
-      <FileView doc={doc} split={split} onDoc={setDoc} />
+    <Screen fill title={fileTitle(doc)} back={folderLabel(folders.at(-1)!)!} onBack={() => setDoc(null)}>
+      <FileView doc={doc} wide={split} onDoc={setDoc} />
     </Screen>
   )
 
@@ -182,24 +179,6 @@ function FilesApp({ split, initial }: { split: boolean; initial?: Doc }) {
   }
 
   return <Navigation split={split} list={browse} detail={detail} detailKey={placeId} />
-}
-
-function FileView({ doc, split, onDoc }: { doc: Doc; split: boolean; onDoc: (doc: Doc) => void }) {
-  const study = entryOf(doc.slug)!
-  switch (doc.kind) {
-    case "readme":
-      return <ReadMe study={study} compact={!split} />
-    case "team":
-      return <Team study={caseStudy(doc.slug)!} member={doc.member} />
-    case "images":
-      return split ? (
-        <ImageViewer study={study} index={doc.image ?? 0} active onIndex={(image) => onDoc({ ...doc, image })} />
-      ) : (
-        <ImagePager study={study} index={doc.image ?? 0} onIndex={(image) => onDoc({ ...doc, image })} />
-      )
-    case "web":
-      return <Browser project={project(doc.slug)!} />
-  }
 }
 
 // iPadOS Files icon view: the folder, its name, and its tags in grey underneath

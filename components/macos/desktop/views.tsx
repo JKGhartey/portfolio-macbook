@@ -12,11 +12,12 @@ import type { Frame } from "@/lib/window-session"
 const FINDER = "projects"
 const PAGES = "pages" // case studies' Read Mes open in Pages; their other files in Projects
 const SETTINGS = "settings" // one window only, like System Settings: the Dock never opens a second
+const PREVIEW = "preview" // Resume.pdf (a window with no doc) and the screenshots
 // Apps whose one window shows a single view, titled the way macOS would title it
 const VIEWS: Record<string, { title: string; icon: string; width: number; height: number; chrome?: string; compact?: boolean; frameless?: boolean; view: React.ReactNode }> = {
   about: { title: "About Me", icon: "/icons/About.png", width: 560, height: 640, view: <About /> },
   contacts: { title: "Contacts", icon: "/icons/Contacts.png", width: 520, height: 560, view: <Contacts /> },
-  resume: { title: "Resume.pdf", icon: "/icons/Preview.png", width: 760, height: 640, view: <Resume /> },
+  [PREVIEW]: { title: "Resume.pdf", icon: "/icons/Preview.png", width: 760, height: 640, view: <Resume /> },
   contact: { title: "New Message", icon: "/icons/Mail.png", width: 620, height: 500, view: <Contact /> },
   notes: { title: "Notes", icon: "/icons/Notes.png", width: 860, height: 600, view: <Notes /> },
   terminal: { title: "jerome — -zsh — 80×24", icon: "/icons/Folder.png", width: 680, height: 440, chrome: "dark:bg-[#2f2f2f] dark:text-[#9c9c9d]", compact: true, view: <Terminal /> },
@@ -56,7 +57,7 @@ const restorable = (w: Win) =>
     ? w.doc.kind === "web"
       ? (w.doc.tabs ?? [w.doc.slug]).every((slug) => slug === START_PAGE || project(slug))
       : !!entryOf(w.doc.slug)
-    : w.app === FINDER || w.app === SETTINGS || !!VIEWS[w.app]
+    : w.app === FINDER || w.app === SETTINGS || w.app === "resume" || !!VIEWS[w.app] // "resume": saved before Preview
 
 const titleOf = (w: Win) =>
   w.doc
@@ -73,4 +74,4 @@ const sizeOf = (w: Win) => ({
   height: w.doc ? DOC_SIZE[w.doc.kind].height : (VIEWS[w.app]?.height ?? 520),
 })
 
-export { FINDER, PAGES, restorable, SETTINGS, sizeOf, titleOf, VIEWS, type Win }
+export { FINDER, PAGES, PREVIEW, restorable, SETTINGS, sizeOf, titleOf, VIEWS, type Win }

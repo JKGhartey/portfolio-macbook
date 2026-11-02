@@ -8,7 +8,7 @@ import { MACOS_SHELL } from "@/lib/shortcut"
 import { BEST_WORK } from "@/lib/tour"
 import { freshSession, loadWindows, saveWindows } from "@/lib/window-session"
 
-import { FINDER, PAGES, restorable, SETTINGS, VIEWS, type Win } from "./views"
+import { FINDER, PAGES, PREVIEW, restorable, SETTINGS, VIEWS, type Win } from "./views"
 
 const subscribeNothing = () => () => {}
 
@@ -47,8 +47,13 @@ function useWindows() {
           ]
         : loadWindows(restorable).map((w) => ({
             ...w,
-            // Read Mes saved before they opened in Pages
-            app: w.doc?.kind === "readme" ? PAGES : w.app,
+            // Saved before Read Mes opened in Pages, and Resume.pdf and screenshots in Preview
+            app:
+              w.doc?.kind === "readme"
+                ? PAGES
+                : w.doc?.kind === "images" || w.app === "resume"
+                  ? PREVIEW
+                  : w.app,
             restored: true,
           }))
     )
@@ -70,7 +75,7 @@ function useWindows() {
     )
   const unhide = (app: string) =>
     setHidden((h) => (h.includes(app) ? h.filter((a) => a !== app) : h))
-  // A case-study file (Team, Screenshots) is a document, not a Finder window: Finder with only one open still opens
+  // A case-study file (Team) is a document, not a Finder window: Finder with only one open still opens
   // a new window
   const windowsOf = (app: string) =>
     windows.filter((w) => w.app === app && !(app === FINDER && w.doc))
@@ -103,7 +108,8 @@ function useWindows() {
   }
 
   // Opens a case-study file in its own window, or brings its window forward if it's already open (the screenshot
-  // viewer jumps to the image opened). Web pages belong to Links, Read Mes to Pages, the rest to Projects
+  // viewer jumps to the image opened). Web pages belong to Links, Read Mes to Pages, screenshots to Preview, Team to
+  // Projects
   // Sites open as tabs in the one browser window
   function openDoc(file: Doc) {
     const open = windows.find((w) => w.doc && docKey(w.doc) === docKey(file))
@@ -113,7 +119,7 @@ function useWindows() {
       focus(open.id)
       return
     }
-    const app = doc.kind === "web" ? "links" : doc.kind === "readme" ? PAGES : FINDER
+    const app = doc.kind === "web" ? "links" : doc.kind === "readme" ? PAGES : doc.kind === "images" ? PREVIEW : FINDER
     setWindows((ws) => [
       ...ws,
       {
@@ -176,6 +182,16 @@ function useWindows() {
     // A tool (Spotlight finds them too) shows where it lives: Finder's Applications
     if (appById(app)?.tool) {
       openWindow(FINDER, "applications")
+      return
+    }
+    // Resume.pdf opens in Preview, as on macOS: its window comes forward, or a new one opens beside any screenshots
+    if (app === "resume") {
+      const pdf = windows.findLast((w) => w.app === PREVIEW && !w.doc)
+      if (pdf) {
+        focus(pdf.id)
+      } else {
+        openWindow(PREVIEW)
+      }
       return
     }
     const mine = windowsOf(app)

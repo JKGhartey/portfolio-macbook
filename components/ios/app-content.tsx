@@ -14,15 +14,34 @@ import type { Doc } from "@/lib/case-studies"
 const FilesApp = dynamic(() => import("@/components/ios/files-app").then((m) => m.FilesApp))
 const LinksApp = dynamic(() => import("@/components/ios/links-app").then((m) => m.LinksApp))
 const SettingsApp = dynamic(() => import("@/components/ios/settings-app").then((m) => m.SettingsApp))
+const PreviewApp = dynamic(() => import("@/components/ios/preview-app").then((m) => m.PreviewApp))
 
 // What an open app shows, on the iPhone's full screen and in an iPad window alike. `wide` gives Files and Settings
-// their sidebar and Notes its full layout; `doc` opens Files on that file, `question` starts Ask Me with it
-function AppContent({ id, wide, doc, question }: { id: string; wide: boolean; doc?: Doc; question?: string }) {
+// their sidebar and Notes its full layout; `doc` opens Files or Preview on that file, `question` starts Ask Me with it.
+// `resume` opens Preview on Resume.pdf; `onPreview` (iPad) has Files hand its files to Preview
+function AppContent({
+  id,
+  wide,
+  doc,
+  question,
+  resume,
+  onPreview,
+}: {
+  id: string
+  wide: boolean
+  doc?: Doc
+  question?: string
+  resume?: boolean
+  onPreview?: (doc: Doc) => void
+}) {
   const title = iosTitle(appById(id) as App)
   // Mail's compose sheet has a Cancel; elsewhere the home swipe is the way out
   const close = React.use(CloseApp)
   if (id === "projects") {
-    return <FilesApp split={wide} initial={doc} />
+    return <FilesApp split={wide} initial={doc} onPreview={onPreview} />
+  }
+  if (id === "preview") {
+    return <PreviewApp initial={resume ? "resume" : doc!} wide={wide} />
   }
   if (id === "settings") {
     return <SettingsApp split={wide} />

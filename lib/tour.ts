@@ -105,7 +105,8 @@ function replay(tour: Tour): { tour: Tour; banner: BannerId | null } {
   return r.banner ? r : offer(fresh, "hello")
 }
 
-const APP_STOPS: Record<string, Stop> = { about: "about", resume: "resume", projects: "projects", notes: "ai" }
+// A Preview window with no file is Resume.pdf
+const APP_STOPS: Record<string, Stop> = { about: "about", preview: "resume", projects: "projects", notes: "ai" }
 
 // Which stop a window is: About, the best work's Read Me, a Projects window, or Notes (it opens on the AI note)
 function stopOf(w: { app: string; doc?: { kind: string; slug: string } }): Stop | null {

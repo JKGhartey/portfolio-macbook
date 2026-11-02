@@ -8,7 +8,7 @@ import type { App } from "@/lib/apps"
 import { cn } from "@/lib/utils"
 
 // Only these open, as on the Mac; every other icon just answers the press (my call)
-const OPENS = new Set(["projects", "settings", "about", "contacts", "resume", "contact", "notes", "terminal", "cursor", "assistant", "calendar", "links"])
+const OPENS = new Set(["projects", "settings", "about", "contacts", "resume", "contact", "notes", "terminal", "cursor", "assistant", "calendar", "links", "preview"])
 
 // iOS names for the Mac's apps. Projects keeps its name (it holds the case studies, and "Files" hid them) though
 // it looks and behaves like iOS Files

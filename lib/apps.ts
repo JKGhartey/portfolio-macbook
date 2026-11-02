@@ -81,7 +81,9 @@ const apps: App[] = [
   { id: "settings", title: "System Settings", icon: Settings, gradient: "from-neutral-400 to-neutral-600", image: "/icons/Settings.png" },
   // Case studies' Read Mes open in Pages; on its own it opens the best work's
   { id: "pages", title: "Pages", icon: FileText, gradient: "from-orange-300 to-orange-500", image: "/icons/Pages.png" },
-  // Resume.pdf, in Preview
+  // Opens files: Resume.pdf and the screenshots on the Mac, every case-study file on iPad. In the Dock only while open
+  { id: "preview", title: "Preview", icon: FileText, gradient: "from-sky-300 to-blue-500", image: "/icons/Preview.png", transient: true },
+  // Resume.pdf: a shortcut that opens it in Preview, so on the Mac its window (and Dock icon) is Preview's
   { id: "resume", title: "Resume", icon: FileText, gradient: "from-sky-300 to-blue-500", image: "/icons/Preview.png", transient: true },
   { id: "trash", title: "Trash", icon: Trash2, gradient: "from-neutral-200 to-neutral-400", image: "/icons/TrashFull.png", trailing: true, permanent: true },
 ]

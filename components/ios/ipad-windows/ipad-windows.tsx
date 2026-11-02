@@ -92,7 +92,15 @@ function IpadWindows({
                   }}
                 >
                   <React.Suspense fallback={null}>
-                    <AppContent key={w.rev} id={w.app} wide={w.full || w.frame.width >= WIDE} doc={w.doc} question={w.question} />
+                    <AppContent
+                      key={w.rev}
+                      id={w.app}
+                      wide={w.full || w.frame.width >= WIDE}
+                      doc={w.doc}
+                      question={w.question}
+                      resume={w.resume}
+                      onPreview={(doc) => wm.open("preview", { doc })}
+                    />
                   </React.Suspense>
                 </IpadWindow>
               )

@@ -8,7 +8,7 @@ import { AppIcon, iosTitle, OPENS } from "@/components/ios/app-icon"
 import { AppView } from "@/components/ios/app-view"
 import { ControlCenter } from "@/components/ios/control-center"
 import { Dock } from "@/components/ios/dock"
-import { IpadWindows, useIpadWindows } from "@/components/ios/ipad-windows"
+import { IpadWindows, useIpadWindows, type Opening } from "@/components/ios/ipad-windows"
 import { ReadMeIcon } from "@/components/ios/read-me-icon"
 import { Search } from "@/components/ios/search"
 import { ToolsFolder, ToolsFolderIcon } from "@/components/ios/tools-folder"
@@ -43,15 +43,15 @@ const LAYOUT = {
   ipad: {
     tiles: ["widget:profile", "widget:clock", "widget:spotify", ...WORK, "about", "contacts", "resume", "notes", "calendar", "terminal", "cursor", "folder:tools"],
     dock: ["projects", "contact", "links", "assistant", "settings"],
-    recent: ["resume"], // after the divider, like iPadOS's recent apps
+    recent: ["resume"], // after the divider, like iPadOS's recent apps; Preview joins them while it's open
   },
 }
 // Apps neither device shows; Search leaves them out too. The tools live in the Tools folder instead. Pages is the
-// Mac's: a Read Me opens in Files here
+// Mac's: a Read Me opens in Files or Preview here. Preview opens with a file, and joins the iPad's Dock while open
 const TOOL_IDS = apps.filter((app) => app.tool).map((app) => app.id)
 const HIDDEN = {
-  iphone: ["terminal", "cursor", "trash", "pages", ...TOOL_IDS],
-  ipad: ["trash", "pages", ...TOOL_IDS],
+  iphone: ["terminal", "cursor", "trash", "pages", "preview", ...TOOL_IDS],
+  ipad: ["trash", "pages", "preview", ...TOOL_IDS],
 }
 
 const appById = (id: string) => findApp(id) as App
@@ -154,13 +154,18 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
   // iPhone apps open full screen (`open`); iPad apps open in iPadOS 26 windows (components/ios/ipad-windows)
   const [open, setOpen] = React.useState<{ id: string; rect: DOMRect; question?: string; doc?: Doc } | null>(null)
   const wm = useIpadWindows()
-  const openWindow = wm.open
-  // A Read Me opens in Files, growing out of what was tapped on iPhone
+  const { open: openApp } = wm // stable, so what opens windows doesn't change every render
+  // Resume.pdf is a file on iPad, so it opens in Preview, like the Read Mes
+  const openWindow = React.useCallback(
+    (id: string, opening?: Opening) => (id === "resume" ? openApp("preview", { resume: true }) : openApp(id, opening)),
+    [openApp]
+  )
+  // A Read Me opens in Preview on iPad, and in Files on iPhone, growing out of what was tapped
   const openReadMe = React.useCallback(
     (slug: string, rect: DOMRect) => {
       const doc: Doc = { kind: "readme", slug }
       if (ipad) {
-        openWindow("projects", { doc })
+        openWindow("preview", { doc })
       } else {
         setOpen({ id: "projects", rect, doc })
       }
@@ -310,7 +315,8 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
       ref={dockRef}
       ipad={ipad}
       apps={inDock(layout.dock).map(appById)}
-      recent={layout.recent.map(appById)}
+      // Preview joins the recent apps while it has a window open, and leaves when that window closes
+      recent={[...layout.recent, ...(wm.windows.some((w) => w.app === "preview") ? ["preview"] : [])].map(appById)}
       iconSize={iconSize}
       pages={pages.length}
       current={current}
