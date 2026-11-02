@@ -16,8 +16,9 @@ function deviceFor(width: number, height: number, finePointer: boolean, screenSh
   return shorter >= 600 ? "ipad" : "iphone"
 }
 
-// A widget (rows set) takes whole rows of its own; an app takes one cell. Mirrors how the CSS grid flows them
-type Tile = { id: string; rows?: number }
+// A widget (rows set) takes whole rows of its own on iPhone (paginate); on iPad it's a block `cols` wide (pack). An app
+// takes one cell
+type Tile = { id: string; rows?: number; cols?: number }
 
 // Fills each page row by row and starts a new page when the next tile wouldn't fit, like iOS
 function paginate<T extends Tile>(tiles: T[], cols: number, rows: number): T[][] {
@@ -44,6 +45,52 @@ function paginate<T extends Tile>(tiles: T[], cols: number, rows: number): T[][]
   return pages
 }
 
+// The iPad's grid, like iPadOS 15+: widgets are blocks among the icons. Each tile takes the first free spot, row by row,
+// so icons fill in beside a widget. One that doesn't fit starts the next page, and the tiles after it follow it there,
+// so the order reads on across pages. Each tile comes back with its cell (`row`, `col`)
+function pack<T extends Tile>(tiles: T[], cols: number, rows: number): (T & { row: number; col: number })[][] {
+  const pages: (T & { row: number; col: number })[][] = [[]]
+  let taken = new Set<string>()
+  const free = (row: number, col: number, w: number, h: number) => {
+    for (let r = row; r < row + h; r++) {
+      for (let c = col; c < col + w; c++) {
+        if (r >= rows || c >= cols || taken.has(`${r},${c}`)) {
+          return false
+        }
+      }
+    }
+    return true
+  }
+  const spot = (w: number, h: number) => {
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < cols; col++) {
+        if (free(row, col, w, h)) {
+          return { row, col }
+        }
+      }
+    }
+    return null
+  }
+
+  for (const tile of tiles) {
+    const w = Math.min(tile.cols ?? 1, cols)
+    const h = Math.min(tile.rows ?? 1, rows)
+    let at = spot(w, h)
+    if (!at) {
+      pages.push([])
+      taken = new Set()
+      at = { row: 0, col: 0 }
+    }
+    for (let r = at.row; r < at.row + h; r++) {
+      for (let c = at.col; c < at.col + w; c++) {
+        taken.add(`${r},${c}`)
+      }
+    }
+    pages.at(-1)!.push({ ...tile, ...at })
+  }
+  return pages
+}
+
 // Where a flick would coast to, from DESIGN.md §5.2 (UIScrollView's normal deceleration rate)
 const project = (velocity: number, rate = 0.998) => ((velocity / 1000) * rate) / (1 - rate)
 
@@ -58,4 +105,4 @@ function snapPage(x: number, velocity: number, width: number, current: number, c
   return Math.max(0, Math.min(count - 1, step))
 }
 
-export { deviceFor, paginate, project, rubberband, snapPage, type Device, type Tile }
+export { deviceFor, pack, paginate, project, rubberband, snapPage, type Device, type Tile }

@@ -16,20 +16,23 @@ import { StatusBar } from "@/components/ios/status-bar"
 import { OPEN_FROM_CARD, type CardOpen } from "@/components/macos/profile-widget"
 import { appById as findApp, apps, type App } from "@/lib/apps"
 import type { Doc } from "@/lib/case-studies"
-import { deviceFor, paginate, rubberband, snapPage, type Tile } from "@/lib/ios"
+import { deviceFor, pack, paginate, rubberband, snapPage, type Tile } from "@/lib/ios"
 import { spring } from "@/lib/springs"
 import { BEST_WORK } from "@/lib/tour"
 import { cn } from "@/lib/utils"
 
 type Widgets = { profile: React.ReactNode; clock: React.ReactNode; spotify: React.ReactNode }
+// A tile and, on iPad, the cell pack() put it in
+type Placed = Tile & { row?: number; col?: number }
 
 // The case studies' Read Mes, one tap away as on the Mac's desktop (desktop-files.tsx), not only inside Files
 const READ_MES: Record<string, string> = { "readme:papermap": "Papermap", "readme:renmo-flow": "Renmo", "readme:balliq": "BalliQ" }
 const WORK = Object.keys(READ_MES)
 
-// What each device's home screen holds, in order. "widget:" tiles are the Mac's desktop widgets, two rows tall;
+// What each device's home screen holds, in order. "widget:" tiles are the Mac's desktop widgets, two rows tall: the
+// iPhone's span the width, the iPad's are blocks among the icons like iPadOS 15+ (pack in lib/ios.ts);
 // "folder:tools" is the tools I use (tools-folder.tsx); "readme:" tiles are READ_MES.
-// iPhone leaves the Mac-only tools (Terminal, Cursor) off; iPad keeps them and pins its widgets in a side column
+// iPhone leaves the Mac-only tools (Terminal, Cursor) off; iPad keeps them
 const LAYOUT = {
   iphone: {
     tiles: ["widget:profile", ...WORK, "about", "contacts", "resume", "notes", "calendar", "folder:tools", "widget:clock", "widget:spotify"],
@@ -38,7 +41,7 @@ const LAYOUT = {
     recent: [],
   },
   ipad: {
-    tiles: [...WORK, "about", "contacts", "resume", "notes", "calendar", "terminal", "cursor", "folder:tools"],
+    tiles: ["widget:profile", "widget:clock", "widget:spotify", ...WORK, "about", "contacts", "resume", "notes", "calendar", "terminal", "cursor", "folder:tools"],
     dock: ["projects", "contact", "links", "assistant", "settings"],
     recent: ["resume"], // after the divider, like iPadOS's recent apps
   },
@@ -103,19 +106,24 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
-  const cols = ipad ? Math.max(4, Math.min(6, Math.floor((area?.w ?? 0) / 120))) : 4
+  // Each page carries its own side margin (px-8 iPad, px-4 iPhone), inside the clipping area, so a widget's shadow at
+  // the edge isn't cut off square
+  const gridWidth = (area?.w ?? 0) - (ipad ? 64 : 32)
+  const cols = ipad ? Math.max(4, Math.min(6, Math.floor(gridWidth / 120))) : 4
   const rows = Math.max(2, Math.floor((area?.h ?? 0) / (ipad ? 116 : 96)))
+  // An iPad widget is as many columns as it takes to be 320px wide: two in landscape, three in portrait
+  const widgetCols = Math.min(cols, Math.ceil(320 / (gridWidth / cols)))
   // A widget the page left out (Spotify before it's connected) takes no tile
   const tiles: Tile[] = layout.tiles
     .filter((id) => !id.startsWith("widget:") || widgets[id.slice("widget:".length) as keyof Widgets] != null)
-    .map((id) => (id.startsWith("widget:") ? { id, rows: 2 } : { id }))
+    .map((id) => (id.startsWith("widget:") ? { id, rows: 2, ...(ipad && { cols: widgetCols }) } : { id }))
   // Before the area is measured (the server's render and hydration), the iPhone gets page one in CSS alone: auto-fill
   // makes floor(height / 96) rows, the count paginate() uses, and tiles past the last row are clipped. Measuring then
   // restyles the same nodes, so nothing is repainted and nothing moves. The iPad waits for its measurement, as before
   // The widgets after the name card wait for the measurement too: one half-clipped at the bottom would flash, and
   // when it does fit it lands below the icons, which moves nothing
   const unmeasured = ipad ? [] : [tiles.filter((tile) => !tile.rows || tile === tiles[0])]
-  const pages = area ? paginate(tiles, cols, rows) : unmeasured
+  const pages: Placed[][] = area ? (ipad ? pack(tiles, cols, rows) : paginate(tiles, cols, rows)) : unmeasured
 
   const [page, setPage] = React.useState(0)
   const current = Math.min(page, pages.length - 1)
@@ -264,16 +272,28 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
   }
 
   const widgetNode = (id: string) => widgets[id.slice("widget:".length) as keyof Widgets]
+  // The iPad places each tile in its cell (pack); the iPhone's flow in order
+  const place = (tile: Placed): React.CSSProperties | undefined =>
+    tile.row === undefined
+      ? undefined
+      : {
+          gridRow: `${tile.row + 1} / span ${tile.rows ?? 1}`,
+          gridColumn: `${tile.col! + 1} / span ${Math.min(tile.cols ?? 1, cols)}`,
+        }
   // One page's tiles: the measured pages and the unmeasured first page draw them alike
-  const renderTiles = (pageTiles: Tile[]) =>
+  const renderTiles = (pageTiles: Placed[]) =>
     pageTiles.map((tile) =>
       tile.rows ? (
         // A widget's slot closes up if it renders nothing
-        <div key={tile.id} className="col-span-full row-span-2 flex items-center empty:hidden *:w-full">
+        <div
+          key={tile.id}
+          style={place(tile)}
+          className={cn("flex items-center empty:hidden *:w-full", ipad ? "px-2" : "col-span-full row-span-2")}
+        >
           {widgetNode(tile.id)}
         </div>
       ) : (
-        <div key={tile.id} className="flex items-center justify-center">
+        <div key={tile.id} style={place(tile)} className="flex items-center justify-center">
           {tile.id === "folder:tools" ? (
             <ToolsFolderIcon size={iconSize} onOpen={() => setFolder(true)} />
           ) : READ_MES[tile.id] ? (
@@ -312,19 +332,7 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
       >
         <StatusBar ipad={ipad} className="[text-shadow:0_0_6px_rgb(0_0_0/0.25)]" onControlCenter={() => setControlCenter(true)} />
 
-        <div className={cn("flex min-h-0 flex-1", ipad && "gap-6 px-8 pt-4")}>
-          {ipad && (
-            // iPadOS pins widgets in a column beside the grid. In landscape they can outgrow it, so it scrolls on its
-            // own like the Today View; touch-pan-y undoes the home screen's touch-none for this scroller only
-            <div className="flex w-[364px] shrink-0 touch-pan-y flex-col gap-4 overflow-y-auto overscroll-contain pb-4 [scrollbar-width:none]">
-              {Object.entries(widgets).map(([id, node]) => (
-                <div key={id} className="empty:hidden">
-                  {node}
-                </div>
-              ))}
-            </div>
-          )}
-
+        <div className={cn("flex min-h-0 flex-1", ipad && "pt-4")}>
           <div ref={areaRef} role="region" aria-label="Home Screen" className="relative min-w-0 flex-1 overflow-hidden">
             <motion.div style={{ x: pageX }} className="flex h-full">
               {pages.map((tiles, i) => (
@@ -342,7 +350,7 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
                     // the space the real rows stretch into
                     gridAutoRows: area ? undefined : 0,
                   }}
-                  className={cn("grid h-full shrink-0", !ipad && "px-4", !area && "*:overflow-hidden")}
+                  className={cn("grid h-full shrink-0", ipad ? "px-8" : "px-4", !area && "*:overflow-hidden")}
                 >
                   {renderTiles(tiles)}
                 </div>
