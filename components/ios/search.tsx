@@ -69,7 +69,7 @@ function Search({
             className="mx-auto max-w-[600px]"
           >
             {/* A dark glass pill, no Cancel: tap outside, swipe up or Escape to leave */}
-            <label className="flex h-14 items-center gap-3 rounded-full bg-black/75 pr-4 pl-6 shadow-[inset_0_1px_0_rgb(255_255_255/0.22),inset_0_0_0_1px_rgb(255_255_255/0.08),0_10px_30px_rgb(0_0_0/0.25)] backdrop-blur-xl focus-within:ring-2 focus-within:ring-white/50">
+            <label className="flex h-14 items-center gap-3 rounded-full bg-black/75 pr-4 pl-6 shadow-[inset_0_1px_0_rgb(255_255_255/0.22),inset_0_0_0_1px_rgb(255_255_255/0.08),0_10px_30px_rgb(0_0_0/0.25)] backdrop-blur-xl">
               <input
                 autoFocus
                 value={query}
