@@ -1,7 +1,7 @@
 // The guided tour: banners from me in Messages that lead a first-time visitor from one stop to the next.
 // This is the trail itself; components/macos/tour drives it
 
-type Stop = "about" | "resume" | "work" | "projects" | "ai"
+type Stop = "about" | "resume" | "work" | "renmo" | "projects" | "ai"
 type BannerId = "hello" | "work" | "more" | "ai" | "talk"
 // What a banner button or desktop file opens: an app id, a case study's Read Me ("work" is the best work's) or
 // Projects' Case Studies
@@ -41,8 +41,9 @@ const BANNERS: Record<BannerId, Banner> = {
   more: {
     id: "more",
     title: "Want to see more of my work?",
+    body: "Renmo: one application followed through the three apps I lead.",
     actions: [
-      { label: "See more work", open: "projects" },
+      { label: "Open Renmo", open: "renmo" },
       { label: "How I work with AI", open: "notes" },
     ],
   },
@@ -69,7 +70,7 @@ const BANNERS: Record<BannerId, Banner> = {
 
 // The banner each stop leads to once it's finished. The resume skips About (it already says who I am) and goes
 // straight to the best work
-const NEXT: Record<Stop, BannerId> = { about: "work", resume: "work", work: "more", projects: "ai", ai: "talk" }
+const NEXT: Record<Stop, BannerId> = { about: "work", resume: "work", work: "more", renmo: "ai", projects: "ai", ai: "talk" }
 // Banners that send the visitor to a stop; one they've already finished is skipped for the stop after it
 const LEADS_TO: Partial<Record<BannerId, Stop>> = { work: "work", ai: "ai" }
 
@@ -85,10 +86,11 @@ function offer(tour: Tour, id: BannerId): { tour: Tour; banner: BannerId | null 
   return { tour: { ...tour, shown: [...tour.shown, id] }, banner: id }
 }
 
-// A stop's window was closed or read to the end. Closing Projects leads on only after "See more work" sent them there
+// A stop's window was closed or read to the end. Renmo and Projects lead on only once "more" has shown: opened
+// from the desktop or the Dock before then, they're off the trail
 function finish(tour: Tour, stop: Stop): { tour: Tour; banner: BannerId | null } {
   const next = tour.done.includes(stop) ? tour : { ...tour, done: [...tour.done, stop] }
-  if (stop === "projects" && !tour.shown.includes("more")) {
+  if ((stop === "renmo" || stop === "projects") && !tour.shown.includes("more")) {
     return { tour: next, banner: null }
   }
   return offer(next, NEXT[stop])
@@ -108,10 +110,14 @@ function replay(tour: Tour): { tour: Tour; banner: BannerId | null } {
 // A Preview window with no file is Resume.pdf
 const APP_STOPS: Record<string, Stop> = { about: "about", preview: "resume", projects: "projects", notes: "ai" }
 
-// Which stop a window is: About, the best work's Read Me, a Projects window, or Notes (it opens on the AI note)
+// Which stop a window is: About, the best work's or Renmo's Read Me, a Projects window, or Notes (it opens on the
+// AI note)
 function stopOf(w: { app: string; doc?: { kind: string; slug: string } }): Stop | null {
+  if (w.doc?.kind === "readme") {
+    return w.doc.slug === BEST_WORK ? "work" : w.doc.slug === READMES.renmo ? "renmo" : null
+  }
   if (w.doc) {
-    return w.doc.kind === "readme" && w.doc.slug === BEST_WORK ? "work" : null
+    return null
   }
   return APP_STOPS[w.app] ?? null
 }
