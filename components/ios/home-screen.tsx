@@ -65,7 +65,13 @@ function subscribeToViewport(onChange: () => void) {
 const useDevice = () =>
   React.useSyncExternalStore(
     subscribeToViewport,
-    () => deviceFor(window.innerWidth, window.innerHeight, matchMedia("(pointer: fine)").matches),
+    () =>
+      deviceFor(
+        window.innerWidth,
+        window.innerHeight,
+        matchMedia("(pointer: fine)").matches,
+        Math.min(screen.width, screen.height)
+      ),
     () => "guess" as const
   )
 const GUESS = "contents macos:hidden [@media(min-width:600px)_and_(min-height:600px)]:hidden"

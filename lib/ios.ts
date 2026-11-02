@@ -4,12 +4,16 @@
 type Device = "macos" | "ipad" | "iphone"
 
 // Precise pointer on a wide screen is the Mac (MACOS_SHELL). Otherwise the shorter side decides, so an iPad
-// stays an iPad and a phone stays a phone when rotated
-function deviceFor(width: number, height: number, finePointer: boolean): Device {
+// stays an iPad and a phone stays a phone when rotated. On touch that's the screen's shorter side (`screenShort`),
+// not the window's: the on-screen keyboard takes ~350px off the window's height, and an iPad in landscape would turn
+// into an iPhone mid-typing, throwing away Search and every open window. The window's width still caps it, so a
+// narrow Split View slice gets the phone layout
+function deviceFor(width: number, height: number, finePointer: boolean, screenShort = Math.min(width, height)): Device {
   if (finePointer && width >= 1024) {
     return "macos"
   }
-  return Math.min(width, height) >= 600 ? "ipad" : "iphone"
+  const shorter = finePointer ? Math.min(width, height) : Math.min(width, screenShort)
+  return shorter >= 600 ? "ipad" : "iphone"
 }
 
 // A widget (rows set) takes whole rows of its own; an app takes one cell. Mirrors how the CSS grid flows them
