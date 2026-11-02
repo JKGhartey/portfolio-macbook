@@ -45,9 +45,13 @@ function paginate<T extends Tile>(tiles: T[], cols: number, rows: number): T[][]
   return pages
 }
 
-// The iPad's grid, like iPadOS 15+: widgets are blocks among the icons. Each tile takes the first free spot, row by row,
-// so icons fill in beside a widget. One that doesn't fit starts the next page, and the tiles after it follow it there,
-// so the order reads on across pages. Each tile comes back with its cell (`row`, `col`)
+// Widgets stack this many high before starting the next column
+const STACK = 2
+
+// The iPad's grid, like iPadOS 15+: widgets are blocks among the icons. A widget takes the first free spot down the
+// columns, at most STACK high, so they stack down the left and then start the next column; an icon takes the first free
+// spot row by row, so icons fill in beside and below them. A tile that doesn't fit starts the next page, and the tiles
+// after it follow it there, so the order reads on across pages. Each tile comes back with its cell (`row`, `col`)
 function pack<T extends Tile>(tiles: T[], cols: number, rows: number): (T & { row: number; col: number })[][] {
   const pages: (T & { row: number; col: number })[][] = [[]]
   let taken = new Set<string>()
@@ -62,6 +66,17 @@ function pack<T extends Tile>(tiles: T[], cols: number, rows: number): (T & { ro
     return true
   }
   const spot = (w: number, h: number) => {
+    if (w > 1 || h > 1) {
+      const depth = Math.max(h, Math.min(rows, STACK * h)) // a stack too tall for the page is as tall as one widget
+      for (let col = 0; col < cols; col++) {
+        for (let row = 0; row + h <= depth; row++) {
+          if (free(row, col, w, h)) {
+            return { row, col }
+          }
+        }
+      }
+      return null
+    }
     for (let row = 0; row < rows; row++) {
       for (let col = 0; col < cols; col++) {
         if (free(row, col, w, h)) {

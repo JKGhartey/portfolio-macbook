@@ -110,7 +110,7 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
   // the edge isn't cut off square
   const gridWidth = (area?.w ?? 0) - (ipad ? 64 : 32)
   const cols = ipad ? Math.max(4, Math.min(6, Math.floor(gridWidth / 120))) : 4
-  const rows = Math.max(2, Math.floor((area?.h ?? 0) / (ipad ? 116 : 96)))
+  const rows = Math.max(2, Math.floor((area?.h ?? 0) / (ipad ? 110 : 96)))
   // An iPad widget is as many columns as it takes to be 320px wide: two in landscape, three in portrait
   const widgetCols = Math.min(cols, Math.ceil(320 / (gridWidth / cols)))
   // A widget the page left out (Spotify before it's connected) takes no tile
