@@ -5,6 +5,7 @@ import renmoFlow from "@/content/case-studies/renmo-flow.md"
 import renmoSuperAdmin from "@/content/case-studies/renmo-super-admin.md"
 import avirisUi from "@/content/projects/aviris-ui.md"
 import beyondh1b from "@/content/projects/beyondh1b.md"
+import circles from "@/content/projects/circles.md"
 import quube from "@/content/projects/quube.md"
 import type { Slug } from "@/lib/case-studies"
 
@@ -21,6 +22,7 @@ const CASE_WRITE_UPS: Record<Slug, string> = {
 const PROJECT_WRITE_UPS: Record<string, string> = {
   "aviris-ui": avirisUi,
   beyondh1b,
+  circles,
   quube,
 }
 

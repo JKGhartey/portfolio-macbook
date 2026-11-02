@@ -225,6 +225,15 @@ const CASE_STUDIES: CaseStudy[] = [
 // "can't be shown here" page with a way out
 const SIDE_PROJECTS: SideProject[] = [
   {
+    slug: "circles",
+    name: "Circles",
+    tags: ["Flutter", "Mobile App"],
+    comment: "My private feed app for close groups · in development",
+    readme: true,
+    screenshots: shots("circles", ["circles-feed.png", "circle-details.png"]),
+    site: site("https://circles-fd027.web.app", "Circles: a private feed for your people", true),
+  },
+  {
     slug: "beyondh1b",
     name: "BeyondH1B",
     tags: ["B2B SaaS", "LegalTech"],
