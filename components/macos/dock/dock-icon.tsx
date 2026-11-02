@@ -2,6 +2,7 @@ import * as React from "react"
 import Image from "next/image"
 import { animate, motion, useMotionValue, useSpring, useTransform, type MotionValue } from "motion/react"
 
+import { useBadge } from "@/components/apps/use-badge"
 import type { App } from "@/lib/apps"
 import { spring } from "@/lib/springs"
 import { cn } from "@/lib/utils"
@@ -61,6 +62,7 @@ function DockIcon({
   // Fast and critically damped: tracks the cursor without visible lag, settles smoothly on leave
   const size = useSpring(target, { bounce: 0, visualDuration: 0.12 })
   const badgeScale = useTransform(size, (s) => s / baseSize)
+  const badge = useBadge(app)
 
   async function launch() {
     onLaunch()
@@ -95,7 +97,7 @@ function DockIcon({
       {/* The button's name. Not the tooltip, which tools that skip invisible text would miss, and not aria-label,
           which would have to repeat the Calendar icon's visible date to pass label-in-name checks */}
       <span className="sr-only">
-        {[app.title, app.badge !== undefined && `${app.badge} new`, running && "open"].filter(Boolean).join(", ")}
+        {[app.title, badge !== undefined && `${badge} new`, running && "open"].filter(Boolean).join(", ")}
       </span>
       {app.id === "calendar" ? (
         <CalendarTile />
@@ -124,14 +126,14 @@ function DockIcon({
           <app.icon className="size-[58%]" strokeWidth={1.75} />
         </span>
       )}
-      {app.badge !== undefined && (
+      {badge !== undefined && (
         // Scales with the icon during magnification, like macOS, pinned to the icon's top-right corner
         <motion.span
           aria-hidden
           style={{ scale: badgeScale }}
           className="absolute -top-0.5 -right-0.5 flex h-[18px] min-w-[18px] origin-top-right items-center justify-center rounded-full bg-[#FF3B30] px-1 text-[0.6875rem] leading-none font-semibold text-white shadow-[0_1px_2px_rgb(0_0_0/0.3)]"
         >
-          {app.badge}
+          {badge}
         </motion.span>
       )}
       {running && (

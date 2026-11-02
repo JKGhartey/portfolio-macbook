@@ -3,6 +3,7 @@
 import * as React from "react"
 import Image from "next/image"
 
+import { useBadge } from "@/components/apps/use-badge"
 import { CalendarTile } from "@/components/macos/dock/calendar-tile"
 import type { App } from "@/lib/apps"
 import { cn } from "@/lib/utils"
@@ -26,6 +27,7 @@ function AppIcon({
   label?: boolean
   onOpen: (id: string, rect: DOMRect) => void
 }) {
+  const badge = useBadge(app)
   return (
     <button
       type="button"
@@ -54,12 +56,12 @@ function AppIcon({
             <app.icon aria-hidden className="size-1/2" />
           </span>
         )}
-        {app.badge && (
+        {badge && (
           <span
             aria-hidden
             className="absolute -top-1.5 -right-1.5 flex size-6 items-center justify-center rounded-full bg-[#ff3b30] text-[0.875rem] font-medium text-white"
           >
-            {app.badge}
+            {badge}
           </span>
         )}
       </span>
@@ -74,7 +76,7 @@ function AppIcon({
       >
         {iosTitle(app)}
       </span>
-      {app.badge && <span className="sr-only">, {app.badge} new</span>}
+      {badge && <span className="sr-only">, {badge} new</span>}
     </button>
   )
 }

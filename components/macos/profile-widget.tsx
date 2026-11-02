@@ -62,4 +62,4 @@ function ProfileWidget() {
   )
 }
 
-export { OPEN_FROM_CARD, ProfileWidget, type CardOpen }
+export { OPEN_FROM_CARD, openFromCard, ProfileWidget, type CardOpen }

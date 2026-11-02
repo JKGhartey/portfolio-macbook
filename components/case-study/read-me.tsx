@@ -6,6 +6,7 @@ import { useReducedMotion } from "motion/react"
 
 import { WRITE_UPS } from "@/components/case-study/content"
 import { SummaryCard } from "@/components/case-study/summary-card"
+import { openFromCard } from "@/components/macos/profile-widget"
 import type { CaseStudy, SideProject } from "@/lib/case-studies"
 import { outline, parseMarkdown, type Block, type Inline } from "@/lib/markdown"
 import { cn } from "@/lib/utils"
@@ -76,9 +77,34 @@ function ReadMe({ study, compact }: { study: CaseStudy | SideProject; compact?: 
           {blocks.map((block, i) => (
             <BlockView key={i} block={block} />
           ))}
+          {"summary" in study && <NextStep />}
         </article>
       </div>
     </div>
+  )
+}
+
+// The end of a case study is where a recruiter decides, and the name card is behind the window by then: offer the
+// same Contact and CV it does
+function NextStep() {
+  const button =
+    "flex h-8 items-center rounded-full px-3.5 text-[0.8125rem] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-tint/60 focus-visible:ring-offset-2"
+  return (
+    <section className="mt-12 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-black/[0.04] p-4 dark:bg-white/[0.06]">
+      <p className="font-semibold">Want to talk about this work?</p>
+      <div className="flex gap-1.5">
+        <button type="button" onClick={(e) => openFromCard("contact", e.currentTarget)} className={cn(button, "bg-selection text-white hover:brightness-110")}>
+          Contact me
+        </button>
+        <button
+          type="button"
+          onClick={(e) => openFromCard("resume", e.currentTarget)}
+          className={cn(button, "bg-black/[0.06] hover:bg-black/[0.1] dark:bg-white/[0.12] dark:hover:bg-white/[0.18]")}
+        >
+          CV
+        </button>
+      </div>
+    </section>
   )
 }
 
