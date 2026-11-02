@@ -289,8 +289,9 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
 
         <div className={cn("flex min-h-0 flex-1", ipad && "gap-6 px-8 pt-4")}>
           {ipad && (
-            // iPadOS pins widgets in a column beside the grid
-            <div className="flex w-[364px] shrink-0 flex-col gap-4 overflow-hidden pb-4">
+            // iPadOS pins widgets in a column beside the grid. In landscape they can outgrow it, so it scrolls on its
+            // own like the Today View; touch-pan-y undoes the home screen's touch-none for this scroller only
+            <div className="flex w-[364px] shrink-0 touch-pan-y flex-col gap-4 overflow-y-auto overscroll-contain pb-4 [scrollbar-width:none]">
               {Object.entries(widgets).map(([id, node]) => (
                 <div key={id} className="empty:hidden">
                   {node}
