@@ -14,11 +14,13 @@ type IpadWin = {
   doc?: Doc
   question?: string
   resume?: boolean
+  place?: string
 }
-// What a window opens onto: a file (Files, Preview), Resume.pdf (Preview) or a question (Ask Me)
-type Opening = { doc?: Doc; question?: string; resume?: boolean }
+// What a window opens onto: a file (Files, Preview), Resume.pdf (Preview), a question (Ask Me) or a place (Files'
+// Case Studies, from the name card's All projects)
+type Opening = { doc?: Doc; question?: string; resume?: boolean; place?: string }
 // Reopening onto something new replaces what the window had, rather than adding to it
-const NOTHING: Opening = { doc: undefined, question: undefined, resume: undefined }
+const NOTHING: Opening = { doc: undefined, question: undefined, resume: undefined, place: undefined }
 
 // The iPad's window manager: every window back to front (the last is in front). One window per app, like most iPad
 // apps: opening an app that's already open brings its window back and forward

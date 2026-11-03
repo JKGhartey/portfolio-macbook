@@ -14,11 +14,12 @@ type FinderData = {
 
 type FinderState = ReturnType<typeof finderState>
 
+// A window opened on Case Studies starts in Gallery, the projects' overview (finder/case-overview.tsx)
 function newFinder(placeId = "recents", find = false): FinderData {
   return {
     nav: { stack: [placeId], index: 0 },
     selected: null,
-    view: "icons",
+    view: placeId === "case" ? "gallery" : "icons",
     grouping: "kind",
     searching: find,
     query: "",

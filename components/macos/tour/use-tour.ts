@@ -36,9 +36,11 @@ function store(kind: "localStorage" | "sessionStorage") {
 // The desktop shell is showing (the `macos` variant in globals.css); on phones the tour waits
 const desktopShowing = () => matchMedia("(pointer: fine) and (min-width: 1024px)").matches
 
-// Drives the guided tour (lib/tour.ts) from the desktop's windows: a stop is finished when its window closes, is
-// scrolled to the end, or (content that doesn't scroll) has been in front for 10s. The trail lives in a ref, saved
-// for the tab so a refresh remembers it; only the banner on screen is state
+// Drives the guided tour (lib/tour.ts) from the desktop's windows: a stop is finished when its window closes, or has
+// been in front for 10s either scrolled to its end or (content that doesn't scroll) at all. Reaching the end alone
+// isn't finishing: the visitor is still reading the last screen, and a banner then would cut across it and slide away
+// before they're done. The trail lives in a ref, saved for the tab so a refresh remembers it; only the banner on screen
+// and which window sits at its end are state
 function useTour(desk: Windows) {
   const tour = React.useRef(START)
   const [banner, setBanner] = React.useState<Banner | null>(null)
@@ -103,36 +105,39 @@ function useTour(desk: Windows) {
     before.current = desk.windows
   }, [desk.windows, step])
 
-  // A stop that doesn't scroll is finished after 10s in front. By id, not the window object: that changes on every
-  // drag, which would restart the 10s
+  // The window the visitor has scrolled to the end of, if any
+  const [atEnd, setAtEnd] = React.useState<number | null>(null)
+
+  // A stop is finished after 10s in front, scrolled to its end or with nothing to scroll. Another window coming
+  // forward, or scrolling back up, starts it over. By id, not the window object: that changes on every drag, which
+  // would restart the 10s
   const frontId = desk.front?.id
   const frontStop = desk.front && stopOf(desk.front)
   React.useEffect(() => {
     const stop = frontStop
-    if (frontId === undefined || !stop || !counts(stop, "idle") || tour.current.done.includes(stop)) {
+    if (frontId === undefined || !stop || tour.current.done.includes(stop)) {
+      return
+    }
+    const read = atEnd === frontId && counts(stop, "scroll")
+    if (!read && !counts(stop, "idle")) {
       return
     }
     const timer = setTimeout(() => {
       const el = document.querySelector(`[data-tour-window="${frontId}"]`)
       const scrolls = [...(el?.querySelectorAll("*") ?? [])].some((e) => e.scrollHeight - e.clientHeight > 80)
-      if (!scrolls) {
+      if (read || !scrolls) {
         step(finish(tour.current, stop))
       }
     }, 10_000)
     return () => clearTimeout(timer)
-  }, [frontId, frontStop, step])
+  }, [frontId, frontStop, atEnd, step])
 
-  // Scrolled to the end by the visitor: scrollTop > 0 skips sideways scrollers like code blocks
+  // Whether the visitor has scrolled a stop to its end: scrollTop > 0 skips sideways scrollers like code blocks
   function onScroll(w: Win, target: EventTarget) {
     const stop = stopOf(w)
-    if (
-      stop &&
-      counts(stop, "scroll") &&
-      target instanceof Element &&
-      target.scrollTop > 0 &&
-      nearBottom(target.scrollTop, target.clientHeight, target.scrollHeight)
-    ) {
-      step(finish(tour.current, stop))
+    if (stop && counts(stop, "scroll") && target instanceof Element && target.scrollTop > 0) {
+      const end = nearBottom(target.scrollTop, target.clientHeight, target.scrollHeight)
+      setAtEnd((id) => (end ? w.id : id === w.id ? null : id))
     }
   }
 
@@ -141,7 +146,13 @@ function useTour(desk: Windows) {
     if (readme) {
       desk.openDoc({ kind: "readme", slug: readme })
     } else if (target === "projects") {
-      desk.openWindow("projects", "case")
+      // Like opening a folder on a Mac: a window already showing Case Studies comes forward
+      const open = desk.windows.findLast((w) => w.app === "projects" && !w.doc && w.finder.nav.stack[w.finder.nav.index] === "case")
+      if (open) {
+        desk.focus(open.id)
+      } else {
+        desk.openWindow("projects", "case")
+      }
     } else {
       launchFromDock(target)
     }

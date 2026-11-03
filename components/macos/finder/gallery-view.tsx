@@ -5,12 +5,14 @@ import { SummaryCard } from "@/components/case-study/summary-card"
 import { caseStudy, project } from "@/lib/case-studies"
 import { cn } from "@/lib/utils"
 
-import { FOLDER_ICON, type Entry } from "./entries"
+import { CaseOverview, coverOf } from "./case-overview"
+import { fileEntry, FOLDER_ICON, type Entry } from "./entries"
 import { EntryIcon } from "./entry-icon"
 import { PageThumb } from "./page-thumb"
 
 // Finder's Gallery view: the selected item large, every item in a strip underneath. A Read Me previews as its first
-// page, the summary card
+// page, the summary card; a case-study folder as its overview (case-overview.tsx), and as its cover in the strip so
+// the three folders can be told apart
 function GalleryView({
   entries,
   selected,
@@ -25,7 +27,7 @@ function GalleryView({
   return (
     <div className="flex h-full flex-col pt-[60px]">
       <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden px-8 py-4">
-        <GalleryPreview entry={selected} />
+        <GalleryPreview entry={selected} onOpen={onOpen} />
       </div>
       <ul
         aria-label="Items"
@@ -45,7 +47,7 @@ function GalleryView({
                 entry === selected && "bg-black/[0.08] dark:bg-white/[0.12]"
               )}
             >
-              <EntryIcon entry={entry} size="strip" />
+              <EntryIcon entry={stripEntry(entry)} size="strip" />
             </button>
           </li>
         ))}
@@ -54,7 +56,22 @@ function GalleryView({
   )
 }
 
-function GalleryPreview({ entry }: { entry: Entry }) {
+// A case-study folder's strip icon is its cover screenshot
+function stripEntry(entry: Entry): Entry {
+  const cover = entry.item?.kind === "case" ? coverOf(entry.item.slug) : undefined
+  return cover ? { ...entry, icon: cover, thumb: true } : entry
+}
+
+function GalleryPreview({ entry, onOpen }: { entry: Entry; onOpen: (entry: Entry) => void }) {
+  if (entry.item?.kind === "case") {
+    return (
+      <CaseOverview
+        name={entry.name}
+        slug={entry.item.slug}
+        onOpenReadMe={(slug) => onOpen(fileEntry({ name: "Read Me", kind: "readme", doc: { kind: "readme", slug } }))}
+      />
+    )
+  }
   const doc = entry.file && "doc" in entry.file ? entry.file.doc : null
   const study = doc ? caseStudy(doc.slug) : undefined
   const screenshot = doc?.kind === "web" ? project(doc.slug)!.site.screenshot : undefined

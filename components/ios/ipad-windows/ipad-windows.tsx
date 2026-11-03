@@ -99,6 +99,7 @@ function IpadWindows({
                       doc={w.doc}
                       question={w.question}
                       resume={w.resume}
+                      place={w.place}
                       onPreview={(doc) => wm.open("preview", { doc })}
                     />
                   </React.Suspense>

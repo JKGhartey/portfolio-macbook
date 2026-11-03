@@ -6,6 +6,7 @@ import { useReducedMotion } from "motion/react"
 
 import { WRITE_UPS } from "@/components/case-study/content"
 import { SummaryCard } from "@/components/case-study/summary-card"
+import { TechSummary } from "@/components/case-study/tech-summary"
 import { openFromCard } from "@/components/macos/profile-widget"
 import type { CaseStudy, SideProject } from "@/lib/case-studies"
 import { outline, parseMarkdown, type Block, type Inline } from "@/lib/markdown"
@@ -72,6 +73,7 @@ function ReadMe({ study, compact }: { study: CaseStudy | SideProject; compact?: 
           {"summary" in study && (
             <div className="mt-4">
               <SummaryCard study={study} />
+              <TechSummary slug={study.slug} />
             </div>
           )}
           {blocks.map((block, i) => (

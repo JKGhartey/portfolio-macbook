@@ -41,10 +41,11 @@ const FILE_ICONS: Record<Exclude<CaseFile["kind"], "image" | "folder">, string> 
 // case study holds Read Me, Screenshots/, Team/ and its site, whose files open full screen; a side project its site.
 // Each level pushes over the last (nested Navigations). iPad shows Browse as a sidebar beside the place, as icons,
 // and hands files to Preview (`onPreview`) instead of opening them here, as iPadOS 26 does
-function FilesApp({ split, initial, onPreview }: { split: boolean; initial?: Doc; onPreview?: (doc: Doc) => void }) {
+function FilesApp({ split, initial, place: startPlace, onPreview }: { split: boolean; initial?: Doc; place?: string; onPreview?: (doc: Doc) => void }) {
   // On iPad a place is always showing, like iPadOS Files; on iPhone Browse is the start. Opened on a case study's file
-  // (the name card's "See my best work"), it starts in Case Studies with the file's folders pushed, so back walks out
-  const [placeId, setPlaceId] = React.useState<string | null>(initial ? "case" : split ? "recents" : null)
+  // (the name card's "See my best work"), it starts in Case Studies with the file's folders pushed, so back walks out.
+  // `startPlace` opens on a place ("All projects": Case Studies), with Browse one step back on iPhone
+  const [placeId, setPlaceId] = React.useState<string | null>(initial ? "case" : (startPlace ?? (split ? "recents" : null)))
   // Open project folders, outermost first ("case:renmo", then "case:renmo/team"), and the file open on top
   const [folders, setFolders] = React.useState<string[]>(() => {
     if (!initial) {

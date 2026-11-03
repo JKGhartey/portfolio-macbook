@@ -155,7 +155,7 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
   }, [pageX, settled])
 
   // iPhone apps open full screen (`open`); iPad apps open in iPadOS 26 windows (components/ios/ipad-windows)
-  const [open, setOpen] = React.useState<{ id: string; rect: DOMRect; question?: string; doc?: Doc } | null>(null)
+  const [open, setOpen] = React.useState<{ id: string; rect: DOMRect; question?: string; doc?: Doc; place?: string } | null>(null)
   const wm = useIpadWindows()
   const { open: openApp } = wm // stable, so what opens windows doesn't change every render
   // Resume.pdf is a file on iPad, so it opens in Preview, like the Read Mes
@@ -175,12 +175,19 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
     },
     [ipad, openWindow]
   )
-  // The name card's buttons: the best work, Contact or the resume, growing out of the button on iPhone
+  // The name card's buttons: the best work, every project, Contact or the resume, growing out of the button on iPhone
   React.useEffect(() => {
     const onCard = (e: Event) => {
       const { open, rect } = (e as CustomEvent<CardOpen>).detail
       if (open === "work") {
         openReadMe(BEST_WORK, rect)
+      } else if (open === "projects") {
+        // All projects: Files, opened on Case Studies
+        if (ipad) {
+          openWindow("projects", { place: "case" })
+        } else {
+          setOpen({ id: "projects", rect, place: "case" })
+        }
       } else if (ipad) {
         openWindow(open)
       } else {
@@ -376,7 +383,7 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
         <AppView key={open.id} title={iosTitle(appById(open.id))} rect={open.rect} progress={progress} ipad={ipad} onClosed={closed}>
           {/* An app's code loads on first open; this keeps that wait inside the app, not the whole home screen */}
           <React.Suspense fallback={null}>
-            <AppContent id={open.id} wide={ipad} doc={open.doc} question={open.question} />
+            <AppContent id={open.id} wide={ipad} doc={open.doc} question={open.question} place={open.place} />
           </React.Suspense>
         </AppView>
       )}

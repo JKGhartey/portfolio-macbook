@@ -3,7 +3,7 @@
 import * as React from "react"
 import { AnimatePresence, motion } from "motion/react"
 
-import { Dock } from "@/components/macos/dock"
+import { Dock, isLaunching } from "@/components/macos/dock"
 import { MenuBar } from "@/components/macos/menu-bar/menu-bar"
 import { OPEN_FROM_CARD, type CardOpen } from "@/components/macos/profile-widget"
 import { projectsMenus } from "@/components/macos/projects-menus"
@@ -158,9 +158,10 @@ function Desktop() {
       </div>
       <Dock
         running={[...new Set(windows.map((w) => w.app))]}
-        // Messages has no window: it replays the tour, whose banners arrive from it
+        // Messages has no window: it replays the tour, whose banners arrive from it. launchFromDock opens; only a
+        // real Dock click can minimize the app in front
         onOpen={(app) =>
-          app === "messages" ? tour.replay() : desk.dockClick(app)
+          app === "messages" ? tour.replay() : isLaunching() ? desk.launch(app) : desk.dockClick(app)
         }
         menuFor={(app) => dockMenuFor(app, desk)}
       />
