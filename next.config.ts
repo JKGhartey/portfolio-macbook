@@ -7,9 +7,14 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "i.scdn.co", pathname: "/image/**" },
     ],
   },
-  // The CV's old file name, in case it was shared before the title changed
+  // Old CV links: an earlier file name, and the path the previous site served it from
   async redirects() {
     return [
+      {
+        source: "/assets/Jerome_Ghartey_Senior_Frontend_Developer_CV.pdf",
+        destination: "/resume/Jerome_Ghartey_Senior_Frontend_Engineer_CV.pdf",
+        permanent: true,
+      },
       {
         source: "/resume/Jerome_Ghartey_Lead_Frontend_Developer_CV.pdf",
         destination: "/resume/Jerome_Ghartey_Senior_Frontend_Engineer_CV.pdf",
