@@ -120,4 +120,9 @@ function snapPage(x: number, velocity: number, width: number, current: number, c
   return Math.max(0, Math.min(count - 1, step))
 }
 
-export { deviceFor, pack, paginate, project, rubberband, snapPage, type Device, type Tile }
+// The Dock's recent apps, after its divider. Preview joins while it has a window open, and takes Resume's spot:
+// Resume is only Preview opened on the CV, and iPadOS shows an app in the Dock once
+const dockRecent = (recent: string[], previewOpen: boolean) =>
+  previewOpen ? [...recent.filter((id) => id !== "resume"), "preview"] : recent
+
+export { deviceFor, dockRecent, pack, paginate, project, rubberband, snapPage, type Device, type Tile }

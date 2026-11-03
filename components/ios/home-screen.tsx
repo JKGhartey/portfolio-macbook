@@ -16,7 +16,7 @@ import { StatusBar } from "@/components/ios/status-bar"
 import { OPEN_FROM_CARD, type CardOpen } from "@/components/macos/profile-widget"
 import { appById as findApp, apps, type App } from "@/lib/apps"
 import type { Doc } from "@/lib/case-studies"
-import { deviceFor, pack, paginate, rubberband, snapPage, type Tile } from "@/lib/ios"
+import { deviceFor, dockRecent, pack, paginate, rubberband, snapPage, type Tile } from "@/lib/ios"
 import { spring } from "@/lib/springs"
 import { BEST_WORK } from "@/lib/tour"
 import { cn } from "@/lib/utils"
@@ -43,7 +43,7 @@ const LAYOUT = {
   ipad: {
     tiles: ["widget:profile", "widget:clock", "widget:spotify", ...WORK, "about", "contacts", "resume", "notes", "calendar", "terminal", "cursor", "folder:tools"],
     dock: ["projects", "contact", "links", "assistant", "settings"],
-    recent: ["resume"], // after the divider, like iPadOS's recent apps; Preview joins them while it's open
+    recent: ["resume"], // after the divider, like iPadOS's recent apps; Preview takes Resume's spot while it's open
   },
 }
 // Apps neither device shows; Search leaves them out too. The tools live in the Tools folder instead. Pages is the
@@ -325,8 +325,7 @@ function Home({ ipad, widgets }: { ipad: boolean; widgets: Widgets }) {
       ref={dockRef}
       ipad={ipad}
       apps={inDock(layout.dock).map(appById)}
-      // Preview joins the recent apps while it has a window open, and leaves when that window closes
-      recent={[...layout.recent, ...(wm.windows.some((w) => w.app === "preview") ? ["preview"] : [])].map(appById)}
+      recent={dockRecent(layout.recent, wm.windows.some((w) => w.app === "preview")).map(appById)}
       iconSize={iconSize}
       pages={pages.length}
       current={current}
