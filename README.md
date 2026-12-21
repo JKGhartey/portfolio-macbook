@@ -3,7 +3,7 @@
 My portfolio, built as a working computer. On a laptop it's a Mac desktop. On an iPad or a phone it's an iPadOS or iOS
 home screen. Same URL, same content.
 
-**Live:** [jeromeghartey1.vercel.app](https://jeromeghartey1.vercel.app)
+**Live:** [jeromeghartey.vercel.app](https://jeromeghartey.vercel.app)
 
 Everything a recruiter needs is one or two clicks from load: the name card has "See my best work", Contact and CV, and
 the Papermap case study opens by itself on the desktop. The rest is there for anyone who wants to look around: windows
