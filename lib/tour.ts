@@ -23,7 +23,7 @@ const BANNERS: Record<BannerId, Banner> = {
   hello: {
     id: "hello",
     title: "Hey 👋 I'm Jerome",
-    body: "Senior frontend engineer in Accra. Want the 2-minute tour?",
+    body: "Senior product engineer in Accra. Want the 2-minute tour?",
     actions: [
       { label: "Start here", open: "about" },
       { label: "Resume", open: "resume" },

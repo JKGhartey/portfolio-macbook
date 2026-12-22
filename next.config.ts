@@ -12,12 +12,17 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/assets/Jerome_Ghartey_Senior_Frontend_Developer_CV.pdf",
-        destination: "/resume/Jerome_Ghartey_Senior_Frontend_Engineer_CV.pdf",
+        destination: "/resume/Jerome_Ghartey_Senior_Product_Engineer_CV.pdf",
         permanent: true,
       },
       {
         source: "/resume/Jerome_Ghartey_Lead_Frontend_Developer_CV.pdf",
-        destination: "/resume/Jerome_Ghartey_Senior_Frontend_Engineer_CV.pdf",
+        destination: "/resume/Jerome_Ghartey_Senior_Product_Engineer_CV.pdf",
+        permanent: true,
+      },
+      {
+        source: "/resume/Jerome_Ghartey_Senior_Frontend_Engineer_CV.pdf",
+        destination: "/resume/Jerome_Ghartey_Senior_Product_Engineer_CV.pdf",
         permanent: true,
       },
     ]

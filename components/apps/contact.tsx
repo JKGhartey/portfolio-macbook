@@ -17,7 +17,7 @@ const WELCOME = {
   subject: "Thanks for stopping by",
   body: [
     "Hi,",
-    "Thanks for looking around. If you're hiring for a senior frontend role, or building something where the interface has to feel right, I'd like to hear about it.",
+    "Thanks for looking around. If you're hiring for a senior product or frontend role, or building something where the interface has to feel right, I'd like to hear about it.",
     "Reply and your mail app opens with my address filled in. LinkedIn and GitHub are below if you'd rather start there.",
     "Jerome",
   ],

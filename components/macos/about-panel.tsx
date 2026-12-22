@@ -4,7 +4,7 @@ import * as React from "react"
 import { motion, useReducedMotion } from "motion/react"
 
 import { JgMark } from "@/components/macos/jg-mark"
-import { OWNER } from "@/lib/profile"
+import { OWNER, PROFILE } from "@/lib/profile"
 import { spring } from "@/lib/springs"
 
 // "About This Mac", for the portfolio: a small system panel, not an app window, so it never changes the menu bar's app
@@ -49,6 +49,14 @@ function AboutPanel({ onClose }: { onClose: () => void }) {
       <p className="mt-5 text-[0.75rem] text-neutral-500 dark:text-neutral-400">
         Built with Next.js, React, Motion and Base UI
       </p>
+      <a
+        href={PROFILE.source}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-1.5 rounded text-[0.75rem] text-tint underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-primary/60"
+      >
+        View the source on GitHub
+      </a>
     </motion.div>
   )
 }

@@ -16,7 +16,7 @@ const fontMono = Geist_Mono({
 })
 
 const description =
-  "Senior frontend engineer in Accra, Tech Lead at Renmo Homes. This portfolio is a working Mac: open the case studies, notes and résumé from the desktop."
+  "Senior product engineer in Accra, Tech Lead at Renmo Homes. This portfolio is a working Mac: open the case studies, notes and résumé from the desktop."
 
 const title = `${OWNER.name}, ${OWNER.role}`
 

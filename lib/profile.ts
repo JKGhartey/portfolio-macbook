@@ -2,7 +2,7 @@
 // (constants/social.ts, about.ts) and the CV.
 
 // Name and role, shown across the apps and in the site's metadata
-const OWNER = { name: "Jerome Ghartey", role: "Senior Frontend Engineer" }
+const OWNER = { name: "Jerome Ghartey", role: "Senior Product Engineer" }
 
 const PROFILE = {
   email: "gharteyjerome@gmail.com",
@@ -13,11 +13,13 @@ const PROFILE = {
   // The one line under the name on the desktop's name card
   pitch: "I build fintech and AI products trusted by 2,000+ users.",
   avatar: "/avatar/notion-face.png",
-  resume: "/resume/Jerome_Ghartey_Senior_Frontend_Engineer_CV.pdf",
+  resume: "/resume/Jerome_Ghartey_Senior_Product_Engineer_CV.pdf",
   links: [
     { label: "LinkedIn", url: "https://linkedin.com/in/gharteyjerome" },
     { label: "GitHub", url: "https://github.com/JKGhartey" },
   ],
+  // This site's own repo, linked from About This Mac
+  source: "https://github.com/JKGhartey/portfolio-macbook",
   // From the CV's Core Skills, for Terminal's `skills`
   skills: {
     Frontend: "React, TypeScript, Next.js, JavaScript (ES6+), HTML5, CSS3, Tailwind CSS, Shadcn UI, Radix, responsive design",
@@ -34,7 +36,7 @@ const PROFILE = {
   ],
   // Start Here on the desktop and the tour's first stop. Terminal's whoami prints the first
   bio: [
-    "I'm a senior frontend engineer in Accra. At Renmo Homes I'm the frontend Tech Lead, so the apps a pay-monthly fintech runs on are mine to get right. Renmo is my full-time job. I also build the frontend at Papermap, an AI data platform for small teams, on contract, and on the side I co-founded BalliQ, a football trivia game for iOS and Android.",
+    "I'm a senior product engineer in Accra, leaning frontend. At Renmo Homes I'm the frontend Tech Lead, so the apps a pay-monthly fintech runs on are mine to get right. Renmo is my full-time job. I also build the frontend at Papermap, an AI data platform for small teams, on contract, and on the side I co-founded BalliQ, a football trivia game for iOS and Android.",
     "It started with sci-fi films. I grew up on glowing screens and futuristic interfaces, and I wanted to build that kind of thing. I didn't expect it to start with a hex code. HTML got me in, but CSS hooked me: change one colour and the whole page feels different. Then JavaScript made things move, and that was it for me. I taught myself by cloning the apps I used every day, like YouTube, Netflix and Discord, until people started paying me to build real ones. Next I built my own UI library, then moved into backend and product, because I wanted to understand everything behind the screen and not just the screen itself.",
     "I care how things feel, not just how they look. This site is the proof: it's a Mac on a laptop and iOS on a phone or tablet, and in both you can catch any animation mid-flight and send it back. I built it from scratch: on a laptop, open Cursor in the Dock to read the source. The notes explain how it works.",
     "Lately I'm learning how to work with AI properly. I use agents to test products the way a real customer would: they play every role in a flow, tell me where it breaks, and write the user manual once it doesn't.",
