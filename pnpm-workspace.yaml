@@ -4,3 +4,7 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
   msw: false
+
+# shadcn CLI pulls in cross-spawn 7.0.x (Windows command injection); 7.1.1 fixes it within the same major
+overrides:
+  cross-spawn: ^7.1.1
