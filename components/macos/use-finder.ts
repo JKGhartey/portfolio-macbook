@@ -14,12 +14,13 @@ type FinderData = {
 
 type FinderState = ReturnType<typeof finderState>
 
-// A window opened on Case Studies starts in Gallery, the projects' overview (finder/case-overview.tsx)
+// Every window starts in icons, Case Studies included: Gallery shows a group (Renmo) as its first study only,
+// so the others would be hidden. Gallery stays one click away in the toolbar (finder/case-overview.tsx)
 function newFinder(placeId = "recents", find = false): FinderData {
   return {
     nav: { stack: [placeId], index: 0 },
     selected: null,
-    view: placeId === "case" ? "gallery" : "icons",
+    view: "icons",
     grouping: "kind",
     searching: find,
     query: "",

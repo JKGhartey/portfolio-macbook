@@ -1,8 +1,11 @@
 import balliq from "@/content/case-studies/balliq.md"
+import dulyWebsite from "@/content/case-studies/duly-website.md"
+import fcms from "@/content/case-studies/fcms.md"
 import papermap from "@/content/case-studies/papermap.md"
 import renmoClient from "@/content/case-studies/renmo-client.md"
 import renmoFlow from "@/content/case-studies/renmo-flow.md"
 import renmoSuperAdmin from "@/content/case-studies/renmo-super-admin.md"
+import symliqWebsite from "@/content/case-studies/symliq-website.md"
 import avirisUi from "@/content/projects/aviris-ui.md"
 import beyondh1b from "@/content/projects/beyondh1b.md"
 import circles from "@/content/projects/circles.md"
@@ -15,6 +18,9 @@ const CASE_WRITE_UPS: Record<Slug, string> = {
   "renmo-flow": renmoFlow,
   "renmo-client": renmoClient,
   "renmo-super-admin": renmoSuperAdmin,
+  fcms,
+  "duly-website": dulyWebsite,
+  "symliq-website": symliqWebsite,
   balliq,
 }
 

@@ -7,7 +7,7 @@ function SummaryCard({ study }: { study: CaseStudy }) {
   const facts = [
     ["Role", study.role],
     ["Timeline", study.timeline],
-    ["Team", `${study.team.length} people`],
+    ["Team", study.team.length === 1 ? "Just me" : `${study.team.length} people`],
   ]
 
   return (

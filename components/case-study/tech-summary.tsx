@@ -37,6 +37,30 @@ const TECH: Partial<Record<Slug, Tech>> = {
     checked:
       "The table pattern held: Debt Recovery's date-range filters and exports went in as columns and a query. The rebuilt dashboard cut time to a decision by about 40% and reporting delays by about 50%, by the team's estimate, not a controlled test.",
   },
+  fcms: {
+    stack: "NestJS, Prisma, MySQL, Next.js, TypeScript, Hubtel (USSD, SMS, MoMo), NIA face checks, Azure",
+    part: "All of it: the data model and ledger, the USSD menus, the Hubtel and NIA integrations, the portal for drivers, stations and the office, and the staging deploy.",
+    hardest:
+      "One balance changed from four channels: USSD, the web, Hubtel's auto-debit and the station. Every money event posts one balanced double-entry batch in integer pesewas, inside the same transaction as the change, so the books can't drift whichever channel moved the money.",
+    checked:
+      "Integration suites run the driver, station and USSD flows against MySQL. A 30-driver network replays 110 days through the real services on a simulated clock, and a script plays Hubtel so I can dial the menus locally.",
+  },
+  "duly-website": {
+    stack: "Next.js 16, React 19, TypeScript, Tailwind CSS 4, Base UI, shadcn/ui, Motion",
+    part: "All of it: the design, the copy, six pages, twelve client case studies, and the enquiry form and its server action.",
+    hardest:
+      "Showing sectors Duly hadn't built for without claiming work it hadn't done. Each industry's proof comes from one tested function: its own projects, or the closest real one and a scoping call, never an invented one.",
+    checked:
+      "Node tests cover the proof rule, the enquiry validation, and that every project has its write-up, since a missing one would 404.",
+  },
+  "symliq-website": {
+    stack: "Next.js 16, React 19, TypeScript, Tailwind CSS 4, Base UI, shadcn/ui, Motion",
+    part: "The redesign end to end: the concept, the design system, the copy and the build.",
+    hardest:
+      "A page that moves on nearly every scroll without shutting anyone out. Each animation has a reduced-motion state showing the finished layout, screen readers get the split-flap hero as one sentence, and the tech stack opens on keyboard focus.",
+    checked:
+      "Contrast measured for each colour pairing: white on the brand teal is 4.7:1, so small muted text sits on a deeper teal where it passes. Mobile layouts checked and fixed section by section.",
+  },
   balliq: {
     stack: "Flutter, Hooks Riverpod, go_router, Supabase. The site: Next.js 16, React 19, Tailwind CSS 4",
     part: "Most of the app's screens, its dark mode, the French localisation, and the landing page.",
