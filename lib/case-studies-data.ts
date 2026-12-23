@@ -178,31 +178,33 @@ const CASE_STUDIES: CaseStudy[] = [
       "first-time-payment.png",
     ]),
   },
-  // Fuel Credit is hidden for now (2026-12-22); uncomment to bring it back, and the Duly group below
-  // {
-  //   slug: "fcms",
-  //   name: "Fuel Credit",
-  //   title: "Building fuel on credit for drivers whose phones can't run apps",
-  //   tags: ["FinTech", "Next.js"],
-  //   comment: "Fuel on credit over USSD · Duly Technologies, 2026–now",
-  //   summary: {
-  //     text: "Fuel Credit lets taxi and trotro drivers in Ghana get fuel now and pay it back by MoMo within a day. At Duly Technologies I built it end to end for AD-Viesta Consultancy: USSD menus for any phone, NIA identity checks, MoMo repayments, and a portal for stations and the office.",
-  //     outcomes: ["Fuel and repayment from any phone, over USSD", "Every cedi in one double-entry ledger", "On Azure staging since December 2026"],
-  //   },
-  //   role: "Full Stack Engineer",
-  //   timeline: "Sep 2026 to Present",
-  //   team: [me("Full Stack Engineer")],
-  //   // The office portal on the 30-driver sample network (apps/api/prisma/e2e-network.ts), no real drivers
-  //   screenshots: shots("fcms", [
-  //     "fcms-overview.png",
-  //     "signup.png",
-  //     "station.png",
-  //     "driver.png",
-  //     "drivers.png",
-  //     "stations.png",
-  //     "settings.png",
-  //   ]),
-  // },
+  {
+    slug: "fcms",
+    name: "FuelCredit",
+    title: "Building fuel on credit for drivers whose phones can't run apps",
+    tags: ["FinTech", "Next.js"],
+    comment: "Fuel on credit over USSD · Duly Technologies, 2026–now",
+    summary: {
+      text: "FuelCredit lets taxi and trotro drivers in Ghana get fuel now and pay it back by MoMo within a day. At Duly Technologies I built it end to end for AD-Viesta Consultancy: USSD menus for any phone, NIA identity checks, MoMo repayments, and a portal for stations and the office.",
+      outcomes: ["Fuel and repayment from any phone, over USSD", "Every cedi in one double-entry ledger", "Online at fuelcredit.app since December 2026"],
+    },
+    role: "Full Stack Engineer",
+    timeline: "Sep 2026 to Present",
+    team: [me("Full Stack Engineer")],
+    // Opens on the login page. Sends no framing headers, checked 2026-12-23
+    site: site("https://fuelcredit.app", "Log in to FuelCredit | Fuel on credit for drivers in Ghana", true, "/case-studies/fcms/login.png"),
+    // The office portal on the 30-driver sample network (apps/api/prisma/e2e-network.ts), no real drivers
+    screenshots: shots("fcms", [
+      "fcms-overview.png",
+      "login.png",
+      "signup.png",
+      "station.png",
+      "driver.png",
+      "drivers.png",
+      "stations.png",
+      "settings.png",
+    ]),
+  },
   {
     slug: "duly-website",
     name: "Duly Website",
@@ -341,14 +343,13 @@ const GROUPS: Group[] = [
     comment: "Fintech ops platform and client app · 2025–now",
     studies: ["renmo-flow", "renmo-client", "renmo-super-admin"],
   },
-  // Hidden with Fuel Credit: one study needs no folder
-  // {
-  //   slug: "duly",
-  //   name: "Duly Technologies",
-  //   tags: ["FinTech", "Landing Page"],
-  //   comment: "Fuel credit system and the studio's own site · 2026–now",
-  //   studies: ["fcms", "duly-website"],
-  // },
+  {
+    slug: "duly",
+    name: "Duly Technologies",
+    tags: ["FinTech", "Landing Page"],
+    comment: "Fuel credit system and the studio's own site · 2026–now",
+    studies: ["fcms", "duly-website"],
+  },
 ]
 
 export { CASE_STUDIES, GROUPS, SIDE_PROJECTS, type CaseStudy, type Group, type SideProject, type Site, type Slug, type TeamMember }

@@ -1,6 +1,6 @@
 ## Fuel Now, Pay Tomorrow
 
-A taxi or trotro driver in Ghana starts the day needing fuel and ends it with the day's takings. Fuel Credit closes that gap: the driver gets a fuel code, fills up at a partner station, and pays it back by MoMo within a day.
+A taxi or trotro driver in Ghana starts the day needing fuel and ends it with the day's takings. FuelCredit closes that gap: the driver gets a fuel code, fills up at a partner station, and pays it back by MoMo within a day.
 
 I built it at Duly Technologies for AD-Viesta Consultancy, which lends the fuel, starting in September 2026. It runs on USSD for the drivers, a web page for station attendants, and a portal for the office. Underneath is one NestJS API with one ledger.
 
@@ -15,12 +15,12 @@ Then I looked at who the drivers are. Most carry a cheap Tecno or a feature phon
 So in October I turned it around: **USSD became the product**. Asking for fuel, paying, checking a balance, changing a PIN and asking for a higher limit all work from any phone, over USSD and SMS. The app had only ever run on a fake API, so switching cost nothing real.
 
 ```
-Fuel Credit
+FuelCredit
 1. Request fuel
 2. Make payment
 3. Fuel code
 4. Limit increase
-5. Balance & owed
+5. Amount owed
 6. Score
 7. Change PIN
 8. Request fuel increase
@@ -64,7 +64,7 @@ Lending rules are business decisions, and the business changed its mind as it le
 
 - At first a driver's credit score raised their limit on its own. That became **limit requests**: the driver asks, and someone in the office decides.
 - Automatic MoMo debit started as a non-goal. By late November it was required: no auto-debit, no fuel code. It now runs through Hubtel's direct debit, and fuel waits until Hubtel confirms the driver approved it.
-- Commercial drivers fuel the same amount every working day, so they stopped being asked. They now get a fresh code for their daily fuel as soon as they've paid in full.
+- Commercial drivers fuel the same amount every working day, so they stopped being asked: a fresh code for their daily fuel came as soon as they'd paid in full. Since December, every driver gets their next code that way.
 
 Each of those was a change in one place, because every channel goes through the same API and ledger. The USSD menu, the web app and the portal never hold rules of their own.
 
@@ -90,8 +90,10 @@ You can't click through a USSD menu in a browser, so I built tools to stand in f
 - **Identity checked by NIA before any credit**, with the cost of checks capped
 - **MoMo repayment and auto-debit** through Hubtel
 - **One double-entry ledger** behind USSD, the web, the stations and the office
-- **A portal for the office and the stations:** signups, drivers, repayments, late charges, station funds and settings
-- **On Azure staging since December 2026**, on MySQL
+- **A portal for the office and the stations:** signups, drivers, repayments, late charges and settings
+- **Station funds, paid ahead:** each fill comes off what the office has paid that station, and fuel the funds can't cover is refused
+- **Its own name and look:** FuelCredit, with a fuel drop that curves into a c for credit and an amber coin above it
+- **Online at [fuelcredit.app](https://fuelcredit.app) since December 2026**, on Azure and MySQL
 
 ## Looking Back
 
