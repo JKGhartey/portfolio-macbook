@@ -39,7 +39,7 @@ const TECH: Partial<Record<Slug, Tech>> = {
   },
   fcms: {
     stack: "NestJS, Prisma, MySQL, Next.js, TypeScript, Hubtel (USSD, SMS, MoMo), NIA face checks, Azure",
-    part: "All of it: the data model and ledger, the USSD menus, the Hubtel and NIA integrations, the portal for drivers, stations and the office, and the staging deploy.",
+    part: "The product end to end: the data model and ledger, the USSD menus, the Hubtel and NIA integrations, and the portal for drivers, stations and the office. Shaibu Zachariyya moved it to MySQL and set up the Azure deploys.",
     hardest:
       "One balance changed from four channels: USSD, the web, Hubtel's auto-debit and the station. Every money event posts one balanced double-entry batch in integer pesewas, inside the same transaction as the change, so the books can't drift whichever channel moved the money.",
     checked:

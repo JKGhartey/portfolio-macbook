@@ -190,7 +190,7 @@ const CASE_STUDIES: CaseStudy[] = [
     },
     role: "Full Stack Engineer",
     timeline: "Sep 2026 to Present",
-    team: [me("Full Stack Engineer")],
+    team: [me("Full Stack Engineer"), { initials: "SZ", name: "Shaibu Zachariyya", role: "Azure & MySQL Deployment" }],
     // Opens on the login page. Sends no framing headers, checked 2026-12-23
     site: site("https://fuelcredit.app", "Log in to FuelCredit | Fuel on credit for drivers in Ghana", true, "/case-studies/fcms/login.png"),
     // The office portal on the 30-driver sample network (apps/api/prisma/e2e-network.ts), no real drivers
