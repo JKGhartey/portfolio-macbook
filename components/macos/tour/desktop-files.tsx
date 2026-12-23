@@ -19,8 +19,8 @@ const FILES: { label: string; icon: string; open: Target }[] = [
   { label: "Resume.pdf", icon: "/icons/Preview.png", open: "resume" },
 ]
 
-// Files in the desktop's top-right corner, under every window, like a Mac's. Unlike a Mac, one click opens a file:
-// visitors on a website click once, and a click that only selected it read as broken. It stays selected while focused
+// Files in the desktop's top-right corner, under every window, like a Mac's. A click selects one; a double-click,
+// Enter or a screen reader opens it
 function DesktopFiles({ onOpen }: { onOpen: (target: Target) => void }) {
   const [selected, setSelected] = React.useState<Target | null>(null)
 
@@ -30,14 +30,10 @@ function DesktopFiles({ onOpen }: { onOpen: (target: Target) => void }) {
         <li key={file.open}>
           <button
             type="button"
-            // detail 0 is Enter, Space or a screen reader; 1 a click. A double-click's second click (detail 2) is
-            // skipped, or Case Studies would open twice
-            onClick={(e) => {
-              setSelected(file.open)
-              if (e.detail <= 1) {
-                onOpen(file.open)
-              }
-            }}
+            // A click with no pointer behind it (detail 0: Enter, Space, VoiceOver, a screen reader's browse mode)
+            // opens the file; a mouse click only selects it
+            onClick={(e) => (e.detail === 0 ? onOpen(file.open) : setSelected(file.open))}
+            onDoubleClick={() => onOpen(file.open)}
             onBlur={() => setSelected(null)}
             className="group flex w-[84px] flex-col items-center gap-1 outline-none"
           >
